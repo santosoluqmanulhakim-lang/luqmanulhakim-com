@@ -80,6 +80,9 @@ const getAvailableSamples = (sampleBase: string) =>
                 {(kelas === 1 || kelas === 2) && (
                   <span class="kelas-award">paling banyak dipesan</span>
                 )}
+                {(kelas === 3 || kelas === 4 || kelas === 5 || kelas === 6) && (
+                  <span class="kelas-award">lengkap sesuai CP 2025</span>
+                )}
                 <span class="kelas-sub">{kelasIpas.includes(kelas) ? 'IPAS A/B · ' : ''}Matematika & B. Indonesia · 1 buku per kelas</span>
               </div>
               <span class="kelas-arrow">▼</span>
@@ -365,7 +368,7 @@ const getAvailableSamples = (sampleBase: string) =>
             <img class="sample-image" alt={`Contoh ${sample}`} loading="lazy" hidden tabindex="0" />
           ))}
         </div>
-        <p class="sample-empty" id="sampleEmpty">Gambar sampel untuk buku ini belum diupload.</p>
+        <p class="sample-empty" id="sampleEmpty">Gambar sampel untuk buku ini baru akan diupload bulan Desember insyaAllah.</p>
         <p class="sample-caption" id="sampleCaption" hidden>Klik contoh untuk memperbesar</p>
       </section>
       <div class="sample-lightbox" id="sampleLightbox" role="dialog" aria-modal="true" aria-label="Pratinjau gambar contoh">
