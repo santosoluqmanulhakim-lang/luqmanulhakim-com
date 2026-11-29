@@ -422,7 +422,7 @@ Karakter yang Ditanamkan
 
 export const kelasSD = [1, 2, 3, 4, 5, 6];
 export const kelasIpas = [3, 4, 5, 6];
-export const kelasTematik = [1, 2, 3, 4, 5, 6];
+export const kelasTematik = [1, 2, 3, 4];
 
 export type BookSeoCode = 'mtk' | 'bind' | 'ipas';
 

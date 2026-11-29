@@ -77,6 +77,9 @@ const getAvailableSamples = (sampleBase: string) =>
             <div class="kelas-header" data-toggle>
               <div class="kelas-title-wrap">
                 <span class="kelas-badge">Kelas {kelas}</span>
+                {(kelas === 1 || kelas === 2) && (
+                  <span class="kelas-award">paling banyak dipesan</span>
+                )}
                 <span class="kelas-sub">{kelasIpas.includes(kelas) ? 'IPAS A/B · ' : ''}Matematika & B. Indonesia · 1 buku per kelas</span>
               </div>
               <span class="kelas-arrow">▼</span>
@@ -241,7 +244,7 @@ const getAvailableSamples = (sampleBase: string) =>
         <div class="seri-header">
           <div class="seri-label">Seri Tematik</div>
           <h2 class="seri-title">Tematik — Versi Kurikulum Merdeka</h2>
-          <p class="seri-desc">Buku tematik islami untuk Kelas 1–6, semester 1 dan 2.</p>
+          <p class="seri-desc">Buku tematik islami untuk Kelas 1–4, semester 1 dan 2.</p>
         </div>
 
         {kelasTematik.map((kelas) => (
@@ -362,7 +365,7 @@ const getAvailableSamples = (sampleBase: string) =>
             <img class="sample-image" alt={`Contoh ${sample}`} loading="lazy" hidden tabindex="0" />
           ))}
         </div>
-        <p class="sample-empty" id="sampleEmpty">Gambar sampel untuk buku ini belum tersedia.</p>
+        <p class="sample-empty" id="sampleEmpty">Gambar sampel untuk buku ini belum diupload.</p>
         <p class="sample-caption" id="sampleCaption" hidden>Klik contoh untuk memperbesar</p>
       </section>
       <div class="sample-lightbox" id="sampleLightbox" role="dialog" aria-modal="true" aria-label="Pratinjau gambar contoh">
@@ -536,7 +539,7 @@ const getAvailableSamples = (sampleBase: string) =>
     gap: 0.65rem;
     min-height: 150px;
     padding: 1rem;
-    border: 1px solid var(--batas);
+    border: 1px solid var(--hijau);
     border-radius: 10px;
     background: #f7fbf8;
     text-decoration: none;
@@ -573,7 +576,7 @@ const getAvailableSamples = (sampleBase: string) =>
 
   /* Accordion kelas */
   .kelas-group {
-    border: 1px solid var(--batas);
+    border: 1px solid var(--hijau);
     border-radius: 12px;
     overflow: hidden;
     background: var(--putih);
@@ -587,9 +590,9 @@ const getAvailableSamples = (sampleBase: string) =>
     cursor: pointer;
     user-select: none;
     transition: background 0.2s;
-    background: #f9fbf9;
+    background: var(--emas-muda);
   }
-  .kelas-header:hover { background: #f0faf4; }
+  .kelas-header:hover { background: #f4edda; }
   .kelas-header.open { background: var(--hijau); color: #fff; }
   .kelas-header.open .kelas-sub { color: rgba(255,255,255,0.65); }
   .kelas-title-wrap { display: flex; align-items: center; gap: 1rem; }
@@ -600,6 +603,15 @@ const getAvailableSamples = (sampleBase: string) =>
     background: var(--hijau-muda);
     padding: 0.3rem 0.9rem;
     border-radius: 20px;
+  }
+  .kelas-award {
+    padding: 0.3rem 0.65rem;
+    border-radius: 20px;
+    color: #684900;
+    background: #f4d774;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
   }
   .kelas-badge.tematik {
     color: #7a5f00;
