@@ -74,7 +74,7 @@ const getAvailableSamples = (sampleBase: string) =>
 
         {kelasSD.map((kelas) => (
           <div class="kelas-group" id={`sd-kelas-${kelas}`}>
-            <div class="kelas-header" data-toggle>
+            <div class={kelas === 1 ? 'kelas-header open' : 'kelas-header'} data-toggle>
               <div class="kelas-title-wrap">
                 <span class="kelas-badge">Kelas {kelas}</span>
                 {(kelas === 1 || kelas === 2) && (
@@ -88,7 +88,7 @@ const getAvailableSamples = (sampleBase: string) =>
               <span class="kelas-arrow">▼</span>
             </div>
 
-            <div class="kelas-body">
+            <div class={kelas === 1 ? 'kelas-body open' : 'kelas-body'}>
               <div class="sem-label">Matematika & Bahasa Indonesia · 1 buku per kelas</div>
               <div class="buku-row">
                 {mapelSatuBuku.map((mp) => (
@@ -1021,8 +1021,6 @@ const getAvailableSamples = (sampleBase: string) =>
       const isOpen = header.classList.contains('open');
       header.classList.toggle('open', !isOpen);
       body.classList.toggle('open', !isOpen);
-      const arrow = header.querySelector('.kelas-arrow') as HTMLElement;
-      if (arrow) arrow.textContent = isOpen ? '▼' : '▲';
     });
   });
 
