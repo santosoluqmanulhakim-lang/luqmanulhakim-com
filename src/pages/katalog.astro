@@ -542,14 +542,15 @@ const getAvailableSamples = (sampleBase: string) =>
     gap: 0.65rem;
     min-height: 150px;
     padding: 1rem;
-    border: 1px solid var(--hijau);
+    border: 0;
     border-radius: 10px;
     background: #f7fbf8;
     text-decoration: none;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
     transition: box-shadow 0.2s, transform 0.2s;
   }
   .materi-pendukung-card:hover {
-    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
     transform: translateY(-2px);
   }
   .materi-pendukung-card:focus-visible {
@@ -579,11 +580,12 @@ const getAvailableSamples = (sampleBase: string) =>
 
   /* Accordion kelas */
   .kelas-group {
-    border: 1px solid var(--hijau);
+    border: 0;
     border-radius: 12px;
     overflow: hidden;
     background: var(--putih);
     margin-bottom: 0.75rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
   }
   .kelas-header {
     display: flex;
@@ -669,15 +671,16 @@ const getAvailableSamples = (sampleBase: string) =>
   /* Buku card */
   .buku-card {
     background: #f7fbf8;
-    border: 1px solid var(--batas);
+    border: 0;
     border-radius: 10px;
     overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
     transition: box-shadow 0.2s;
     display: flex;
     flex-direction: column;
     cursor: pointer;
   }
-  .buku-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+  .buku-card:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1); }
   .buku-card.wide { flex-direction: row; }
 
   /* Screenshot cover */

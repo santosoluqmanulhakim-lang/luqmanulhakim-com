@@ -360,14 +360,33 @@ html:has(.tes-root) { background: #c4def2; }
 /* Beranda: materi putih dengan border emas; kompetensi emas lembut dengan border putih */
 .beranda .ubin a {
   background: #fff;
-  border: 2px solid #d8b85a;
-  box-shadow: 0 2px 8px rgba(133, 100, 25, .10);
-  color: #13304a;
+  border: 0;
+  padding: 0 6px 10px;
+  gap: 6px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(27, 42, 47, .08);
+  color: #0d4a2a;
 }
 .beranda .ubin a:hover {
   background: #fff;
-  border-color: #c69b35;
-  box-shadow: 0 6px 16px rgba(133, 100, 25, .14);
+  box-shadow: 0 6px 16px rgba(27, 42, 47, .14);
+}
+.beranda .ubin a:focus-visible {
+  outline: 3px solid #0d4a2a;
+  outline-offset: 3px;
+}
+.beranda .ubin span {
+  width: calc(100% + 12px);
+  margin: 0 -6px;
+  padding: 3px 4px;
+  line-height: 1.2;
+  text-align: center;
+  background: #f8edc9;
+  color: #0d4a2a;
+  font-weight: 800;
+}
+.beranda .ubin b {
+  color: #0d4a2a;
 }
 .beranda .tes-komp {
   background: #f8edc9;
@@ -392,7 +411,6 @@ html:has(.tes-root) { background: #c4def2; }
 }
 .tes-root:not([data-theme="light"]) .beranda .ubin a {
   background: #fff;
-  border-color: #d8b85a;
 }
 .tes-root:not([data-theme="light"]) .beranda .tes-komp {
   background: #f8edc9;
@@ -406,6 +424,9 @@ html:has(.tes-root) { background: #c4def2; }
   .beranda .ubin a { padding: 6px; } .beranda .ubin b { font-size: 22px; }
   .beranda .tes-komp { padding: 8px 12px; } .beranda .tk-ikon { width: 36px; height: 36px; font-size: 20px; }
   .tes-root:has(.beranda) .tes-foot { padding-top: 6px; padding-bottom: 6px; font-size: 11px; line-height: 15px; }
+}
+@media (max-width: 600px) {
+  .beranda .ubin a { padding: 0 6px 10px; }
 }
 
 /* ===== v10: kartu skor di dalam tes (seperti kartu hasil akhir) ===== */
