@@ -386,9 +386,13 @@ const getAvailableSamples = (sampleBase: string) =>
 <style>
   /* Hero */
   .hero-strip {
-    background: linear-gradient(160deg, #061f10 0%, #0d4a2a 60%, #155c35 100%);
+    background-color: #f0f7f0;
+    background-image:
+      radial-gradient(at 15% 8%, rgba(177, 219, 174, 0.8) 0px, transparent 55%),
+      radial-gradient(at 88% 24%, rgba(253, 236, 185, 0.72) 0px, transparent 52%),
+      linear-gradient(180deg, #e7f3e8 0%, #f5f9f2 100%);
     padding: 2.25rem 2rem;
-    color: #fff;
+    color: var(--text-utama);
     overflow: hidden;
   }
   .hero-inner {
@@ -414,19 +418,19 @@ const getAvailableSamples = (sampleBase: string) =>
     font-weight: 600;
     letter-spacing: 2px;
     text-transform: uppercase;
-    color: var(--emas);
+    color: var(--hijau);
     margin-bottom: 0.75rem;
   }
   .hero-strip h1 {
     font-size: clamp(1.8rem, 4vw, 2.5rem);
     font-weight: 600;
-    color: #f0e8c8;
+    color: var(--hijau);
     margin-bottom: 1rem;
   }
   .hero-sub {
     grid-area: sub;
     font-size: 14px;
-    color: rgba(255,255,255,0.75);
+    color: var(--text-sekunder);
     line-height: 1.7;
     align-self: start;
   }
