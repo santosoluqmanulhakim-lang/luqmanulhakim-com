@@ -311,6 +311,12 @@ html:has(.tes-root) { background: #c4def2; }
 .layar-bawah { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 /* Beranda: muat satu layar */
 .tes-root:has(.beranda) { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+.tes-root:has(.beranda) {
+  background-color: #ecf5fb;
+  background-image: radial-gradient(#b6d3e8 1.25px, transparent 1.25px);
+  background-size: 20px 20px;
+}
+html:has(.tes-root:has(.beranda)) { background: #ecf5fb; }
 .tes-root:has(.beranda) .tes-foot { padding: 10px var(--space-4) calc(10px + env(safe-area-inset-bottom)); font-size: 12px; line-height: 18px; color: var(--biru-tua); opacity: .75; }
 .beranda { flex: 1; width: 100%; align-content: center; gap: clamp(14px, 3vh, 26px); padding: clamp(12px, 2.5vh, 24px) var(--space-4); }
 .beranda-hero { gap: 4px; }
@@ -378,7 +384,7 @@ html:has(.tes-root) { background: #c4def2; }
 .beranda .ubin span {
   width: calc(100% + 12px);
   margin: 0 -6px;
-  padding: 3px 4px;
+  padding: 5px 4px;
   line-height: 1.2;
   text-align: center;
   background: #f8edc9;
