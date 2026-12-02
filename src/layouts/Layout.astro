@@ -34,7 +34,22 @@ const { title, description, image } = Astro.props;
         optional: {
           locale: "id_ID",
           siteName: "Penerbit Luqmanulhakim",
+          description: description ?? "Penerbit Luqmanulhakim - Buku & Aplikasi Pendidikan Islam",
         },
+        image: {
+          url: image ?? new URL("/og-default.jpg", Astro.site).toString(),
+          type: "image/jpeg",
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      }}
+      twitter={{
+        card: "summary_large_image",
+        title: title,
+        description: description ?? "Penerbit Luqmanulhakim - Buku & Aplikasi Pendidikan Islam",
+        image: image ?? new URL("/og-default.jpg", Astro.site).toString(),
+        imageAlt: title,
       }}
     />
     <script type="application/ld+json">
