@@ -201,10 +201,13 @@ const getAvailableSamples = (sampleBase: string) =>
 
       <!-- ====== MATERI PENDUKUNG ====== -->
       <section class="seri-section" aria-labelledby="materi-pendukung-title">
-        <div class="seri-header">
-          <div class="seri-label">Materi Pendukung</div>
-          <h2 class="seri-title" id="materi-pendukung-title">Materi Pendukung Pembelajaran Mendalam</h2>
-          <p class="seri-desc">Referensi untuk guru dan pendidik dalam mendukung pembelajaran mendalam.</p>
+        <div class="seri-header materi-pendukung-header">
+          <div>
+            <div class="seri-label">Materi Pendukung</div>
+            <h2 class="seri-title" id="materi-pendukung-title">Materi Pendukung Pembelajaran Mendalam</h2>
+            <p class="seri-desc">Referensi untuk guru dan pendidik dalam mendukung pembelajaran mendalam.</p>
+          </div>
+          <a class="materi-pendukung-cta" href="/tes">Uji Penguasaan Materi</a>
         </div>
 
         <div class="materi-pendukung-grid">
@@ -454,6 +457,35 @@ const getAvailableSamples = (sampleBase: string) =>
   /* Seri section */
   .seri-section { margin-bottom: 1rem; }
   .seri-header { margin-bottom: 1.5rem; }
+  .materi-pendukung-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .materi-pendukung-cta {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0.65rem 1.1rem;
+    border-radius: 9px;
+    color: #fff;
+    background: var(--hijau);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .materi-pendukung-cta:hover {
+    background: var(--hijau-mid);
+    transform: translateY(-2px);
+  }
+  .materi-pendukung-cta:focus-visible {
+    outline: 3px solid var(--hijau);
+    outline-offset: 3px;
+  }
   .seri-label {
     font-size: 11px;
     font-weight: 600;
@@ -983,6 +1015,11 @@ const getAvailableSamples = (sampleBase: string) =>
   /* Responsive */
   @media (max-width: 640px) {
     .hero-strip { padding: 2rem 1.25rem 1.25rem; }
+    .materi-pendukung-header {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 1rem;
+    }
     .hero-inner {
       min-height: 0;
       display: flex;

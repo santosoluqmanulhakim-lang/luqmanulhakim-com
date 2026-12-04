@@ -1,5 +1,5 @@
 {
   "version": 1,
-  "include": ["/api/tes/*", "/tes/hasil/*"],
+  "include": ["/api/tes/*", "/tes/hasil/*", "/p/contact-us.html"],
   "exclude": []
 }

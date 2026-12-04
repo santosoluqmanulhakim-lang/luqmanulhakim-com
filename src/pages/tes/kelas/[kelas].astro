@@ -7,7 +7,10 @@ export function getStaticPaths() {
 }
 const kelas = Number(Astro.params.kelas);
 ---
-<TesLayout title={`Tes Guru SDIT Kelas ${kelas} — IPAS, MTK, B. Indonesia`}>
+<TesLayout
+  title={`Tes Guru SDIT Kelas ${kelas} — IPAS, MTK, B. Indonesia`}
+  description={`Tes materi SDIT kelas ${kelas} gratis: uji pemahaman IPAS, Matematika, dan Bahasa Indonesia. Coba tes kelas ${kelas} dan bagikan hasilnya.`}
+>
   <main class="tes-wrap">
     <div id="tes-app" data-kelas={kelas} aria-live="polite">
       <p class="t-muted">Menyiapkan tes Kelas {kelas}…</p>
