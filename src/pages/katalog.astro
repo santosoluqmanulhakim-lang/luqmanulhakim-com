@@ -852,14 +852,13 @@ const getAvailableSamples = (sampleBase: string) =>
   .modal-meta { font-size: 12px; color: var(--text-sekunder); margin-bottom: 1rem; }
   .modal-tabs {
     display: flex;
-    gap: 0.25rem;
-    border-bottom: 1px solid var(--batas);
+    gap: 0.5rem;
     margin-bottom: 1rem;
   }
   .modal-tab {
-    background: transparent;
-    border: 0;
-    border-bottom: 2px solid transparent;
+    background: #f0f4f1;
+    border: 1px solid var(--batas);
+    border-radius: 6px;
     color: var(--text-sekunder);
     cursor: pointer;
     font: inherit;
@@ -867,8 +866,9 @@ const getAvailableSamples = (sampleBase: string) =>
     padding: 0.6rem 0.85rem;
   }
   .modal-tab.active {
-    border-bottom-color: var(--hijau);
-    color: var(--hijau);
+    background: var(--hijau);
+    border-color: var(--hijau);
+    color: #fff;
     font-weight: 700;
   }
   .modal-panel[hidden] { display: none; }
