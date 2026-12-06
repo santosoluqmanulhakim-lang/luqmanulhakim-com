@@ -1,0 +1,222 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { getBookSeoPath, seoBookPages } from '../data/katalog';
+
+const subjects = [
+  { code: 'ipas', title: 'IPAS', description: 'Kelas 3–6 · Buku A dan B' },
+  { code: 'mtk', title: 'Matematika', description: 'Kelas 1–6 · Satu buku per kelas' },
+  { code: 'bind', title: 'Bahasa Indonesia', description: 'Kelas 1–6 · Satu buku per kelas' },
+] as const;
+
+const groups = subjects.map((subject) => ({
+  ...subject,
+  books: seoBookPages.filter((page) => page.code === subject.code),
+}));
+---
+
+<Layout
+  title="Galeri Buku Kurikulum Merdeka — Penerbit Luqmanulhakim"
+  description="Buku Kurikulum Merdeka untuk sekolah Islam sesuai CP 2025: IPAS kelas 3–6, Matematika dan Bahasa Indonesia kelas 1–6. Ketahui detail, dan sampel buku."
+>
+  <Header />
+  <main class="book-gallery">
+    <div class="gallery-wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Beranda</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Galeri Buku Kumer</span>
+      </nav>
+
+      <header class="gallery-header">
+        <p class="eyebrow">Seri Anak Islam Belajar</p>
+        <h1>Galeri Buku Kurikulum Merdeka</h1>
+        <p>
+          Buku IPAS, Matematika, dan Bahasa Indonesia. Kurikulum Merdeka CP 2025 BSKAP. Klik cover untuk melihat
+          daftar isi dan sampel halaman buku.
+        </p>
+      </header>
+
+      {groups.map((group) => (
+        <section class="subject-section" aria-labelledby={`subject-${group.code}`}>
+          <div class="subject-heading">
+            <div>
+              <h2 id={`subject-${group.code}`}>{group.title}</h2>
+              <p>{group.description}</p>
+            </div>
+            <span class="book-count">{group.books.length} buku</span>
+          </div>
+          <div class="cover-grid">
+            {group.books.map((page) => (
+              <a
+                class="cover-card"
+                href={getBookSeoPath(page.code, page.grade, page.bookNumber)}
+                aria-label={`Lihat detail ${page.title}`}
+              >
+                <div class="cover-image">
+                  <img
+                    src={`/covers/${page.cover}`}
+                    alt={`Sampul ${page.title}`}
+                    width="300"
+                    height="400"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <div class="cover-caption">
+                  <span>{page.bookLabel}{page.code === 'ipas' ? ` · ${page.semesterLabel}` : ''}</span>
+                  <h3>{page.title}</h3>
+                  <span class="detail-link">Lihat detail dan sampel <span aria-hidden="true">→</span></span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  .book-gallery {
+    min-height: 60vh;
+    padding: 1.25rem 1rem 4rem;
+  }
+  .gallery-wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.5rem 0 1.5rem;
+    color: var(--text-sekunder);
+    font-size: 0.85rem;
+  }
+  .breadcrumbs a {
+    color: var(--hijau);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+  .gallery-header {
+    max-width: 720px;
+    margin: 0 auto 2.5rem;
+    text-align: center;
+  }
+  .eyebrow {
+    margin-bottom: 0.5rem;
+    color: var(--emas);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .gallery-header h1 {
+    margin-bottom: 0.75rem;
+    color: var(--text-utama);
+    font-size: clamp(1.7rem, 4vw, 2.5rem);
+    line-height: 1.2;
+  }
+  .gallery-header > p:last-child {
+    color: var(--text-sekunder);
+  }
+  .subject-section + .subject-section {
+    margin-top: 2.5rem;
+  }
+  .subject-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .subject-heading h2 {
+    color: var(--hijau);
+    font-size: clamp(1.3rem, 3vw, 1.7rem);
+  }
+  .subject-heading p {
+    color: var(--text-sekunder);
+    font-size: 0.9rem;
+  }
+  .book-count {
+    flex-shrink: 0;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    background: var(--hijau-muda);
+    color: var(--hijau);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .cover-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 175px), 1fr));
+    gap: 1rem;
+  }
+  .cover-card {
+    overflow: hidden;
+    border: 1px solid var(--batas);
+    border-radius: 12px;
+    background: var(--putih);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .cover-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgb(13 74 42 / 12%);
+  }
+  .cover-card:focus-visible {
+    outline: 3px solid var(--emas);
+    outline-offset: 3px;
+  }
+  .cover-image {
+    overflow: hidden;
+    background: #edf3ee;
+    aspect-ratio: 3 / 4;
+  }
+  .cover-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+  .cover-card:hover .cover-image img {
+    transform: scale(1.035);
+  }
+  .cover-caption {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0.8rem;
+    background: #fff8e7;
+  }
+  .cover-caption > span:first-child {
+    color: var(--text-sekunder);
+    font-size: 0.75rem;
+  }
+  .cover-caption h3 {
+    color: var(--text-utama);
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+  .detail-link {
+    margin-top: 0.25rem;
+    color: var(--hijau);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  @media (max-width: 520px) {
+    .cover-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.7rem;
+    }
+    .cover-caption {
+      padding: 0.65rem;
+    }
+    .cover-caption h3 {
+      font-size: 0.85rem;
+    }
+  }
+</style>

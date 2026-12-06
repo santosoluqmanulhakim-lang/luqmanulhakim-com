@@ -22,6 +22,7 @@ const coverUrl = new URL(`/covers/${page.cover}`, Astro.site).toString();
 const sampleBase = `${page.code}-${page.grade}-${page.bookNumber}`;
 const samplePages = Array.from({ length: 15 }, (_, index) => index + 1)
   .filter((number) => existsSync(join(process.cwd(), 'public', 'samples', `${sampleBase}-${number}.webp`)));
+const describeSample = () => `Contoh buku ${page.title}`;
 const sections: { title: string; items: string[] }[] = [];
 
 for (const line of page.outline.split(/\r?\n/)) {
@@ -40,7 +41,7 @@ for (const line of page.outline.split(/\r?\n/)) {
       <nav class="breadcrumbs" aria-label="Breadcrumb">
         <a href="/">Beranda</a>
         <span aria-hidden="true">/</span>
-        <a href="/katalog/">Katalog Buku</a>
+        <a href="/buku-kumer/">Galeri Buku Kumer</a>
         <span aria-hidden="true">/</span>
         <span aria-current="page">{page.title}</span>
       </nav>
@@ -86,20 +87,36 @@ for (const line of page.outline.split(/\r?\n/)) {
             <div class="sample-grid">
               {samplePages.map((number) => (
                 <figure>
-                  <img
-                    src={`/samples/${sampleBase}-${number}.webp`}
-                    alt={`Contoh ${number} — ${page.title}`}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <figcaption>Contoh {number}</figcaption>
+                  <button
+                    class="sample-open"
+                    type="button"
+                    data-src={`/samples/${sampleBase}-${number}.webp`}
+                    data-alt={describeSample(number)}
+                    aria-label={`Perbesar ${describeSample(number)}`}
+                  >
+                    <img
+                      src={`/samples/${sampleBase}-${number}.webp`}
+                      alt={describeSample(number)}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </button>
+                  <figcaption>{describeSample(number)}</figcaption>
                 </figure>
               ))}
             </div>
+            <dialog class="sample-lightbox" aria-label="Sampel buku diperbesar">
+              <div class="lightbox-controls">
+                <button class="lightbox-zoom" type="button" aria-label="Perbesar sampel" aria-pressed="false">+</button>
+                <button class="lightbox-close" type="button" aria-label="Tutup sampel">×</button>
+              </div>
+              <img class="lightbox-image" alt="" />
+              <p class="lightbox-hint">Gunakan + untuk memperbesar, lalu seret gambar untuk menggeser.</p>
+            </dialog>
           </section>
         )}
 
-        <a class="back-link" href="/katalog/">Kembali ke katalog buku</a>
+        <a class="back-link" href="/buku-kumer/">Kembali ke galeri buku Kumer</a>
       </article>
     </div>
   </main>
@@ -236,10 +253,92 @@ for (const line of page.outline.split(/\r?\n/)) {
     object-fit: contain;
     background: #f4f7f5;
   }
+  .sample-open {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
+  }
+  .sample-open:focus-visible {
+    outline: 3px solid var(--emas);
+    outline-offset: -3px;
+  }
   .sample-grid figcaption {
     padding: 0.45rem 0.6rem;
     color: var(--text-sekunder);
     font-size: 0.8rem;
+  }
+  .sample-lightbox {
+    position: fixed;
+    inset: 0;
+    width: min(94vw, 1100px);
+    max-width: none;
+    max-height: 92vh;
+    margin: auto;
+    padding: 2.5rem 1rem 1rem;
+    overflow: hidden;
+    border: 1px solid var(--batas);
+    border-radius: 12px;
+    background: #172019;
+  }
+  .sample-lightbox::backdrop {
+    background: rgb(0 0 0 / 78%);
+  }
+  .lightbox-image {
+    display: block;
+    width: 100%;
+    height: min(82vh, 1200px);
+    object-fit: contain;
+    object-position: center;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    transform: translate(var(--pan-x, 0px), var(--pan-y, 0px)) scale(1);
+    transform-origin: center;
+    transition: transform 0.18s ease;
+  }
+  .lightbox-image.is-zoomed {
+    transform: translate(var(--pan-x, 0px), var(--pan-y, 0px)) scale(2);
+    cursor: grab;
+  }
+  .lightbox-image.is-panning {
+    cursor: grabbing;
+    transition: none;
+  }
+  .lightbox-controls {
+    position: absolute;
+    top: 0.4rem;
+    right: 0.6rem;
+    z-index: 1;
+    display: flex;
+    gap: 0.4rem;
+  }
+  .lightbox-controls button {
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--putih);
+    color: var(--text-utama);
+    font-size: 1.35rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .lightbox-controls button:focus-visible {
+    outline: 3px solid var(--emas);
+    outline-offset: 2px;
+  }
+  .lightbox-hint {
+    position: absolute;
+    right: 1rem;
+    bottom: 0.35rem;
+    left: 1rem;
+    color: var(--putih);
+    font-size: 0.75rem;
+    text-align: center;
+    pointer-events: none;
   }
   .back-link {
     display: inline-block;
@@ -260,4 +359,79 @@ for (const line of page.outline.split(/\r?\n/)) {
   import { preventCopyFromProtectedContent } from '../../scripts/protect-copy';
 
   preventCopyFromProtectedContent();
+
+  const lightbox = document.querySelector<HTMLDialogElement>('.sample-lightbox');
+  const lightboxImage = lightbox?.querySelector<HTMLImageElement>('.lightbox-image');
+  const zoomButton = lightbox?.querySelector<HTMLButtonElement>('.lightbox-zoom');
+  let isZoomed = false;
+  let isPanning = false;
+  let pointerStartX = 0;
+  let pointerStartY = 0;
+  let panStartX = 0;
+  let panStartY = 0;
+  let panX = 0;
+  let panY = 0;
+
+  const setZoomed = (zoomed: boolean) => {
+    isZoomed = zoomed;
+    panX = 0;
+    panY = 0;
+    lightboxImage?.classList.toggle('is-zoomed', zoomed);
+    lightboxImage?.classList.remove('is-panning');
+    lightboxImage?.style.setProperty('--pan-x', '0px');
+    lightboxImage?.style.setProperty('--pan-y', '0px');
+    zoomButton?.setAttribute('aria-pressed', String(zoomed));
+    zoomButton?.setAttribute('aria-label', zoomed ? 'Perkecil sampel' : 'Perbesar sampel');
+    if (zoomButton) zoomButton.textContent = zoomed ? '−' : '+';
+  };
+
+  document.querySelectorAll<HTMLButtonElement>('.sample-open').forEach((button) => {
+    button.addEventListener('click', () => {
+      const sampleSrc = button.dataset.src;
+      const sampleAlt = button.dataset.alt;
+      if (!lightbox || !lightboxImage || !sampleSrc || sampleAlt === undefined) {
+        throw new Error('Unable to open book sample: missing lightbox or sample metadata.');
+      }
+      setZoomed(false);
+      lightboxImage.src = sampleSrc;
+      lightboxImage.alt = sampleAlt;
+      lightbox.showModal();
+    });
+  });
+
+  zoomButton?.addEventListener('click', () => setZoomed(!isZoomed));
+  lightboxImage?.addEventListener('pointerdown', (event) => {
+    if (!isZoomed) return;
+    isPanning = true;
+    pointerStartX = event.clientX;
+    pointerStartY = event.clientY;
+    panStartX = panX;
+    panStartY = panY;
+    lightboxImage.classList.add('is-panning');
+    lightboxImage.setPointerCapture(event.pointerId);
+  });
+  lightboxImage?.addEventListener('pointermove', (event) => {
+    if (!isPanning || !lightboxImage) return;
+    const maxX = lightboxImage.clientWidth / 2;
+    const maxY = lightboxImage.clientHeight / 2;
+    panX = Math.max(-maxX, Math.min(maxX, panStartX + event.clientX - pointerStartX));
+    panY = Math.max(-maxY, Math.min(maxY, panStartY + event.clientY - pointerStartY));
+    lightboxImage.style.setProperty('--pan-x', `${panX}px`);
+    lightboxImage.style.setProperty('--pan-y', `${panY}px`);
+  });
+  const stopPanning = () => {
+    isPanning = false;
+    lightboxImage?.classList.remove('is-panning');
+  };
+  lightboxImage?.addEventListener('pointerup', stopPanning);
+  lightboxImage?.addEventListener('pointercancel', stopPanning);
+
+  lightbox?.querySelector('.lightbox-close')?.addEventListener('click', () => lightbox.close());
+  lightbox?.addEventListener('close', () => setZoomed(false));
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && lightbox?.open) lightbox.close();
+  });
+  lightbox?.addEventListener('click', (event) => {
+    if (event.target === lightbox) lightbox.close();
+  });
 </script>
