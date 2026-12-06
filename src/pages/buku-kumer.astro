@@ -14,6 +14,27 @@ const groups = subjects.map((subject) => ({
   ...subject,
   books: seoBookPages.filter((page) => page.code === subject.code),
 }));
+const priorityBook = groups[0]?.books[0];
+const collectionSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Galeri Buku Kurikulum Merdeka',
+  description: 'Koleksi buku Kurikulum Merdeka untuk sekolah Islam.',
+  url: Astro.url.href,
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListOrder: 'https://schema.org/ItemListOrderAscending',
+    numberOfItems: seoBookPages.length,
+    itemListElement: seoBookPages.map((page, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      url: new URL(getBookSeoPath(page.code, page.grade, page.bookNumber), Astro.site).toString(),
+      name: page.title,
+      image: new URL(`/covers/${page.cover}`, Astro.site).toString(),
+    })),
+  },
+};
+const collectionSchemaJson = JSON.stringify(collectionSchema).replace(/</g, '\\u003c');
 ---
 
 <Layout
@@ -38,6 +59,12 @@ const groups = subjects.map((subject) => ({
         </p>
       </header>
 
+      <nav class="subject-pills" aria-label="Pilih mata pelajaran">
+        {groups.map((group) => (
+          <a href={`#subject-${group.code}`}>{group.title}</a>
+        ))}
+      </nav>
+
       {groups.map((group) => (
         <section class="subject-section" aria-labelledby={`subject-${group.code}`}>
           <div class="subject-heading">
@@ -60,7 +87,8 @@ const groups = subjects.map((subject) => ({
                     alt={`Sampul ${page.title}`}
                     width="300"
                     height="400"
-                    loading="lazy"
+                    loading={page === priorityBook ? 'eager' : 'lazy'}
+                    fetchpriority={page === priorityBook ? 'high' : 'auto'}
                     decoding="async"
                   />
                 </div>
@@ -77,6 +105,7 @@ const groups = subjects.map((subject) => ({
     </div>
   </main>
   <Footer />
+  <script type="application/ld+json" set:html={collectionSchemaJson} />
 </Layout>
 
 <style>
@@ -124,6 +153,32 @@ const groups = subjects.map((subject) => ({
   .gallery-header > p:last-child {
     color: var(--text-sekunder);
   }
+  .subject-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+    margin: 0 auto 2rem;
+  }
+  .subject-pills a {
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--batas);
+    border-radius: 999px;
+    background: var(--putih);
+    color: var(--hijau);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .subject-pills a:hover,
+  .subject-pills a:focus-visible {
+    border-color: var(--hijau);
+    background: var(--hijau-muda);
+  }
+  .subject-pills a:focus-visible {
+    outline: 3px solid var(--emas);
+    outline-offset: 2px;
+  }
   .subject-section + .subject-section {
     margin-top: 2.5rem;
   }
@@ -157,6 +212,8 @@ const groups = subjects.map((subject) => ({
     gap: 1rem;
   }
   .cover-card {
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
     border: 1px solid var(--batas);
     border-radius: 12px;
@@ -188,6 +245,7 @@ const groups = subjects.map((subject) => ({
   }
   .cover-caption {
     display: grid;
+    flex: 1;
     gap: 0.35rem;
     padding: 0.8rem;
     background: #fff8e7;

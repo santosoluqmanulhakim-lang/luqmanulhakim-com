@@ -22,6 +22,47 @@ const coverUrl = new URL(`/covers/${page.cover}`, Astro.site).toString();
 const sampleBase = `${page.code}-${page.grade}-${page.bookNumber}`;
 const samplePages = Array.from({ length: 15 }, (_, index) => index + 1)
   .filter((number) => existsSync(join(process.cwd(), 'public', 'samples', `${sampleBase}-${number}.webp`)));
+const sampleImageUrls = samplePages.map((number) =>
+  new URL(`/samples/${sampleBase}-${number}.webp`, Astro.site).toString());
+const subjectName = page.code === 'ipas'
+  ? 'IPAS'
+  : page.code === 'mtk'
+    ? 'Matematika'
+    : 'Bahasa Indonesia';
+const orderUrl = 'https://pesan.luqmanulhakim.com';
+const bookSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Book',
+  name: page.title,
+  image: [coverUrl, ...sampleImageUrls],
+  publisher: {
+    '@type': 'Organization',
+    name: 'Penerbit Luqmanulhakim',
+    url: 'https://luqmanulhakim.com',
+  },
+  educationalLevel: `SD/MI kelas ${page.grade}`,
+  about: { '@type': 'Thing', name: subjectName },
+  educationalAlignment: [
+    {
+      '@type': 'AlignmentObject',
+      alignmentType: 'educationalFramework',
+      educationalFramework: 'Kurikulum Merdeka CP 2025',
+      targetName: 'Kurikulum Merdeka CP 2025',
+    },
+    {
+      '@type': 'AlignmentObject',
+      alignmentType: 'educationalSubject',
+      educationalFramework: 'Kurikulum Merdeka CP 2025',
+      targetName: subjectName,
+    },
+  ],
+  url: Astro.url.href,
+  potentialAction: {
+    '@type': 'BuyAction',
+    target: orderUrl,
+  },
+};
+const bookSchemaJson = JSON.stringify(bookSchema).replace(/</g, '\\u003c');
 const describeSample = () => `Contoh buku ${page.title}`;
 const sections: { title: string; items: string[] }[] = [];
 
@@ -63,7 +104,7 @@ for (const line of page.outline.split(/\r?\n/)) {
               Materi buku disusun untuk pembelajaran SD/MI, SDIT dan PKBM Islam sesuai Kurikulum Merdeka CP 2025,
               dengan nilai-nilai Islam yang dekat dengan kehidupan anak.
             </p>
-            <a class="order-link" href="https://pesan.luqmanulhakim.com" target="_blank" rel="noopener noreferrer">
+            <a class="order-link" href={orderUrl} target="_blank" rel="noopener noreferrer">
               Pemesanan Buku
             </a>
           </div>
@@ -85,11 +126,12 @@ for (const line of page.outline.split(/\r?\n/)) {
           <section class="book-samples" aria-labelledby="samples-title">
             <h2 id="samples-title">Gambar Sampel</h2>
             <div class="sample-grid">
-              {samplePages.map((number) => (
+              {samplePages.map((number, index) => (
                 <figure>
                   <button
                     class="sample-open"
                     type="button"
+                    data-index={index}
                     data-src={`/samples/${sampleBase}-${number}.webp`}
                     data-alt={describeSample(number)}
                     aria-label={`Perbesar ${describeSample(number)}`}
@@ -106,12 +148,15 @@ for (const line of page.outline.split(/\r?\n/)) {
               ))}
             </div>
             <dialog class="sample-lightbox" aria-label="Sampel buku diperbesar">
+              <button class="lightbox-nav lightbox-prev" type="button" aria-label="Sampel sebelumnya">‹</button>
               <div class="lightbox-controls">
                 <button class="lightbox-zoom" type="button" aria-label="Perbesar sampel" aria-pressed="false">+</button>
                 <button class="lightbox-close" type="button" aria-label="Tutup sampel">×</button>
               </div>
               <img class="lightbox-image" alt="" />
-              <p class="lightbox-hint">Gunakan + untuk memperbesar, lalu seret gambar untuk menggeser.</p>
+              <span class="lightbox-count" aria-live="polite"></span>
+              <button class="lightbox-nav lightbox-next" type="button" aria-label="Sampel berikutnya">›</button>
+              <p class="lightbox-hint">Gunakan panah atau swipe untuk berpindah; gunakan + untuk memperbesar, lalu seret gambar.</p>
             </dialog>
           </section>
         )}
@@ -121,6 +166,7 @@ for (const line of page.outline.split(/\r?\n/)) {
     </div>
   </main>
   <Footer />
+  <script type="application/ld+json" set:html={bookSchemaJson} />
 </Layout>
 
 <style>
@@ -299,6 +345,40 @@ for (const line of page.outline.split(/\r?\n/)) {
     transform-origin: center;
     transition: transform 0.18s ease;
   }
+  .lightbox-nav {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    display: grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    transform: translateY(-50%);
+    border: 0;
+    border-radius: 50%;
+    background: var(--putih);
+    color: var(--text-utama);
+    font-size: 1.8rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .lightbox-prev { left: 0.75rem; }
+  .lightbox-next { right: 0.75rem; }
+  .lightbox-nav:focus-visible {
+    outline: 3px solid var(--emas);
+    outline-offset: 2px;
+  }
+  .lightbox-count {
+    position: absolute;
+    bottom: 1.8rem;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 65%);
+    color: var(--putih);
+    font-size: 0.8rem;
+  }
   .lightbox-image.is-zoomed {
     transform: translate(var(--pan-x, 0px), var(--pan-y, 0px)) scale(2);
     cursor: grab;
@@ -340,6 +420,15 @@ for (const line of page.outline.split(/\r?\n/)) {
     text-align: center;
     pointer-events: none;
   }
+  @media (max-width: 560px) {
+    .lightbox-nav {
+      width: 2.1rem;
+      height: 2.1rem;
+    }
+    .lightbox-prev { left: 0.3rem; }
+    .lightbox-next { right: 0.3rem; }
+    .lightbox-count { bottom: 2rem; }
+  }
   .back-link {
     display: inline-block;
     margin-top: 1.5rem;
@@ -363,6 +452,12 @@ for (const line of page.outline.split(/\r?\n/)) {
   const lightbox = document.querySelector<HTMLDialogElement>('.sample-lightbox');
   const lightboxImage = lightbox?.querySelector<HTMLImageElement>('.lightbox-image');
   const zoomButton = lightbox?.querySelector<HTMLButtonElement>('.lightbox-zoom');
+  const previousButton = lightbox?.querySelector<HTMLButtonElement>('.lightbox-prev');
+  const nextButton = lightbox?.querySelector<HTMLButtonElement>('.lightbox-next');
+  const sampleCount = lightbox?.querySelector<HTMLElement>('.lightbox-count');
+  const sampleButtons = [...document.querySelectorAll<HTMLButtonElement>('.sample-open')];
+  let activeSampleIndex = 0;
+  let swipeStart: { x: number; y: number } | null = null;
   let isZoomed = false;
   let isPanning = false;
   let pointerStartX = 0;
@@ -385,20 +480,36 @@ for (const line of page.outline.split(/\r?\n/)) {
     if (zoomButton) zoomButton.textContent = zoomed ? '−' : '+';
   };
 
+  const showSample = (index: number) => {
+    if (!lightbox || !lightboxImage || sampleButtons.length === 0) return;
+    activeSampleIndex = (index + sampleButtons.length) % sampleButtons.length;
+    const sampleButton = sampleButtons[activeSampleIndex];
+    const sampleSrc = sampleButton?.dataset.src;
+    const sampleAlt = sampleButton?.dataset.alt;
+    if (!sampleButton || !sampleSrc || sampleAlt === undefined) {
+      throw new Error('Unable to show book sample: missing sample metadata.');
+    }
+    setZoomed(false);
+    lightboxImage.src = sampleSrc;
+    lightboxImage.alt = sampleAlt;
+    if (sampleCount) sampleCount.textContent = `Sampel ${activeSampleIndex + 1} dari ${sampleButtons.length}`;
+    if (previousButton) previousButton.hidden = sampleButtons.length < 2;
+    if (nextButton) nextButton.hidden = sampleButtons.length < 2;
+  };
+
   document.querySelectorAll<HTMLButtonElement>('.sample-open').forEach((button) => {
     button.addEventListener('click', () => {
-      const sampleSrc = button.dataset.src;
-      const sampleAlt = button.dataset.alt;
-      if (!lightbox || !lightboxImage || !sampleSrc || sampleAlt === undefined) {
+      const sampleIndex = Number(button.dataset.index);
+      if (!lightbox || !lightboxImage || !Number.isInteger(sampleIndex) || !sampleButtons[sampleIndex]) {
         throw new Error('Unable to open book sample: missing lightbox or sample metadata.');
       }
-      setZoomed(false);
-      lightboxImage.src = sampleSrc;
-      lightboxImage.alt = sampleAlt;
+      showSample(sampleIndex);
       lightbox.showModal();
     });
   });
 
+  previousButton?.addEventListener('click', () => showSample(activeSampleIndex - 1));
+  nextButton?.addEventListener('click', () => showSample(activeSampleIndex + 1));
   zoomButton?.addEventListener('click', () => setZoomed(!isZoomed));
   lightboxImage?.addEventListener('pointerdown', (event) => {
     if (!isZoomed) return;
@@ -428,8 +539,34 @@ for (const line of page.outline.split(/\r?\n/)) {
 
   lightbox?.querySelector('.lightbox-close')?.addEventListener('click', () => lightbox.close());
   lightbox?.addEventListener('close', () => setZoomed(false));
+  lightbox?.addEventListener('touchstart', (event) => {
+    const touch = event.touches.length === 1 ? event.touches[0] : undefined;
+    swipeStart = !isZoomed && touch ? { x: touch.clientX, y: touch.clientY } : null;
+  }, { passive: true });
+  lightbox?.addEventListener('touchend', (event) => {
+    if (!swipeStart) return;
+    const touch = event.changedTouches[0];
+    const start = swipeStart;
+    swipeStart = null;
+    if (!touch || isZoomed) return;
+    const distanceX = touch.clientX - start.x;
+    const distanceY = touch.clientY - start.y;
+    if (Math.abs(distanceX) > 45 && Math.abs(distanceX) > Math.abs(distanceY)) {
+      showSample(activeSampleIndex + (distanceX < 0 ? 1 : -1));
+    }
+  });
+  lightbox?.addEventListener('touchcancel', () => { swipeStart = null; });
   window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && lightbox?.open) lightbox.close();
+    if (!lightbox?.open) return;
+    if (event.key === 'Escape') {
+      lightbox.close();
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      showSample(activeSampleIndex - 1);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      showSample(activeSampleIndex + 1);
+    }
   });
   lightbox?.addEventListener('click', (event) => {
     if (event.target === lightbox) lightbox.close();
