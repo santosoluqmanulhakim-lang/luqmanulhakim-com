@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import BackToHome from '../components/BackToHome.astro';
+import BreadcrumbJsonLd from '../components/BreadcrumbJsonLd.astro';
 
 const materi = [
   {
@@ -48,6 +49,15 @@ const materi = [
   title="Download Materi Pendukung — Penerbit Luqmanulhakim"
   description="Unduh referensi dan materi pendukung pembelajaran untuk guru dan pendidik dari Penerbit Luqmanulhakim."
 >
+  <BreadcrumbJsonLd
+    items={[
+      { name: 'Beranda', url: new URL('/', Astro.site).toString() },
+      {
+        name: 'Download Materi Pendukung',
+        url: new URL('/download-materi-pendukung/', Astro.site).toString(),
+      },
+    ]}
+  />
   <Header />
   <main>
     <BackToHome />
@@ -69,6 +79,27 @@ const materi = [
         ))}
       </div>
       <p class="materi-note">Tautan akan membuka materi di Google Drive. Pastikan akses internet tersedia.</p>
+    </section>
+
+    <section class="book-shortcuts" aria-labelledby="book-shortcuts-title">
+      <h2 id="book-shortcuts-title">Buku yang Disusun Berdasarkan CP 2025 Ini</h2>
+      <div class="book-shortcut-grid">
+        <a class="book-shortcut" href="/buku-kumer/#subject-ipas">
+          <span class="book-shortcut-label">IPAS</span>
+          <span>Kelas 3–6 · Buku A dan B</span>
+          <span class="book-shortcut-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="book-shortcut" href="/buku-kumer/#subject-mtk">
+          <span class="book-shortcut-label">Matematika</span>
+          <span>Kelas 1–6</span>
+          <span class="book-shortcut-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="book-shortcut" href="/buku-kumer/#subject-bind">
+          <span class="book-shortcut-label">Bahasa Indonesia</span>
+          <span>Kelas 1–6</span>
+          <span class="book-shortcut-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
     </section>
   </main>
   <Footer />
@@ -176,9 +207,65 @@ const materi = [
     font-size: 12px;
     text-align: center;
   }
+  .book-shortcuts {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 1.5rem 3rem;
+  }
+  .book-shortcuts h2 {
+    margin-bottom: 0.9rem;
+    color: var(--text-utama);
+    font-size: 1rem;
+    text-align: center;
+  }
+  .book-shortcut-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .book-shortcut {
+    position: relative;
+    display: flex;
+    min-height: 84px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.85rem 2.5rem 0.85rem 1rem;
+    border: 1px solid var(--batas);
+    border-radius: 10px;
+    background:
+      radial-gradient(ellipse at 100% 0%, rgba(201, 168, 76, 0.14), transparent 58%),
+      #fff;
+    color: var(--text-sekunder);
+    font-size: 11px;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .book-shortcut:hover {
+    transform: translateY(-2px);
+    border-color: var(--emas);
+  }
+  .book-shortcut:focus-visible {
+    outline: 3px solid var(--hijau);
+    outline-offset: 3px;
+  }
+  .book-shortcut-label {
+    color: var(--hijau);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .book-shortcut-arrow {
+    position: absolute;
+    top: 50%;
+    right: 1rem;
+    color: var(--emas);
+    font-size: 18px;
+    transform: translateY(-50%);
+  }
   @media (max-width: 480px) {
     .download-hero { padding: 2.75rem 1.25rem 2.25rem; }
     .materi-wrap { padding: 1.75rem 1rem 2.5rem; }
     .materi-grid { grid-template-columns: 1fr; }
+    .book-shortcuts { padding: 0 1rem 2.5rem; }
+    .book-shortcut-grid { grid-template-columns: 1fr; }
   }
 </style>
