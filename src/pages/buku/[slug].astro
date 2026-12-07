@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
+import BreadcrumbJsonLd from '../../components/BreadcrumbJsonLd.astro';
 import { seoBookPages, type BookSeoPage } from '../../data/katalog';
 
 interface Props {
@@ -76,6 +77,13 @@ for (const line of page.outline.split(/\r?\n/)) {
 ---
 
 <Layout title={page.title} description={page.metaDescription} image={coverUrl}>
+  <BreadcrumbJsonLd
+    items={[
+      { name: 'Beranda', url: new URL('/', Astro.site).toString() },
+      { name: 'Galeri Buku Kumer', url: new URL('/buku-kumer/', Astro.site).toString() },
+      { name: page.title, url: Astro.url.href },
+    ]}
+  />
   <Header />
   <main class="seo-book-page">
     <div class="seo-book-wrap">

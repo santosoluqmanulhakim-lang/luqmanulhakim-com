@@ -1,10 +1,18 @@
 ---
 // src/pages/tools/pdf-toolkit.astro
 import Layout from '../../layouts/Layout.astro';
+import BreadcrumbJsonLd from '../../components/BreadcrumbJsonLd.astro';
 const title = "PowerPDF Toolkit — 9 Tools PDF dalam Satu Halaman";
 const description = "Split, join, sisipkan, rotate, kompres, watermark, PDF ke gambar, gambar ke PDF, dan kompres gambar. Semua berjalan di browser tanpa upload ke server.";
 ---
 <Layout title={title} description={description}>
+<BreadcrumbJsonLd
+  items={[
+    { name: 'Beranda', url: new URL('/', Astro.site).toString() },
+    { name: 'Tools', url: new URL('/tools/', Astro.site).toString() },
+    { name: 'PowerPDF Toolkit', url: Astro.url.href },
+  ]}
+/>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" is:inline></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" is:inline></script>

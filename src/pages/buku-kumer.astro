@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import BreadcrumbJsonLd from '../components/BreadcrumbJsonLd.astro';
 import { getBookSeoPath, seoBookPages } from '../data/katalog';
 
 const subjects = [
@@ -14,6 +15,7 @@ const groups = subjects.map((subject) => ({
   ...subject,
   books: seoBookPages.filter((page) => page.code === subject.code),
 }));
+const eagerBooks = new Set(groups.flatMap((group) => group.books).slice(0, 4));
 const priorityBook = groups[0]?.books[0];
 const collectionSchema = {
   '@context': 'https://schema.org',
@@ -41,6 +43,12 @@ const collectionSchemaJson = JSON.stringify(collectionSchema).replace(/</g, '\\u
   title="Galeri Buku Kurikulum Merdeka — Penerbit Luqmanulhakim"
   description="Buku Kurikulum Merdeka untuk sekolah Islam sesuai CP 2025: IPAS kelas 3–6, Matematika dan Bahasa Indonesia kelas 1–6. Ketahui detail, dan sampel buku."
 >
+  <BreadcrumbJsonLd
+    items={[
+      { name: 'Beranda', url: new URL('/', Astro.site).toString() },
+      { name: 'Galeri Buku Kumer', url: Astro.url.href },
+    ]}
+  />
   <Header />
   <main class="book-gallery">
     <div class="gallery-wrap">
@@ -87,7 +95,7 @@ const collectionSchemaJson = JSON.stringify(collectionSchema).replace(/</g, '\\u
                     alt={`Sampul ${page.title}`}
                     width="300"
                     height="400"
-                    loading={page === priorityBook ? 'eager' : 'lazy'}
+                    loading={eagerBooks.has(page) ? 'eager' : 'lazy'}
                     fetchpriority={page === priorityBook ? 'high' : 'auto'}
                     decoding="async"
                   />

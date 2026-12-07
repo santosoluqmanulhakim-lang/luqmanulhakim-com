@@ -1,12 +1,20 @@
 ---
 // src/pages/tools/pdf-editor.astro
 import Layout from '../../layouts/Layout.astro';
+import BreadcrumbJsonLd from '../../components/BreadcrumbJsonLd.astro';
 
 const title = "PDF Editor — Sisipkan & Hapus Halaman";
 const description = "Edit halaman PDF langsung di browser. Sisipkan halaman kosong atau dari PDF lain, hapus halaman yang tidak perlu. Teks, font, dan vektor tetap utuh — hasil bisa diedit di CorelDRAW & Illustrator.";
 ---
 
 <Layout title={title} description={description}>
+  <BreadcrumbJsonLd
+    items={[
+      { name: 'Beranda', url: new URL('/', Astro.site).toString() },
+      { name: 'Tools', url: new URL('/tools/', Astro.site).toString() },
+      { name: 'PDF Editor', url: Astro.url.href },
+    ]}
+  />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />

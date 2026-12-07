@@ -1,6 +1,7 @@
 ---
 // src/pages/tools/index.astro
 import Layout from '../../layouts/Layout.astro';
+import BreadcrumbJsonLd from '../../components/BreadcrumbJsonLd.astro';
 
 const title = "Tools Gratis";
 const description = "Kumpulan tools gratis dari Penerbit Luqmanulhakim. Edit PDF, kompres gambar, dan berbagai utilitas lainnya — semua berjalan di browser, tanpa upload ke server.";
@@ -50,6 +51,12 @@ const tools = [
 ---
 
 <Layout title={title} description={description}>
+  <BreadcrumbJsonLd
+    items={[
+      { name: 'Beranda', url: new URL('/', Astro.site).toString() },
+      { name: 'Tools', url: Astro.url.href },
+    ]}
+  />
 
   <!-- NAVBAR -->
   <header class="site-nav">
