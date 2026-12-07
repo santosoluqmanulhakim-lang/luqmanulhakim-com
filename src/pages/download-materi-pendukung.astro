@@ -1,0 +1,184 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import BackToHome from '../components/BackToHome.astro';
+
+const materi = [
+  {
+    format: 'PDF',
+    judul: 'CP IPAS 2025',
+    deskripsi: 'Capaian Pembelajaran IPAS',
+    url: 'https://drive.google.com/file/d/1VdGF0VxDW-o4H8OusDPhQ3ybZJRVyoIw/view?usp=sharing',
+  },
+  {
+    format: 'PDF',
+    judul: 'CP Matematika 2025',
+    deskripsi: 'Capaian Pembelajaran Matematika',
+    url: 'https://drive.google.com/file/d/18HOX1txAZO97bAOUxWEmB73ulPHP6ihe/view?usp=drive_link',
+  },
+  {
+    format: 'PDF',
+    judul: 'CP Bahasa Indonesia 2025',
+    deskripsi: 'Capaian Pembelajaran Bahasa Indonesia',
+    url: 'https://drive.google.com/file/d/1x6fKALtyMNb5uaLTGr6M6RMM1_HYVQ3o/view?usp=drive_link',
+  },
+  {
+    format: 'PDF',
+    judul: 'Ringkasan Tadzkirotus Sami',
+    deskripsi: 'Ustadz Abu Asma Andre',
+    url: 'https://drive.google.com/file/d/1DTwzWrqpfzoloYrxeAAZSe6e-nmBxRlr/view?usp=drive_link',
+  },
+  {
+    format: 'FOLDER',
+    judul: 'Panduan Pembelajaran',
+    deskripsi: 'BSKAP & Pengenalan Pembelajaran',
+    url: 'https://drive.google.com/drive/folders/1nt1Pwa7d9Ez5CZwhQg1ezUvJvGSpz8kU?usp=drive_link',
+  },
+  {
+    format: 'PDF',
+    judul: 'Daftar Materi Buku',
+    deskripsi: 'Daftar lengkap materi dalam buku',
+    url: 'https://drive.google.com/file/d/1JaWL0fC5en6AJwWJTJuKgcTazBk0XeNd/view?usp=drive_link',
+  },
+];
+---
+
+<Layout
+  title="Download Materi Pendukung — Penerbit Luqmanulhakim"
+  description="Unduh referensi dan materi pendukung pembelajaran untuk guru dan pendidik dari Penerbit Luqmanulhakim."
+>
+  <Header />
+  <main>
+    <BackToHome />
+    <section class="download-hero">
+      <p class="download-eyebrow">Referensi untuk Guru & Pendidik</p>
+      <h1>Download Materi Pendukung</h1>
+      <p>Berbagai dokumen pendukung pembelajaran tersedia melalui Google Drive. Pilih materi yang ingin dibuka atau diunduh.</p>
+    </section>
+
+    <section class="materi-wrap" aria-label="Daftar materi pendukung">
+      <div class="materi-grid">
+        {materi.map((item) => (
+          <a class="materi-card" href={item.url} target="_blank" rel="noopener noreferrer">
+            <span class="materi-format">{item.format}</span>
+            <span class="materi-title">{item.judul}</span>
+            <span class="materi-description">{item.deskripsi}</span>
+            <span class="materi-button">Buka materi <span aria-hidden="true">↗</span></span>
+          </a>
+        ))}
+      </div>
+      <p class="materi-note">Tautan akan membuka materi di Google Drive. Pastikan akses internet tersedia.</p>
+    </section>
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  .download-hero {
+    padding: 3.5rem 1.5rem 3rem;
+    background: radial-gradient(ellipse at 80% 10%, #c9a84c 0%, #728b40 20%, #155c35 52%, #0d4a2a 100%);
+    color: #fff;
+    text-align: center;
+  }
+  .download-eyebrow {
+    margin-bottom: 0.75rem;
+    color: #e8d18c;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .download-hero h1 {
+    margin-bottom: 0.75rem;
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    line-height: 1.2;
+  }
+  .download-hero > p:last-child {
+    max-width: 620px;
+    margin: 0 auto;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .materi-wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 3.5rem;
+  }
+  .materi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 0.75rem;
+  }
+  .materi-card {
+    display: flex;
+    min-height: 145px;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1rem;
+    border: 1px solid var(--batas);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(13, 74, 42, 0.06);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  .materi-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--emas);
+    box-shadow: 0 10px 24px rgba(13, 74, 42, 0.12);
+  }
+  .materi-card:focus-visible {
+    outline: 3px solid var(--hijau);
+    outline-offset: 3px;
+  }
+  .materi-format {
+    margin-bottom: 0.55rem;
+    padding: 0.2rem 0.45rem;
+    border-radius: 5px;
+    background: var(--hijau-muda);
+    color: var(--hijau);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .materi-title {
+    color: var(--text-utama);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .materi-description {
+    margin-top: 0.3rem;
+    color: var(--text-sekunder);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .materi-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: auto;
+    padding: 0.4rem 0.65rem;
+    border-radius: 6px;
+    background: var(--hijau-muda);
+    color: var(--hijau);
+    font-size: 11px;
+    font-weight: 700;
+    transition: background 0.2s ease;
+  }
+  .materi-card:hover .materi-button {
+    background: #d7ebdf;
+  }
+  .materi-note {
+    margin-top: 1.25rem;
+    color: var(--text-sekunder);
+    font-size: 12px;
+    text-align: center;
+  }
+  @media (max-width: 480px) {
+    .download-hero { padding: 2.75rem 1.25rem 2.25rem; }
+    .materi-wrap { padding: 1.75rem 1rem 2.5rem; }
+    .materi-grid { grid-template-columns: 1fr; }
+  }
+</style>

@@ -1,0 +1,134 @@
+<section class="materi-cta section" aria-labelledby="materi-cta-title">
+  <div class="materi-cta-panel">
+    <div class="materi-cta-copy">
+      <p class="materi-cta-label">Untuk Guru & Pendidik</p>
+      <h2 id="materi-cta-title">Download Materi Pendukung</h2>
+      <p>Temukan referensi pembelajaran, capaian pembelajaran, dan materi pendukung buku dalam satu tempat.</p>
+      <div class="materi-cta-actions">
+        <a
+          class="materi-cta-button materi-cta-button-primary"
+          href="/download-materi-pendukung"
+          aria-label="Lihat daftar materi pendukung"
+        >
+          Lihat <span aria-hidden="true">→</span>
+        </a>
+        <a class="materi-cta-button materi-cta-button-secondary" href="/tes">
+          Uji Materi <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+    <div class="materi-cta-icon" aria-hidden="true">📚</div>
+  </div>
+</section>
+
+<style>
+  .materi-cta {
+    max-width: 960px;
+  }
+  .materi-cta-panel {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    overflow: hidden;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border: 1px solid rgba(201, 168, 76, 0.45);
+    border-radius: 18px;
+    background: radial-gradient(ellipse at 88% 18%, #c9a84c 0%, #728b40 22%, #155c35 52%, #0d4a2a 100%);
+    color: #fff;
+    box-shadow: 0 12px 30px rgba(13, 74, 42, 0.14);
+  }
+  .materi-cta-panel::after {
+    position: absolute;
+    right: -3rem;
+    bottom: -6rem;
+    width: 15rem;
+    height: 15rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 50%;
+    content: "";
+  }
+  .materi-cta-copy {
+    position: relative;
+    z-index: 1;
+    max-width: 620px;
+  }
+  .materi-cta-label {
+    margin-bottom: 0.55rem;
+    color: #e8d18c;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .materi-cta h2 {
+    margin-bottom: 0.5rem;
+    color: #fff;
+    font-size: clamp(1.35rem, 3vw, 1.8rem);
+    line-height: 1.2;
+  }
+  .materi-cta-copy > p:not(.materi-cta-label) {
+    margin-bottom: 1.25rem;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .materi-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+  .materi-cta-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 44px;
+    padding: 0.7rem 1.1rem;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+  .materi-cta-button-primary {
+    background: #e8d18c;
+    color: #173c26;
+  }
+  .materi-cta-button-secondary {
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+  }
+  .materi-cta-button:hover {
+    transform: translateY(-2px);
+  }
+  .materi-cta-button-primary:hover {
+    background: #f2dfa5;
+  }
+  .materi-cta-button-secondary:hover {
+    border-color: #e8d18c;
+    background: rgba(255, 255, 255, 0.2);
+  }
+  .materi-cta-button:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+  .materi-cta-icon {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    width: 92px;
+    height: 92px;
+    flex: 0 0 auto;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.1);
+    font-size: 42px;
+    transform: rotate(5deg);
+  }
+  @media (max-width: 480px) {
+    .materi-cta-panel { gap: 0.75rem; }
+    .materi-cta-icon { width: 58px; height: 58px; border-radius: 16px; font-size: 28px; }
+  }
+</style>

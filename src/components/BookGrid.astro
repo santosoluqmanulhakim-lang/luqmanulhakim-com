@@ -1,9 +1,15 @@
 ---
+import { Image } from 'astro:assets';
+import ipasCover from '../assets/covers/ipas-3-1.jpg';
+import matematikaCover from '../assets/covers/mtk-1-1.jpg';
+import bahasaCover from '../assets/covers/bind-1-1.jpg';
+import tematikCover from '../assets/covers/tematik-1-1.jpg';
+
 const buku = [
-  { img: '/covers/ipas-3-1.jpg', nama: 'Anak Islam Belajar IPAS', kelas: 'Kelas 3–6 · Buku A & B' },
-  { img: '/covers/mtk-1-1.jpg', nama: 'Anak Islam Belajar Matematika', kelas: 'Kelas 1–6 · 1 buku per kelas' },
-  { img: '/covers/bind-1-1.jpg', nama: 'Anak Islam Belajar Bahasa Indonesia', kelas: 'Kelas 1–6 · 1 buku per kelas' },
-  { img: '/covers/tematik-1-1.jpg',           nama: 'Anak Islam Belajar Tematik',          kelas: 'Kelas 1–6 · SD/MI' },
+  { img: ipasCover, nama: 'Anak Islam Belajar IPAS', kelas: 'Kelas 3–6 · Buku A & B' },
+  { img: matematikaCover, nama: 'Anak Islam Belajar Matematika', kelas: 'Kelas 1–6 · 1 buku per kelas' },
+  { img: bahasaCover, nama: 'Anak Islam Belajar Bahasa Indonesia', kelas: 'Kelas 1–6 · 1 buku per kelas' },
+  { img: tematikCover, nama: 'Anak Islam Belajar Tematik', kelas: 'Kelas 1–6 · SD/MI' },
 ];
 ---
 <div class="section" id="buku">
@@ -28,7 +34,17 @@ const buku = [
           <div class="buku-card">
             <div class="buku-img-wrap">
               <a href="/katalog" class="buku-img-link" aria-label={`Lihat katalog: ${b.nama}`}>
-                <img src={b.img} alt={b.nama} class="buku-img" loading="lazy" />
+                <Image
+                  src={b.img}
+                  width={640}
+                  widths={[320, 640]}
+                  sizes="(max-width: 500px) 50vw, (max-width: 767px) 33vw, 25vw"
+                  format="avif"
+                  quality={80}
+                  alt={b.nama}
+                  class="buku-img"
+                  loading="lazy"
+                />
               </a>
             </div>
             <div class="buku-nama">{b.nama}</div>
