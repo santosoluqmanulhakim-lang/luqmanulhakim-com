@@ -1,6 +1,4 @@
 ---
-import { existsSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -10,22 +8,14 @@ import KatalogActions from '../components/KatalogActions.astro';
 import bukuHero from '../assets/buku-hero.png';
 
 import {
-  bahasaIndonesiaKelasDesc,
-  ipasKelasDesc,
   kelasIpas,
   kelasSD,
   kelasTematik,
   getBookSeoPath,
   mapelIpas,
   mapelSatuBuku,
-  matematikaKelasDesc,
 } from '../data/katalog';
 
-const sampleDirectory = join(process.cwd(), 'public', 'samples');
-const sampleFileNames = existsSync(sampleDirectory) ? new Set(readdirSync(sampleDirectory)) : new Set<string>();
-const getAvailableSamples = (sampleBase: string) =>
-  Array.from({ length: 15 }, (_, index) => index + 1)
-    .filter((number) => sampleFileNames.has(`${sampleBase}-${number}.webp`));
 ---
 
 <Layout 
@@ -108,23 +98,6 @@ const getAvailableSamples = (sampleBase: string) =>
                       <div class={`mapel-tag ${mp.warna}`}>{mp.nama}</div>
                       <a class="buku-judul" href={getBookSeoPath(mp.kode, kelas)}>{mp.nama} {kelas}</a>
                       <div class="buku-meta">Kelas {kelas} · 1 buku</div>
-                      <button class="btn-detail"
-                        data-judul={`${mp.nama} ${kelas}`}
-                        data-mapel={mp.nama}
-                        data-kelas={`Kelas ${kelas}`}
-                        data-sem="1 buku"
-                        data-desc={
-                          mp.kode === 'mtk'
-                            ? matematikaKelasDesc[kelas] ?? mp.desc
-                            : mp.kode === 'bind'
-                              ? bahasaIndonesiaKelasDesc[kelas] ?? mp.desc
-                              : mp.desc
-                        }
-                        data-sample-base={`${mp.kode}-${kelas}-1`}
-                        data-sample-pages={JSON.stringify(getAvailableSamples(`${mp.kode}-${kelas}-1`))}
-                        data-icon={mp.icon}>
-                        Lihat Detail →
-                      </button>
                     </div>
                   </div>
                 ))}
@@ -147,17 +120,6 @@ const getAvailableSamples = (sampleBase: string) =>
                         <div class={`mapel-tag ${mapelIpas.warna}`}>{mapelIpas.nama}</div>
                         <a class="buku-judul" href={getBookSeoPath('ipas', kelas, 1)}>{mapelIpas.nama} {kelas}A</a>
                         <div class="buku-meta">Kelas {kelas} · Semester 1</div>
-                        <button class="btn-detail"
-                          data-judul={`${mapelIpas.nama} ${kelas}A`}
-                          data-mapel={mapelIpas.nama}
-                          data-kelas={`Kelas ${kelas}`}
-                          data-sem="Semester 1 · Buku A"
-                          data-desc={ipasKelasDesc[kelas] ?? mapelIpas.desc}
-                          data-sample-base={`ipas-${kelas}-1`}
-                          data-sample-pages={JSON.stringify(getAvailableSamples(`ipas-${kelas}-1`))}
-                          data-icon={mapelIpas.icon}>
-                          Lihat Detail →
-                        </button>
                       </div>
                     </div>
                   </div>
@@ -176,17 +138,6 @@ const getAvailableSamples = (sampleBase: string) =>
                         <div class={`mapel-tag ${mapelIpas.warna}`}>{mapelIpas.nama}</div>
                         <a class="buku-judul" href={getBookSeoPath('ipas', kelas, 2)}>{mapelIpas.nama} {kelas}B</a>
                         <div class="buku-meta">Kelas {kelas} · Semester 2</div>
-                        <button class="btn-detail"
-                          data-judul={`${mapelIpas.nama} ${kelas}B`}
-                          data-mapel={mapelIpas.nama}
-                          data-kelas={`Kelas ${kelas}`}
-                          data-sem="Semester 2 · Buku B"
-                          data-desc={ipasKelasDesc[kelas] ?? mapelIpas.desc}
-                          data-sample-base={`ipas-${kelas}-2`}
-                          data-sample-pages={JSON.stringify(getAvailableSamples(`ipas-${kelas}-2`))}
-                          data-icon={mapelIpas.icon}>
-                          Lihat Detail →
-                        </button>
                       </div>
                     </div>
                   </div>
@@ -242,17 +193,6 @@ const getAvailableSamples = (sampleBase: string) =>
                     <div class="buku-judul">Anak Islam Belajar Tematik {kelas}A</div>
                     <div class="buku-meta">Kelas {kelas} · Semester 1</div>
                     <div class="buku-desc">Buku tematik islami terintegrasi 3 mapel utama yang disesusikan dengan kurikulum merdeka berbasis nilai-nilai Islam.</div>
-                    <button class="btn-detail"
-                      data-judul={`Anak Islam Belajar Tematik ${kelas}A`}
-                      data-mapel="Tematik"
-                      data-kelas={`Kelas ${kelas}`}
-                      data-sem="Semester 1"
-                      data-desc="Buku tematik islami terintegrasi 3 mapel utama yang disesusikan dengan kurikulum merdeka berbasis nilai-nilai Islam."
-                      data-sample-base={`tematik-${kelas}-1`}
-                      data-sample-pages={JSON.stringify(getAvailableSamples(`tematik-${kelas}-1`))}
-                      data-icon="📚">
-                      Lihat Detail →
-                    </button>
                   </div>
                 </div>
               </div>
@@ -276,17 +216,6 @@ const getAvailableSamples = (sampleBase: string) =>
                     <div class="buku-judul">Anak Islam Belajar Tematik {kelas}B</div>
                     <div class="buku-meta">Kelas {kelas} · Semester 2</div>
                     <div class="buku-desc">Buku tematik islami terintegrasi 3 mapel utama yang disesusikan dengan kurikulum merdeka berbasis nilai-nilai Islam.</div>
-                    <button class="btn-detail"
-                      data-judul={`Anak Islam Belajar Tematik ${kelas}B`}
-                      data-mapel="Tematik"
-                      data-kelas={`Kelas ${kelas}`}
-                      data-sem="Semester 2"
-                      data-desc="Buku tematik islami terintegrasi 3 mapel utama yang disesusikan dengan kurikulum merdeka berbasis nilai-nilai Islam."
-                      data-sample-base={`tematik-${kelas}-2`}
-                      data-sample-pages={JSON.stringify(getAvailableSamples(`tematik-${kelas}-2`))}
-                      data-icon="📚">
-                      Lihat Detail →
-                    </button>
                   </div>
                 </div>
               </div>
@@ -310,38 +239,6 @@ const getAvailableSamples = (sampleBase: string) =>
 
   </main>
 
-  <!-- Modal detail buku -->
-  <div class="modal-overlay" id="modalOverlay">
-    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalJudul">
-      <button class="modal-close" id="modalClose" aria-label="Tutup detail buku">✕</button>
-      <div class="modal-mapel" id="modalMapel"></div>
-      <h3 class="modal-judul" id="modalJudul"></h3>
-      <div class="modal-meta" id="modalMeta"></div>
-      <div class="modal-tabs" role="tablist" aria-label="Konten detail buku">
-        <button class="modal-tab active" id="tabDetail" type="button" role="tab" aria-selected="true" aria-controls="panelDetail">Detail</button>
-        <button class="modal-tab" id="tabSampel" type="button" role="tab" aria-selected="false" aria-controls="panelSampel">Gambar sampel</button>
-      </div>
-      <section class="modal-panel" id="panelDetail" role="tabpanel" aria-labelledby="tabDetail">
-        <p class="modal-desc protected-content" id="modalDesc"></p>
-      </section>
-      <section class="modal-panel" id="panelSampel" role="tabpanel" aria-labelledby="tabSampel" hidden>
-        <div class="sample-grid" id="sampleGrid">
-        {Array.from({ length: 15 }, (_, index) => index + 1).map((sample) => (
-            <img class="sample-image" alt={`Contoh ${sample}`} loading="lazy" hidden tabindex="0" />
-          ))}
-        </div>
-        <p class="sample-empty" id="sampleEmpty">Gambar sampel untuk buku ini belum diperbaharui, kontak admin untuk diperbaharui segera.</p>
-        <p class="sample-caption" id="sampleCaption" hidden>Klik contoh untuk memperbesar</p>
-      </section>
-      <div class="sample-lightbox" id="sampleLightbox" role="dialog" aria-modal="true" aria-label="Pratinjau gambar contoh">
-        <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Tutup pratinjau">✕</button>
-        <button class="lightbox-nav lightbox-prev" id="lightboxPrev" type="button" aria-label="Contoh sebelumnya" hidden>‹</button>
-        <img id="lightboxImage" alt="Pratinjau contoh buku" />
-        <span class="lightbox-count" id="lightboxCount" aria-live="polite" hidden></span>
-        <button class="lightbox-nav lightbox-next" id="lightboxNext" type="button" aria-label="Contoh berikutnya" hidden>›</button>
-      </div>
-    </div>
-  </div>
   <Footer />
 </Layout>
 
@@ -647,209 +544,6 @@ const getAvailableSamples = (sampleBase: string) =>
   a.buku-judul:focus-visible { outline: 2px solid var(--hijau); outline-offset: 2px; }
   .buku-meta { font-size: 11px; color: var(--text-sekunder); }
   .buku-desc { font-size: 11px; color: var(--text-sekunder); line-height: 1.5; margin-top: 0.25rem; }
-  /* btn-detail sebagai button */
-  .btn-detail {
-    display: inline-block;
-    margin-top: 0.6rem;
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--hijau);
-    background: none;
-    border: none;
-    border-bottom: 1px solid var(--hijau);
-    padding: 0;
-    cursor: pointer;
-    align-self: flex-start;
-    transition: opacity 0.2s;
-    font-family: inherit;
-  }
-  .btn-detail:hover { opacity: 0.7; }
-
-  /* Modal */
-  .modal-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.5);
-    z-index: 300;
-    align-items: center;
-    justify-content: center;
-    padding: 1rem;
-  }
-  .modal-overlay.open { display: flex; }
-  .modal-box {
-    background: var(--putih);
-    border-radius: 16px;
-    padding: 1.75rem;
-    max-width: 620px;
-    width: 100%;
-    max-height: 88vh;
-    overflow-y: auto;
-    position: relative;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
-  }
-  .modal-close {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    background: #f0f0f0;
-    border: none;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    font-size: 15px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-sekunder);
-    transition: background 0.2s;
-  }
-  .modal-close:hover { background: #e0e0e0; }
-  .modal-mapel {
-    font-size: 11px; font-weight: 700;
-    color: var(--hijau); background: var(--hijau-muda);
-    padding: 0.2rem 0.6rem; border-radius: 4px;
-    display: inline-block; margin-bottom: 0.5rem;
-  }
-  .modal-judul {
-    font-size: 1.1rem; font-weight: 700;
-    color: var(--text-utama); margin-bottom: 0.3rem;
-    line-height: 1.35;
-    padding-right: 2.5rem;
-  }
-  .modal-meta { font-size: 12px; color: var(--text-sekunder); margin-bottom: 1rem; }
-  .modal-tabs {
-    display: flex;
-    gap: 0.5rem;
-    margin-bottom: 1rem;
-  }
-  .modal-tab {
-    background: #f0f4f1;
-    border: 1px solid var(--batas);
-    border-radius: 6px;
-    color: var(--text-sekunder);
-    cursor: pointer;
-    font: inherit;
-    font-size: 13px;
-    padding: 0.6rem 0.85rem;
-  }
-  .modal-tab.active {
-    background: var(--hijau);
-    border-color: var(--hijau);
-    color: #fff;
-    font-weight: 700;
-  }
-  .modal-panel[hidden] { display: none; }
-  .modal-panel {
-    min-height: 150px;
-  }
-  .modal-desc {
-    max-height: 48vh;
-    overflow-y: auto;
-    white-space: pre-line;
-    font-size: 14px;
-    color: var(--text-sekunder);
-    line-height: 1.75;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-  .sample-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.75rem;
-  }
-  .sample-image {
-    width: 100%;
-    aspect-ratio: 3 / 4;
-    object-fit: contain;
-    background: #f4f7f5;
-    border: 1px solid var(--batas);
-    border-radius: 8px;
-    cursor: zoom-in;
-  }
-  .sample-empty {
-    border: 1px dashed var(--batas);
-    border-radius: 8px;
-    padding: 1.5rem 1rem;
-    text-align: center;
-    font-size: 13px;
-    color: var(--text-sekunder);
-  }
-  .sample-caption {
-    margin-top: 0.75rem;
-    color: var(--text-sekunder);
-    font-size: 11px;
-  }
-  .sample-lightbox {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 2;
-    align-items: center;
-    justify-content: center;
-    padding: 2rem;
-    background: rgba(0, 0, 0, 0.88);
-  }
-  .sample-lightbox.open { display: flex; }
-  .sample-lightbox img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-  }
-  .lightbox-nav {
-    position: absolute;
-    top: 50%;
-    display: grid;
-    width: 44px;
-    height: 44px;
-    place-items: center;
-    transform: translateY(-50%);
-    border: 0;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.94);
-    color: var(--text-utama);
-    font-size: 30px;
-    line-height: 1;
-    cursor: pointer;
-  }
-  .lightbox-prev { left: 1rem; }
-  .lightbox-next { right: 1rem; }
-  .lightbox-nav[hidden],
-  .lightbox-count[hidden] { display: none; }
-  .lightbox-count {
-    position: absolute;
-    bottom: 1rem;
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 0.35rem 0.7rem;
-    border-radius: 999px;
-    background: rgba(0, 0, 0, 0.65);
-    color: #fff;
-    font-size: 0.85rem;
-  }
-  .lightbox-close {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    width: 36px;
-    height: 36px;
-    border: 0;
-    border-radius: 50%;
-    background: #fff;
-    color: var(--text-utama);
-    font-size: 17px;
-    cursor: pointer;
-    z-index: 1;
-  }
-
-  @media (max-width: 480px) {
-    .modal-box { padding: 1.5rem 1rem 1rem; max-height: 90vh; }
-    .sample-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .lightbox-nav { width: 38px; height: 38px; }
-    .lightbox-prev { left: 0.5rem; }
-    .lightbox-next { right: 0.5rem; }
-  }
   .cta-strip {
     background: var(--hijau-muda);
     border-top: 1px solid var(--batas);
@@ -931,187 +625,4 @@ const getAvailableSamples = (sampleBase: string) =>
     });
   });
 
-  // Modal
-  const overlay = document.getElementById('modalOverlay')!;
-  const modalClose = document.getElementById('modalClose')!;
-  const tabDetail = document.getElementById('tabDetail')!;
-  const tabSampel = document.getElementById('tabSampel')!;
-  const panelDetail = document.getElementById('panelDetail')!;
-  const panelSampel = document.getElementById('panelSampel')!;
-  const sampleImages = [...document.querySelectorAll<HTMLImageElement>('.sample-image')];
-  const sampleEmpty = document.getElementById('sampleEmpty')!;
-  const sampleCaption = document.getElementById('sampleCaption')!;
-  const sampleLightbox = document.getElementById('sampleLightbox')!;
-  const lightboxImage = document.getElementById('lightboxImage') as HTMLImageElement;
-  const lightboxClose = document.getElementById('lightboxClose')!;
-  const lightboxPrev = document.getElementById('lightboxPrev') as HTMLButtonElement;
-  const lightboxNext = document.getElementById('lightboxNext') as HTMLButtonElement;
-  const lightboxCount = document.getElementById('lightboxCount')!;
-  let activeTrigger: HTMLElement | null = null;
-  let activeSampleImage: HTMLImageElement | null = null;
-  let lightboxIndex = 0;
-  let swipeStartX: number | null = null;
-
-  function showPage(page: 'detail' | 'sample') {
-    const showDetail = page === 'detail';
-    panelDetail.hidden = !showDetail;
-    panelSampel.hidden = showDetail;
-    tabDetail.classList.toggle('active', showDetail);
-    tabSampel.classList.toggle('active', !showDetail);
-    tabDetail.setAttribute('aria-selected', String(showDetail));
-    tabSampel.setAttribute('aria-selected', String(!showDetail));
-  }
-
-  function openModal(btn: HTMLElement) {
-    activeTrigger = btn;
-    (document.getElementById('modalMapel') as HTMLElement).textContent = btn.dataset.mapel || '';
-    (document.getElementById('modalJudul') as HTMLElement).textContent = btn.dataset.judul || '';
-    (document.getElementById('modalMeta') as HTMLElement).textContent = `${btn.dataset.kelas} · ${btn.dataset.sem}`;
-    (document.getElementById('modalDesc') as HTMLElement).textContent = btn.dataset.desc || '';
-
-    sampleEmpty.hidden = false;
-    sampleCaption.hidden = true;
-    sampleImages.forEach((image) => {
-      image.hidden = true;
-      image.removeAttribute('src');
-      image.onload = null;
-      image.onerror = null;
-    });
-
-    showPage('detail');
-    overlay.classList.add('open');
-    document.body.style.overflow = 'hidden';
-    modalClose.focus();
-  }
-
-  function loadSampleImages() {
-    const trigger = activeTrigger;
-    if (!trigger) return;
-
-    const sampleBase = trigger.dataset.sampleBase || '';
-    const availablePages: number[] = JSON.parse(trigger.dataset.samplePages || '[]');
-    sampleImages.forEach((image, index) => {
-      const sampleNumber = availablePages[index];
-      if (!sampleNumber) {
-        image.hidden = true;
-        return;
-      }
-
-      image.alt = `Contoh ${sampleNumber} — ${trigger.dataset.judul || 'buku'}`;
-      image.dataset.sampleNumber = String(sampleNumber);
-      image.onload = () => {
-        image.hidden = false;
-        sampleEmpty.hidden = true;
-        sampleCaption.hidden = false;
-      };
-      image.onerror = () => {
-        image.hidden = true;
-        if (sampleImages.every(sample => sample.hidden)) sampleEmpty.hidden = false;
-      };
-      image.loading = 'lazy';
-      image.hidden = false;
-      image.src = `/samples/${sampleBase}-${sampleNumber}.webp`;
-    });
-  }
-
-  function closeModal() {
-    closeLightbox();
-    overlay.classList.remove('open');
-    document.body.style.overflow = '';
-    activeTrigger?.focus();
-  }
-
-  function showLightboxSample(index: number) {
-    const availableSamples = sampleImages.filter(image => !image.hidden);
-    if (availableSamples.length === 0) return;
-
-    const selectedIndex = (index + availableSamples.length) % availableSamples.length;
-    const selectedImage = availableSamples[selectedIndex];
-    if (!selectedImage) return;
-
-    lightboxIndex = selectedIndex;
-    activeSampleImage = selectedImage;
-    lightboxImage.src = selectedImage.currentSrc || selectedImage.src;
-    lightboxImage.alt = selectedImage.alt;
-    lightboxCount.textContent = `Contoh ${lightboxIndex + 1} dari ${availableSamples.length}`;
-    lightboxPrev.hidden = availableSamples.length < 2;
-    lightboxNext.hidden = availableSamples.length < 2;
-    lightboxCount.hidden = availableSamples.length < 2;
-    sampleLightbox.classList.add('open');
-  }
-
-  function closeLightbox() {
-    sampleLightbox.classList.remove('open');
-    activeSampleImage?.focus();
-  }
-
-  function moveLightboxSample(direction: number) {
-    if (!activeSampleImage) return;
-    const availableSamples = sampleImages.filter(image => !image.hidden);
-    const currentIndex = availableSamples.indexOf(activeSampleImage);
-    if (currentIndex >= 0) showLightboxSample(currentIndex + direction);
-  }
-
-  document.querySelectorAll('.btn-detail').forEach(btn => {
-    btn.addEventListener('click', () => openModal(btn as HTMLElement));
-  });
-  document.querySelectorAll('.buku-card').forEach(card => {
-    card.addEventListener('click', event => {
-      if ((event.target as Element).closest('.btn-detail')) return;
-      const detailButton = card.querySelector('.btn-detail');
-      if (detailButton) openModal(detailButton as HTMLElement);
-    });
-  });
-  modalClose.addEventListener('click', closeModal);
-  tabDetail.addEventListener('click', () => showPage('detail'));
-  tabSampel.addEventListener('click', () => {
-    showPage('sample');
-    loadSampleImages();
-  });
-  sampleImages.forEach(image => {
-    image.addEventListener('click', () => {
-      showLightboxSample(sampleImages.filter(sample => !sample.hidden).indexOf(image));
-    });
-    image.addEventListener('keydown', event => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        showLightboxSample(sampleImages.filter(sample => !sample.hidden).indexOf(image));
-      }
-    });
-  });
-  lightboxPrev.addEventListener('click', () => moveLightboxSample(-1));
-  lightboxNext.addEventListener('click', () => moveLightboxSample(1));
-  lightboxClose.addEventListener('click', closeLightbox);
-  sampleLightbox.addEventListener('click', event => {
-    if (event.target === sampleLightbox) closeLightbox();
-  });
-  sampleLightbox.addEventListener('touchstart', event => {
-    if (event.touches.length === 1) swipeStartX = event.touches[0].clientX;
-  }, { passive: true });
-  sampleLightbox.addEventListener('touchend', event => {
-    if (swipeStartX === null) return;
-    const touch = event.changedTouches[0];
-    const startX = swipeStartX;
-    swipeStartX = null;
-    if (!touch) return;
-    const swipeDistance = touch.clientX - startX;
-    if (Math.abs(swipeDistance) > 45) moveLightboxSample(swipeDistance < 0 ? 1 : -1);
-  });
-  overlay.addEventListener('click', (e) => {
-    if (e.target === overlay) closeModal();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (sampleLightbox.classList.contains('open')) {
-      if (e.key === 'Escape') closeLightbox();
-      else if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        moveLightboxSample(-1);
-      } else if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        moveLightboxSample(1);
-      }
-    } else if (e.key === 'Escape' && overlay.classList.contains('open')) {
-      closeModal();
-    }
-  });
 </script>
