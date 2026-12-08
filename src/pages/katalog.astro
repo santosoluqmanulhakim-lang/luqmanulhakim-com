@@ -83,7 +83,11 @@ import {
               <div class="sem-label">Matematika & Bahasa Indonesia · 1 buku per kelas</div>
               <div class="buku-row">
                 {mapelSatuBuku.map((mp) => (
-                  <div class="buku-card">
+                  <a
+                    class="buku-card"
+                    href={getBookSeoPath(mp.kode, kelas)}
+                    aria-label={`Lihat detail ${mp.nama} ${kelas}`}
+                  >
                     <div class="buku-ss">
                       <img
                         src={`/covers/${mp.kode}-${kelas}-1.jpg`}
@@ -96,10 +100,10 @@ import {
                     </div>
                     <div class="buku-info">
                       <div class={`mapel-tag ${mp.warna}`}>{mp.nama}</div>
-                      <a class="buku-judul" href={getBookSeoPath(mp.kode, kelas)}>{mp.nama} {kelas}</a>
+                      <div class="buku-judul">{mp.nama} {kelas}</div>
                       <div class="buku-meta">Kelas {kelas} · 1 buku</div>
                     </div>
-                  </div>
+                  </a>
                 ))}
               </div>
 
@@ -107,7 +111,11 @@ import {
                 <div class="ipas-buku">
                   <div class="ipas-buku-item">
                     <div class="sem-label">IPAS · Buku A · Semester 1</div>
-                    <div class="buku-card">
+                    <a
+                      class="buku-card"
+                      href={getBookSeoPath('ipas', kelas, 1)}
+                      aria-label={`Lihat detail ${mapelIpas.nama} ${kelas}A`}
+                    >
                       <div class="buku-ss">
                         <img
                           src={`/covers/ipas-${kelas}-1.jpg`}
@@ -118,14 +126,18 @@ import {
                       </div>
                       <div class="buku-info">
                         <div class={`mapel-tag ${mapelIpas.warna}`}>{mapelIpas.nama}</div>
-                        <a class="buku-judul" href={getBookSeoPath('ipas', kelas, 1)}>{mapelIpas.nama} {kelas}A</a>
+                        <div class="buku-judul">{mapelIpas.nama} {kelas}A</div>
                         <div class="buku-meta">Kelas {kelas} · Semester 1</div>
                       </div>
-                    </div>
+                    </a>
                   </div>
                   <div class="ipas-buku-item">
                     <div class="sem-label">IPAS · Buku B · Semester 2</div>
-                    <div class="buku-card">
+                    <a
+                      class="buku-card"
+                      href={getBookSeoPath('ipas', kelas, 2)}
+                      aria-label={`Lihat detail ${mapelIpas.nama} ${kelas}B`}
+                    >
                       <div class="buku-ss">
                         <img
                           src={`/covers/ipas-${kelas}-2.jpg`}
@@ -136,10 +148,10 @@ import {
                       </div>
                       <div class="buku-info">
                         <div class={`mapel-tag ${mapelIpas.warna}`}>{mapelIpas.nama}</div>
-                        <a class="buku-judul" href={getBookSeoPath('ipas', kelas, 2)}>{mapelIpas.nama} {kelas}B</a>
+                        <div class="buku-judul">{mapelIpas.nama} {kelas}B</div>
                         <div class="buku-meta">Kelas {kelas} · Semester 2</div>
                       </div>
-                    </div>
+                    </a>
                   </div>
                 </div>
               )}
@@ -478,12 +490,22 @@ import {
     border-radius: 10px;
     overflow: hidden;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
-    transition: box-shadow 0.2s;
+    color: inherit;
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
     display: flex;
     flex-direction: column;
     cursor: pointer;
   }
-  .buku-card:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1); }
+  .buku-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgb(13 74 42 / 12%);
+  }
+  .buku-card:focus-visible {
+    outline: 3px solid var(--emas);
+    outline-offset: 3px;
+  }
+  .buku-card:hover .buku-ss img { transform: scale(1.035); }
   .buku-card.wide { flex-direction: row; }
 
   /* Screenshot cover */
@@ -505,6 +527,7 @@ import {
     display: block;
     position: relative;
     z-index: 1;
+    transition: transform 0.3s ease;
   }
   .ss-placeholder {
     display: flex;
@@ -540,8 +563,6 @@ import {
   .mapel-tag.emas { background: var(--emas-muda); color: #7a5f00; }
   .mapel-tag.tematik { background: #e8e0ff; color: #4a2d8a; }
   .buku-judul { font-size: 13px; font-weight: 700; color: var(--text-utama); }
-  a.buku-judul:hover { text-decoration: underline; text-underline-offset: 0.15em; }
-  a.buku-judul:focus-visible { outline: 2px solid var(--hijau); outline-offset: 2px; }
   .buku-meta { font-size: 11px; color: var(--text-sekunder); }
   .buku-desc { font-size: 11px; color: var(--text-sekunder); line-height: 1.5; margin-top: 0.25rem; }
   .cta-strip {
