@@ -1,6 +1,6 @@
 // HTML halaman hasil ringkas (/tes/hasil/:id) dan kartu gambar Open Graph.
 import { HASIL, SITUS, NAMA_PENDEK } from './teks';
-import { type DataHasil, type Mapel, KOMPETENSI, materiUntukKelas, NAMA_MAPEL, escapeHtml as e, judulHasil } from './tes';
+import { type DataHasil, type Mapel, KOMPETENSI, materiUntukKelas, NAMA_MAPEL, escapeHtml as e, judulHasil, saranHasil } from './tes';
 
 const WARNA = {
   surface100: '#f5f9fd', surface200: '#e8f2fa', surface300: '#d5e6f3', line: '#b8d2e7',
@@ -29,16 +29,31 @@ const teksOg = (s: string) => s.replace(/[<>]/g, '');
 /** Kartu 4:5 untuk gambar OG (Satori: setiap div multi-anak wajib display:flex). */
 export function kartuOg(d: DataHasil, situs: string): string {
   const e = teksOg;
+  const barisMini = (m: Mapel) => {
+    const v = d.mapel[m];
+    return `<div style="display:flex;align-items:center;gap:14px;font-size:32px;font-weight:700"><div style="display:flex;width:220px">${SINGKAT[m]}</div>${
+      v ? `<div style="display:flex;flex:1;height:14px;background:${WARNA.surface300};border-radius:999px"><div style="display:flex;width:${Math.max(v.skor, 2)}%;height:14px;background:${WARNA.mapel[m]};border-radius:999px"></div></div><div style="display:flex;width:56px;justify-content:flex-end;font-weight:800">${v.skor}</div>`
+        : `<div style="display:flex;flex:1;color:${WARNA.inkMuted};font-size:22px">belum</div>`}</div>`;
+  };
+  const kotak = (judul: string, nilai: number | null | undefined, kosong: string, daftar: readonly Mapel[]) =>
+    `<div style="display:flex;flex-direction:column;flex:1;background:${WARNA.surface200};border-radius:28px;padding:28px;gap:14px"><div style="display:flex;font-size:24px;font-weight:700;letter-spacing:1px;color:${WARNA.inkMuted}">${judul}</div>${
+      nilai == null ? `<div style="display:flex;font-size:52px;line-height:1;font-weight:800;color:${WARNA.inkMuted}">${kosong}</div>`
+        : `<div style="display:flex;font-size:96px;line-height:1;font-weight:800">${nilai}%</div>`}<div style="display:flex;flex-direction:column;gap:12px;margin-top:6px">${daftar.map(barisMini).join('')}</div></div>`;
+  const baris = `<div style="display:flex">${komp(d)
+    ? kotak(HASIL.kotakKompetensi, d.kompetensi, HASIL.belumDiuji, KOMPETENSI)
+    : kotak(HASIL.kotakMateri(d.kelas), d.materi, HASIL.belumDiuji, materiUntukKelas(d.kelas))}</div>`;
   const kepala = `<div style="display:flex;font-size:54px;line-height:1.12;font-weight:800;margin-top:24px">${e(judulHasil(d))}</div>`;
   return `<div style="display:flex;flex-direction:column;width:1080px;height:1350px;background:${WARNA.surface100};color:${WARNA.ink};font-family:'Plus Jakarta Sans'">
-  <div style="display:flex;flex-direction:column;background:${WARNA.brand};color:${WARNA.onBrand};padding:72px">
+  <div style="display:flex;flex-direction:column;background:${WARNA.brand};color:${WARNA.onBrand};padding:60px 72px">
     <div style="display:flex;font-size:32px;font-weight:700;letter-spacing:2px">${e(labelAtas(d))}</div>
     ${kepala}
-    <div style="display:flex;margin-top:32px"><div style="display:flex;background:${WARNA.gold};color:${WARNA.ink};font-size:44px;font-weight:800;padding:14px 36px;border-radius:999px">${e(d.predikat)}</div></div>
+    <div style="display:flex;font-size:32px;line-height:1.3;margin-top:16px;opacity:.92">${e(saranHasil(d))}</div>
+    <div style="display:flex;margin-top:28px"><div style="display:flex;background:${WARNA.gold};color:${WARNA.ink};font-size:44px;font-weight:800;padding:14px 36px;border-radius:999px">${e(d.predikat)}</div></div>
   </div>
-  <div style="display:flex;flex-direction:column;justify-content:center;gap:18px;padding:64px 72px;flex:1">
-    <div style="display:flex;font-size:42px;font-weight:800">${e(HASIL.ajakanKartu)}</div>
-    <div style="display:flex;font-size:32px;color:${WARNA.inkMuted}">${e(situs)}</div>
+  <div style="display:flex;flex-direction:column;gap:26px;padding:40px 72px;flex:1">
+    ${baris}
+    ${d.rincian?.hots?.[1] ? `<div style="display:flex;align-items:center;gap:16px;font-size:32px;font-weight:700;color:${WARNA.inkMuted}"><div style="display:flex;background:${WARNA.gold};color:${WARNA.ink};padding:6px 20px;border-radius:999px;font-weight:800">HOTS</div><div style="display:flex">${e(HASIL.hotsKartu(d.rincian.hots[0], d.rincian.hots[1]))}</div></div>` : ''}
+    <div style="display:flex;margin-top:auto;padding-top:12px;font-size:34px;color:${WARNA.inkMuted}"><span>${e(HASIL.ajakanKartu)}</span><span style="color:${WARNA.ink};font-weight:800;margin-left:12px">${e(situs)}</span></div>
   </div>
 </div>`;
 }
