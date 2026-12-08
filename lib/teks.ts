@@ -125,7 +125,7 @@ export const SITUS = {
   nama: 'Uji Kompetensi',
   penerbit: 'Penerbit Luqmanulhakim',
   tautanBuku: 'Lihat Materi',
-  footer: 'Uji Kompetensi · Penerbit Luqmanulhakim · Kunci jawaban tidak ditampilkan agar tes tetap adil.',
+  footer: 'Uji Kompetensi · Penerbit Luqmanulhakim · Kunci jawaban bisa dilihat di materi.',
   bukuJudul: 'Ingin mendalami lebih lanjut? Ingin tahu jawabannya?',
   bukuKetUmum: 'Semua materi tes ini ada di buku SDIT terbitan Penerbit Luqmanulhakim.',
   bukuTombol: 'Lihat buku kami →',
