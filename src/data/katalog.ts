@@ -1,3 +1,6 @@
+export const katalogDriveFileId = '1qF_uSJv7KpI9ljii2reDDVyo0xwxDw3G';
+export const katalogDownloadUrl = `https://drive.google.com/uc?export=download&id=${katalogDriveFileId}`;
+
 export const mapelIpas = {
   kode: 'ipas',
   nama: 'Anak Islam Belajar IPAS',

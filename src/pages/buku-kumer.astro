@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import BreadcrumbJsonLd from '../components/BreadcrumbJsonLd.astro';
+import KatalogActions from '../components/KatalogActions.astro';
 import { getBookSeoPath, seoBookPages } from '../data/katalog';
 
 const subjects = [
@@ -66,6 +67,7 @@ const collectionSchemaJson = JSON.stringify(collectionSchema).replace(/</g, '\\u
           Buku IPAS, Matematika, dan Bahasa Indonesia. Kurikulum Merdeka CP 2025 BSKAP. Klik cover untuk melihat
           daftar isi dan sampel halaman buku.
         </p>
+        <KatalogActions variant="center" />
       </header>
 
       <nav class="subject-pills" aria-label="Pilih mata pelajaran">

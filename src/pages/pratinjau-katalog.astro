@@ -1,0 +1,198 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { katalogDriveFileId, katalogDownloadUrl } from '../data/katalog';
+import bukuHero from '../assets/buku-hero.png';
+---
+
+<Layout
+  title="Pratinjau Katalog Buku — Penerbit Luqmanulhakim"
+  description="Lihat pratinjau katalog seri Anak Islam Belajar untuk SD/MI, SDIT, MIN, dan PKBM Islam sebelum mengunduh PDF."
+  image={new URL('/katalog-og.jpg', Astro.site).toString()}
+>
+  <Header />
+  <main class="preview-page">
+    <div class="preview-wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Beranda</a>
+        <span aria-hidden="true">/</span>
+        <a href="/katalog">Katalog</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Pratinjau</span>
+      </nav>
+
+      <header class="preview-intro">
+        <img
+          src={bukuHero.src}
+          alt="Ilustrasi buku seri Anak Islam Belajar: Matematika, Bahasa Indonesia, dan IPAS"
+          width="180"
+          height="180"
+        />
+        <div>
+          <p class="eyebrow">Seri Anak Islam Belajar</p>
+          <h1>Pratinjau Katalog Buku</h1>
+          <p>
+            Katalog buku pelajaran Kurikulum Merdeka CP 2025 untuk SD/MI, SDIT, MIN, dan PKBM Islam.
+            Tersedia IPAS kelas 3–6 dalam Buku A dan B, serta Matematika dan Bahasa Indonesia kelas 1–6.
+            Buku terintegrasi dengan nilai-nilai Islam, aqidah shahihah, dan akhlakul karimah.
+          </p>
+          <a class="download-button" href={katalogDownloadUrl}>Download PDF katalog</a>
+        </div>
+      </header>
+
+      <section class="pdf-section" aria-labelledby="pdf-heading">
+        <div class="pdf-heading">
+          <h2 id="pdf-heading">Lihat isi katalog</h2>
+          <a href={`https://drive.google.com/file/d/${katalogDriveFileId}/preview`} target="_blank" rel="noopener noreferrer">
+            Buka pratinjau di Google Drive
+          </a>
+        </div>
+        <iframe
+          src={`https://drive.google.com/file/d/${katalogDriveFileId}/preview`}
+          title="Pratinjau PDF katalog buku Penerbit Luqmanulhakim"
+          loading="lazy"
+          allow="autoplay"
+        ></iframe>
+        <p class="preview-note">
+          Jika pratinjau tidak tampil, buka melalui Google Drive atau gunakan tombol Download PDF di atas.
+        </p>
+      </section>
+    </div>
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  .preview-page {
+    min-height: 60vh;
+    padding: 1rem 1rem 4rem;
+  }
+  .preview-wrap {
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+  .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.5rem 0 1.5rem;
+    color: var(--text-sekunder);
+    font-size: 0.85rem;
+  }
+  .breadcrumbs a {
+    color: var(--hijau);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+  .preview-intro {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border-radius: 18px;
+    background: linear-gradient(135deg, #edf5ee, #fff8e7);
+  }
+  .preview-intro img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+  }
+  .eyebrow {
+    margin-bottom: 0.4rem;
+    color: var(--emas);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  h1 {
+    margin-bottom: 0.65rem;
+    color: var(--hijau);
+    font-size: clamp(1.6rem, 4vw, 2.3rem);
+  }
+  .preview-intro > div > p:not(.eyebrow) {
+    max-width: 680px;
+    margin-bottom: 1rem;
+    color: var(--text-sekunder);
+    line-height: 1.7;
+  }
+  .download-button {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+    padding: 0.65rem 1rem;
+    border-radius: 9px;
+    background: var(--hijau);
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .download-button:hover {
+    background: var(--hijau-mid);
+  }
+  .download-button:focus-visible,
+  .pdf-heading a:focus-visible {
+    outline: 3px solid var(--emas);
+    outline-offset: 3px;
+  }
+  .pdf-section {
+    overflow: hidden;
+    border: 1px solid var(--batas);
+    border-radius: 14px;
+    background: var(--putih);
+  }
+  .pdf-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+  }
+  .pdf-heading h2 {
+    color: var(--text-utama);
+    font-size: 1.1rem;
+  }
+  .pdf-heading a {
+    color: var(--hijau);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-underline-offset: 0.15em;
+  }
+  iframe {
+    display: block;
+    width: 100%;
+    height: min(75vh, 850px);
+    min-height: 480px;
+    border: 0;
+    background: #f3f5f3;
+  }
+  .preview-note {
+    padding: 0.75rem 1.25rem 1rem;
+    color: var(--text-sekunder);
+    font-size: 0.85rem;
+  }
+  @media (max-width: 600px) {
+    .preview-intro {
+      grid-template-columns: 1fr;
+      text-align: center;
+    }
+    .preview-intro img {
+      width: 120px;
+      margin: 0 auto;
+    }
+    .pdf-heading {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+    iframe {
+      min-height: 55vh;
+    }
+  }
+</style>

@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import buku from '../assets/buku-hero.png';
+import KatalogActions from './KatalogActions.astro';
 ---
 <section class="hero">
   <div class="hero-bg"></div>
@@ -26,7 +27,7 @@ import buku from '../assets/buku-hero.png';
       </div>
       <div class="hero-cta">
         <a href="/katalog" class="btn-utama">Lihat Katalog</a>
-        <a href="https://drive.google.com/uc?export=download&id=1qF_uSJv7KpI9ljii2reDDVyo0xwxDw3G" class="btn-sekunder">Download</a>
+        <KatalogActions variant="hero" />
       </div>
     </div>
   </div>
@@ -106,14 +107,6 @@ import buku from '../assets/buku-hero.png';
     text-decoration: none; transition: background 0.2s; backdrop-filter: blur(4px);
   }
   .btn-utama:hover { background: rgba(255,255,255,0.26); }
-  .btn-sekunder {
-    background: transparent; color: rgba(255,255,255,0.8);
-    font-size: 13px; font-weight: 500; padding: 0.75rem 1.75rem;
-    border-radius: 8px; border: 1.5px solid rgba(255,255,255,0.25);
-    text-decoration: none; transition: background 0.2s;
-  }
-  .btn-sekunder:hover { background: rgba(255,255,255,0.08); }
-
   /* Tablet/PC: teks kiri, buku kanan sejajar judul. HARUS di paling bawah. */
   @media (min-width: 768px) {
     .hero-inner {

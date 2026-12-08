@@ -1,0 +1,87 @@
+---
+import { katalogDownloadUrl } from '../data/katalog';
+
+interface Props {
+  variant?: 'default' | 'hero' | 'center';
+}
+
+const { variant = 'default' } = Astro.props;
+---
+
+<div class:list={['katalog-actions', `katalog-actions--${variant}`]}>
+  <a class="katalog-preview-link" href="/pratinjau-katalog">Lihat Pratinjau</a>
+  <a class="katalog-download-link" href={katalogDownloadUrl}>Download PDF</a>
+</div>
+
+<style>
+  .katalog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+  .katalog-actions--center {
+    justify-content: center;
+    margin-top: 1rem;
+  }
+  .katalog-actions a {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+    justify-content: center;
+    padding: 0.65rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+  .katalog-preview-link {
+    color: #fff;
+    background: var(--hijau, #0d4a2a);
+  }
+  .katalog-preview-link:hover {
+    background: var(--hijau-mid, #167342);
+    transform: translateY(-2px);
+  }
+  .katalog-download-link {
+    border-color: var(--batas, #dce5dc) !important;
+    background: var(--putih, #fff);
+    color: var(--hijau, #0d4a2a);
+  }
+  .katalog-download-link:hover {
+    background: var(--hijau-muda, #edf5ee);
+  }
+  .katalog-actions--hero a {
+    padding: 0.75rem 1.25rem;
+    border-color: rgba(255, 255, 255, 0.25);
+    border-radius: 8px;
+    color: #fff;
+  }
+  .katalog-actions--hero .katalog-preview-link {
+    border-color: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(4px);
+  }
+  .katalog-actions--hero .katalog-preview-link:hover {
+    background: rgba(255, 255, 255, 0.26);
+  }
+  .katalog-actions--hero .katalog-download-link {
+    border-color: rgba(255, 255, 255, 0.25) !important;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.8);
+  }
+  .katalog-actions--hero .katalog-download-link:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .katalog-actions a:focus-visible {
+    outline: 3px solid var(--emas, #c99f2e);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .katalog-actions a {
+      transition: none;
+    }
+  }
+</style>

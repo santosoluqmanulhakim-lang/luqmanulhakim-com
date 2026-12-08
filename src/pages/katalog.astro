@@ -6,6 +6,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import BackToHome from '../components/BackToHome.astro';
 import MateriPendukungCTA from '../components/MateriPendukungCTA.astro';
+import KatalogActions from '../components/KatalogActions.astro';
 import bukuHero from '../assets/buku-hero.png';
 
 import {
@@ -65,9 +66,7 @@ const getAvailableSamples = (sampleBase: string) =>
           <h2 class="seri-title">SD, MI, SDIT, PKBM Islam — Kurikulum Merdeka</h2>
           <p class="seri-desc">IPAS tersedia untuk Kelas 3–6 dalam Buku A dan B. Matematika dan Bahasa Indonesia tersedia untuk Kelas 1–6, satu buku per kelas.</p>
           <div class="seri-actions">
-            <a class="btn-katalog-download" href="https://drive.google.com/uc?export=download&id=1qF_uSJv7KpI9ljii2reDDVyo0xwxDw3G">
-              Download
-            </a>
+            <KatalogActions />
             <a class="btn-pesan-seri" href="https://pesan.luqmanulhakim.com" target="_blank" rel="noopener noreferrer">
               Pesan Sekarang
             </a>
@@ -331,7 +330,7 @@ const getAvailableSamples = (sampleBase: string) =>
             <img class="sample-image" alt={`Contoh ${sample}`} loading="lazy" hidden tabindex="0" />
           ))}
         </div>
-        <p class="sample-empty" id="sampleEmpty">Gambar sampel untuk buku ini baru akan diupload bulan Desember insyaAllah.</p>
+        <p class="sample-empty" id="sampleEmpty">Gambar sampel untuk buku ini belum diperbaharui.</p>
         <p class="sample-caption" id="sampleCaption" hidden>Klik contoh untuk memperbesar</p>
       </section>
       <div class="sample-lightbox" id="sampleLightbox" role="dialog" aria-modal="true" aria-label="Pratinjau gambar contoh">
@@ -437,7 +436,6 @@ const getAvailableSamples = (sampleBase: string) =>
     gap: 0.75rem;
     margin-top: 1rem;
   }
-  .btn-katalog-download,
   .btn-pesan-seri {
     display: inline-flex;
     align-items: center;
@@ -451,16 +449,6 @@ const getAvailableSamples = (sampleBase: string) =>
     font-weight: 700;
     text-decoration: none;
     animation: seri-action-masuk 0.55s ease both, tombol-mengambang 3s ease-in-out 0.55s infinite;
-  }
-  .btn-katalog-download {
-    color: #fff;
-    background: var(--hijau);
-    animation-delay: 0.08s, 0.63s;
-    transition: transform 0.2s ease, background 0.2s ease;
-  }
-  .btn-katalog-download:hover {
-    background: var(--hijau-mid);
-    transform: translateY(-2px);
   }
   .btn-pesan-seri {
     color: #7a5f00;
@@ -487,7 +475,6 @@ const getAvailableSamples = (sampleBase: string) =>
     50% { translate: 0 -3px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .btn-katalog-download,
     .btn-pesan-seri {
       animation: none;
       transition: none;
