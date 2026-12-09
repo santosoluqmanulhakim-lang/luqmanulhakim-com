@@ -107,13 +107,14 @@ main{max-width:480px;margin:0 auto;padding:16px 16px 110px;display:grid;gap:20px
 a.row.todo{color:inherit;text-decoration:none}a.row.todo:hover em{text-decoration:underline}a.row.todo:focus-visible{outline:2px solid ${WARNA.brand};outline-offset:4px;border-radius:8px}
 .btn{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:16px;font:inherit;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer;border:2px solid transparent}
 .pri{background:${WARNA.brand};color:${WARNA.onBrand}}.pri:hover{background:${WARNA.brandStrong}}
+.sec{background:${WARNA.surface100};color:${WARNA.brand};border-color:${WARNA.line}}.sec:hover{background:${WARNA.surface200}}
 .btn:focus-visible{outline:2px solid ${WARNA.brand};outline-offset:2px}
 .grp{margin:8px 0 0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:${WARNA.inkMuted}}
 .row{grid-template-columns:80px 1fr 36px!important}.todo{grid-template-columns:80px 1fr!important}
 .pct{font-size:12px;color:${WARNA.brand};font-weight:700;margin:-8px 0 0 88px}
 .share{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.share a,.share button{display:grid;place-items:center;gap:4px;padding:10px 4px;border-radius:16px;border:2px solid ${WARNA.line};background:${WARNA.surface100};color:${WARNA.ink};font:inherit;font-size:11px;font-weight:700;text-decoration:none;cursor:pointer}
 .share svg{width:22px;height:22px}.share a:hover,.share button:hover{background:${WARNA.surface300}}
-.ajak{background:${WARNA.goldTint};border-radius:20px;padding:18px;display:grid;gap:12px}.ajak p{margin:0;font-weight:800;font-size:17px}
+.ajak{background:${WARNA.goldTint};border-radius:20px;padding:18px;display:grid;gap:12px}.ajak p{margin:0;font-weight:800;font-size:17px}.ajak .actions{display:grid;gap:10px}
 @keyframes masuk{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}.card{animation:masuk .5s cubic-bezier(.2,.8,.2,1) both}
 @media (prefers-reduced-motion:reduce){.card{animation:none}}
 </style></head><body><main>
@@ -121,7 +122,10 @@ a.row.todo{color:inherit;text-decoration:none}a.row.todo:hover em{text-decoratio
 <p class="claim">${e(judul)}</p>
 <div class="pred">${e(d.predikat)}</div></div>
 <div class="body">${baris}</div></div>
-<div class="ajak"><p>${e(HASIL.ajakanKartu)}</p><a class="btn pri" href="${urlTes}">${e(komp(d) ? HASIL.cobaTesIni : HASIL.cobaTesKelas(d.kelas))}</a></div>
+<div class="ajak"><p>${e(HASIL.ajakanKartu)}</p><div class="actions">
+<a class="btn pri" href="${urlTes}">${e(komp(d) ? HASIL.cobaTesIni : HASIL.cobaTesKelas(d.kelas))}</a>
+<a class="btn sec" href="/tes">${e(komp(d) ? HASIL.tesMateri : HASIL.cobaKelasLain)}</a>
+</div></div>
 <nav class="bawah" aria-label="${e(HASIL.bagikanJudul)}"><div>
 <div class="share">
 <a id="sh-wa" target="_blank" rel="noopener" aria-label="Bagikan ke WhatsApp"><svg viewBox="0 0 24 24" fill="#25D366"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>WhatsApp</a>

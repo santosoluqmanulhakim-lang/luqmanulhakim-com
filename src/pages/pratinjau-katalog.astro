@@ -37,8 +37,10 @@ import bukuHero from '../assets/buku-hero.png';
             Tersedia IPAS kelas 3–6 dalam Buku A dan B, serta Matematika dan Bahasa Indonesia kelas 1–6.
             Buku terintegrasi dengan nilai-nilai Islam, aqidah shahihah, dan akhlakul karimah.
           </p>
-          <a class="download-button" href={katalogDownloadUrl}>Download PDF katalog</a>
-          <a class="download-button" href="/buku-kumer/">Lihat Buku Kumer</a>
+          <div class="preview-actions">
+            <a class="download-button" href={katalogDownloadUrl}>Download PDF katalog</a>
+            <a class="download-button" href="/buku-kumer/">Lihat Buku Kumer</a>
+          </div>
         </div>
       </header>
 
@@ -126,6 +128,7 @@ import bukuHero from '../assets/buku-hero.png';
     display: inline-flex;
     min-height: 42px;
     align-items: center;
+    justify-content: center;
     padding: 0.65rem 1rem;
     border-radius: 9px;
     background: var(--hijau);
@@ -133,6 +136,11 @@ import bukuHero from '../assets/buku-hero.png';
     font-size: 0.9rem;
     font-weight: 700;
     text-decoration: none;
+  }
+  .preview-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
   }
   .download-button:hover {
     background: var(--hijau-mid);
@@ -187,6 +195,12 @@ import bukuHero from '../assets/buku-hero.png';
     .preview-intro img {
       width: 120px;
       margin: 0 auto;
+    }
+    .preview-actions {
+      flex-direction: column;
+    }
+    .download-button {
+      width: 100%;
     }
     .pdf-heading {
       align-items: flex-start;
