@@ -199,19 +199,29 @@ export function jalankanTes(root: HTMLElement, kelas: number, jenis: 'materi' | 
   function layarMateri() {
     const done = selesaiSemua();
     tampilBuku(false);
+    let mengubahPersona = false;
     const chip = h('div', { class: 'chips', role: 'radiogroup', 'aria-label': 'Peran' },
       h('span', { class: 'chips-label' }, UI.sayaAdalah),
       ...PERSONA.map((p) => h('button', {
         type: 'button', role: 'radio', class: 'chip-btn', 'aria-checked': String(sesi.persona === p.id),
         onclick: () => {
-          if (sesi.persona === p.id) return;
-          personaTersimpan.taruh(p.id);
-          sesi.persona = p.id;
-          for (const b of chip.querySelectorAll<HTMLButtonElement>('.chip-btn')) b.setAttribute('aria-checked', String(b.textContent === p.label));
-          api('/api/tes/mulai', { kelas, jenis, sesiId: sesi.sesiId, persona: p.id }).catch(() => {});
-          layarMateri();
+          if (sesi.persona === p.id || mengubahPersona) return;
+          void pilihPersona(p.id);
         },
       }, p.label)));
+    const pilihPersona = async (persona: Persona) => {
+      mengubahPersona = true;
+      for (const b of chip.querySelectorAll<HTMLButtonElement>('.chip-btn')) b.disabled = true;
+      try {
+        const diperbarui = await api<Sesi>('/api/tes/mulai', { kelas, jenis, sesiId: sesi.sesiId, persona });
+        sesi.persona = diperbarui.persona;
+        personaTersimpan.taruh(sesi.persona);
+        layarMateri();
+      } catch (e) {
+        mengubahPersona = false;
+        galat(e, () => { void pilihPersona(persona); });
+      }
+    };
 
     const kartu = (m: Mapel) => {
       const st = sesi.mapel[m];
