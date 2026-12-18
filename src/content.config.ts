@@ -1,0 +1,17 @@
+import { defineCollection, z } from 'astro:content';
+import { glob } from 'astro/loaders';
+
+const berita = defineCollection({
+  loader: glob({ base: './src/content/berita', pattern: '**/*.md' }),
+  schema: z.object({
+    title: z.string().min(1),
+    publishedAt: z.coerce.date(),
+    summary: z.string().min(1).max(220),
+    category: z.string().min(1).default('Info'),
+    image: z.string().optional(),
+    imageAlt: z.string().optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { berita };

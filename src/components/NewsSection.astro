@@ -1,0 +1,149 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import NewsCard from './NewsCard.astro';
+
+interface Props {
+  posts: CollectionEntry<'berita'>[];
+}
+
+const { posts } = Astro.props;
+
+const importantLinks = [
+  {
+    label: 'Pre-order 2027/2028',
+    title: 'Persiapan buku tahun ajaran baru',
+    description: 'Informasi pemesanan buku untuk tahun ajaran 2027/2028.',
+    href: 'https://pesan.luqmanulhakim.com',
+    action: 'Lihat informasi pre-order',
+    external: true,
+  },
+  {
+    label: 'Buku & Sampel',
+    title: 'Lihat buku Kumer dan sampelnya',
+    description: 'Jelajahi detail buku Kurikulum Merdeka dan contoh halaman.',
+    href: '/buku-kumer/',
+    action: 'Jelajahi buku',
+    external: false,
+  },
+  {
+    label: 'Katalog',
+    title: 'Pratinjau katalog buku',
+    description: 'Lihat isi katalog online atau unduh versi PDF.',
+    href: '/pratinjau-katalog/',
+    action: 'Buka pratinjau',
+    external: false,
+  },
+  {
+    label: 'Persiapan TKA',
+    title: 'Latihan TKA online',
+    description: 'Kunjungi platform TKA Luqmanulhakim untuk berlatih.',
+    href: 'https://tka.luqmanulhakim.com',
+    action: 'Kunjungi platform TKA',
+    external: true,
+  },
+];
+---
+
+<section class="news-section" aria-labelledby="info-title">
+  <div class="news-inner">
+    <div class="news-heading">
+      <div>
+        <p class="section-label">Pusat Informasi</p>
+        <h2 id="info-title">Info &amp; Update</h2>
+        <p class="news-intro">Akses cepat ke informasi penting untuk sekolah, guru, dan keluarga.</p>
+      </div>
+    </div>
+
+    <div class="important-grid">
+      {importantLinks.map((item) => (
+        <article class="important-card">
+          <span class="important-label">{item.label}</span>
+          <h3>{item.title}</h3>
+          <p>{item.description}</p>
+          <a
+            href={item.href}
+            target={item.external ? '_blank' : undefined}
+            rel={item.external ? 'noopener noreferrer' : undefined}
+          >
+            {item.action} <span aria-hidden="true">→</span>
+          </a>
+        </article>
+      ))}
+    </div>
+
+    {posts.length > 0 && (
+      <div class="latest-news">
+        <div class="latest-heading">
+          <div>
+            <p class="section-label">Kabar Sekolah</p>
+            <h2>Berita Terbaru</h2>
+          </div>
+          <a class="all-news" href="/berita/">Semua berita <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="news-grid">
+          {posts.map((post) => <NewsCard post={post} />)}
+        </div>
+      </div>
+    )}
+
+    <a class="news-archive-link" href="/berita/">Baca arsip berita &amp; pengumuman <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<style>
+  .news-section { padding: 3rem 1rem; background: #f2f7f3; }
+  .news-inner { max-width: 1000px; margin: 0 auto; }
+  .news-heading { margin-bottom: 1.5rem; }
+  .section-label {
+    margin-bottom: 0.35rem;
+    color: var(--emas);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+  }
+  h2 { margin-bottom: 0.35rem; color: var(--text-utama); font-size: clamp(1.35rem, 3vw, 1.8rem); }
+  .news-intro { color: var(--text-sekunder); font-size: 13px; }
+  .all-news { flex-shrink: 0; color: var(--hijau); font-size: 12px; font-weight: 600; }
+  .all-news:hover { color: var(--hijau-mid); }
+  .important-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.85rem; }
+  .important-card {
+    display: flex;
+    min-height: 190px;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1rem;
+    border: 1px solid var(--batas);
+    border-radius: 12px;
+    background: var(--putih);
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+  .important-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(13, 74, 42, 0.08); }
+  .important-label {
+    margin-bottom: 0.8rem;
+    border-radius: 999px;
+    padding: 0.18rem 0.55rem;
+    background: var(--emas-muda);
+    color: #7a5f00;
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .important-card h3 { margin-bottom: 0.4rem; color: var(--text-utama); font-size: 14px; line-height: 1.45; }
+  .important-card p { margin-bottom: 0.85rem; color: var(--text-sekunder); font-size: 12px; line-height: 1.65; }
+  .important-card a { margin-top: auto; color: var(--hijau); font-size: 11px; font-weight: 700; }
+  .important-card a:hover { color: var(--hijau-mid); }
+  .latest-news { margin-top: 2.5rem; }
+  .latest-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+  .news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .news-archive-link { display: inline-block; margin-top: 1.5rem; color: var(--hijau); font-size: 12px; font-weight: 700; }
+  .news-archive-link:hover { color: var(--hijau-mid); }
+  @media (max-width: 850px) { .important-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 720px) { .news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) {
+    .news-section { padding: 2.25rem 1rem; }
+    .important-grid { grid-template-columns: 1fr; }
+    .important-card { min-height: 0; }
+    .latest-heading { align-items: flex-start; }
+    .news-grid { grid-template-columns: 1fr; }
+  }
+</style>
