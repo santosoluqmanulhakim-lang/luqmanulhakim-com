@@ -61,7 +61,9 @@ import Footer from '../components/Footer.astro';
     if (!form || !submitButton || !status) return;
 
     submitButton.disabled = true;
-    submitButton.textContent = 'Menyiapkan penawaran...';
+    submitButton.textContent = 'Mengirim email...';
+    submitButton.classList.add('is-loading');
+    submitButton.setAttribute('aria-busy', 'true');
     status.textContent = '';
     status.className = 'status';
 
@@ -92,6 +94,8 @@ import Footer from '../components/Footer.astro';
     } finally {
       submitButton.disabled = false;
       submitButton.textContent = 'Kirim & Dapatkan PDF';
+      submitButton.classList.remove('is-loading');
+      submitButton.removeAttribute('aria-busy');
     }
   });
 </script>
@@ -147,6 +151,20 @@ import Footer from '../components/Footer.astro';
   }
   button:hover { background: #153c31; }
   button:disabled { opacity: 0.65; cursor: wait; }
+  button.is-loading { display: inline-flex; align-items: center; justify-content: center; gap: 0.65rem; }
+  button.is-loading::before {
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid rgb(255 255 255 / 45%);
+    border-top-color: #fff;
+    border-radius: 50%;
+    content: '';
+    animation: quote-spin 0.75s linear infinite;
+  }
+  @keyframes quote-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    button.is-loading::before { animation-duration: 1.5s; }
+  }
   .status { display: none; margin: 0; padding: 0.75rem; border-radius: 7px; line-height: 1.5; }
   .status--success, .status--error { display: block; }
   .status--success { background: #eef5f0; color: #153c31; }

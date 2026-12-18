@@ -30,10 +30,12 @@ function doPost(e) {
 
     const templateId = properties.getProperty('TEMPLATE_DOC_ID');
     const internalEmail = properties.getProperty('INTERNAL_EMAIL');
-    if (!templateId || !internalEmail) {
-      throw new Error('TEMPLATE_DOC_ID dan INTERNAL_EMAIL harus diatur di Script Properties.');
+    const sheetId = properties.getProperty('SHEET_ID');
+    if (!templateId || !internalEmail || !sheetId) {
+      throw new Error('TEMPLATE_DOC_ID, INTERNAL_EMAIL, dan SHEET_ID harus diatur di Script Properties.');
     }
     const catalogFileId = properties.getProperty('CATALOG_PDF_FILE_ID') || '1qF_uSJv7KpI9ljii2reDDVyo0xwxDw3G';
+    const sheet = getSubmissionSheet(sheetId);
 
     const copy = DriveApp.getFileById(templateId).makeCopy('Penawaran - ' + school);
     try {
@@ -67,13 +69,33 @@ function doPost(e) {
       const catalogPdf = DriveApp.getFileById(catalogFileId)
         .getBlob()
         .setName('Katalog Penerbit Luqmanulhakim.pdf');
-      MailApp.sendEmail({
-        to: email,
-        bcc: internalEmail,
-        subject: 'Surat Penawaran untuk ' + school,
-        body: 'Assalamu’alaikum ' + contact + ',\n\nTerlampir surat pengantar penawaran dan katalog buku untuk ' + school + '.\n\nSalam,\nPenerbit Luqmanulhakim',
-        attachments: [pdf, catalogPdf],
-      });
+      const row = recordSubmission(sheet, [now, nomorSurat, school, address, contact, whatsapp, email, 'Menunggu pengiriman']);
+      try {
+        MailApp.sendEmail({
+          to: email,
+          bcc: internalEmail,
+          subject: 'Surat Penawaran untuk ' + school,
+          body: 'Assalamu’alaikum ' + contact + ',\n\nTerlampir surat pengantar penawaran dan katalog buku untuk ' + school + '.\n\nSalam,\nPenerbit Luqmanulhakim',
+          attachments: [pdf, catalogPdf],
+        });
+      } catch (emailError) {
+        try {
+          sheet.getRange(row, 8).setValue('Gagal mengirim');
+        } catch (sheetError) {
+          console.error('Gagal memperbarui status pengiriman di Sheet:', sheetError);
+        }
+        throw emailError;
+      }
+
+      try {
+        sheet.getRange(row, 8).setValue('Terkirim');
+      } catch (sheetError) {
+        console.error('Email terkirim, tetapi status Sheet gagal diperbarui:', sheetError);
+        return output({
+          result: 'success',
+          warning: 'Email berhasil dikirim, tetapi status pada Google Sheets belum dapat diperbarui.',
+        });
+      }
     } finally {
       copy.setTrashed(true);
     }
@@ -82,6 +104,49 @@ function doPost(e) {
   } catch (error) {
     console.error(error);
     return output({ result: 'error', error: error.message || 'Gagal menyiapkan PDF.' });
+  }
+}
+
+function getSubmissionSheet(sheetId) {
+  const spreadsheet = SpreadsheetApp.openById(sheetId);
+  const sheetName = 'Pengajuan Penawaran';
+  const headers = [
+    'Waktu',
+    'Nomor Surat',
+    'Nama Sekolah',
+    'Alamat',
+    'Penanggung Jawab',
+    'WhatsApp',
+    'Email',
+    'Status',
+  ];
+  const sheet = spreadsheet.getSheetByName(sheetName) || spreadsheet.insertSheet(sheetName);
+
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheet.setFrozenRows(1);
+  } else {
+    const existingHeaders = sheet.getRange(1, 1, 1, headers.length).getValues()[0];
+    if (headers.some(function (header, index) { return existingHeaders[index] !== header; })) {
+      throw new Error('Baris pertama tab "Pengajuan Penawaran" tidak sesuai dengan format kolom yang diperlukan.');
+    }
+  }
+  return sheet;
+}
+
+function recordSubmission(sheet, values) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const row = sheet.getLastRow() + 1;
+    const safeValues = values.map(function (value) {
+      if (typeof value !== 'string') return value;
+      return /^[\s]*[=+\-@]/.test(value) ? "'" + value : value;
+    });
+    sheet.getRange(row, 1, 1, safeValues.length).setValues([safeValues]);
+    return row;
+  } finally {
+    lock.releaseLock();
   }
 }
 

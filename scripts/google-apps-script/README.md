@@ -25,11 +25,13 @@ Nomor surat diisi otomatis dengan format `ddMM/SPB/Penerbit/4-digit-terakhir-Wha
    - `TEMPLATE_DOC_ID`: ID dokumen Google Docs template.
    - `INTERNAL_EMAIL`: `luqmaanulhakiim@gmail.com`.
    - `SHARED_SECRET`: rahasia acak yang sama dengan secret Cloudflare.
+   - `SHEET_ID`: ID spreadsheet untuk mencatat pengajuan.
    - `CATALOG_PDF_FILE_ID` (opsional): ID PDF katalog di Google Drive. Jika tidak diatur, skrip memakai katalog yang saat ini digunakan situs.
-3. Pilih **Deploy → New deployment → Web app**, set **Execute as: Me** dan **Who has access: Anyone**, lalu deploy dan berikan izin Google Drive serta pengiriman email saat diminta.
+3. Pilih **Deploy → New deployment → Web app**, set **Execute as: Me** dan **Who has access: Anyone**, lalu deploy dan berikan izin Google Drive, Google Sheets, serta pengiriman email saat diminta.
 4. Simpan URL Web App hasil deploy sebagai secret Pages `PENAWARAN_SCRIPT_URL`.
 
 Akun Google yang men-deploy Apps Script harus memiliki akses ke PDF katalog di Drive. ID katalog bawaan: `1qF_uSJv7KpI9ljii2reDDVyo0xwxDw3G`.
+Pengajuan dicatat pada tab `Pengajuan Penawaran` di spreadsheet tersebut. Jika tab belum ada, skrip membuatnya beserta baris header.
 
 ## Konfigurasi Cloudflare Pages
 

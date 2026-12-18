@@ -75,21 +75,25 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
   await env.DB.prepare('DELETE FROM penawaran_rate_limits WHERE window_start < ?').bind(window - 1).run();
 
+  let warning: string | undefined;
   try {
     const response = await fetch(env.PENAWARAN_SCRIPT_URL, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ ...data, sharedSecret: env.PENAWARAN_SHARED_SECRET }),
     });
-    const result = await response.json() as { result?: string; error?: string };
+    const result = await response.json() as { result?: string; error?: string; warning?: string };
     if (!response.ok || result.result !== 'success') {
       console.error('Apps Script penawaran gagal:', result.error ?? response.status);
       return json({ error: 'PDF belum berhasil dikirim. Silakan coba lagi beberapa saat.' }, 502);
     }
+    warning = result.warning;
   } catch (error) {
     console.error('Gagal menghubungi Apps Script penawaran:', error);
     return json({ error: 'Layanan penawaran sedang mengalami kendala. Silakan coba lagi.' }, 502);
   }
 
-  return json({ message: 'Penawaran berhasil dikirim ke email Anda. Silakan periksa kotak masuk atau spam.' });
+  return json({
+    message: warning ?? 'Penawaran berhasil dikirim ke email Anda. Silakan periksa kotak masuk atau spam.',
+  });
 };
