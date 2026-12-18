@@ -73,6 +73,16 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   ).bind(ipHash, window).first<{ jumlah: number }>();
   if (!allowance) return json({ error: 'Batas permintaan penawaran hari ini tercapai. Silakan coba lagi besok.' }, 429);
 
+  const kembalikanKuota = async () => {
+    try {
+      await env.DB.prepare(
+        'UPDATE penawaran_rate_limits SET jumlah = jumlah - 1 WHERE ip_hash = ? AND window_start = ? AND jumlah > 0',
+      ).bind(ipHash, window).run();
+    } catch (error) {
+      console.error('Gagal mengembalikan kuota penawaran:', error);
+    }
+  };
+
   await env.DB.prepare('DELETE FROM penawaran_rate_limits WHERE window_start < ?').bind(window - 1).run();
 
   let warning: string | undefined;
@@ -83,6 +93,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       body: JSON.stringify({ ...data, sharedSecret: env.PENAWARAN_SHARED_SECRET }),
     });
     const result = await response.json() as { result?: string; error?: string; warning?: string };
+    if (result.result === 'error') await kembalikanKuota();
     if (!response.ok || result.result !== 'success') {
       console.error('Apps Script penawaran gagal:', result.error ?? response.status);
       return json({ error: 'PDF belum berhasil dikirim. Silakan coba lagi beberapa saat.' }, 502);

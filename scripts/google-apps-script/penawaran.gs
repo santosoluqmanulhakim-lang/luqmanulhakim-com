@@ -1,6 +1,9 @@
 function doPost(e) {
   try {
-    const data = JSON.parse((e.postData && e.postData.contents) || '{}');
+    if (!e || !e.postData || typeof e.postData.contents !== 'string') {
+      throw new Error('doPost harus dipanggil melalui POST ke URL Web App, bukan dijalankan langsung dari editor.');
+    }
+    const data = JSON.parse(e.postData.contents || '{}');
     const properties = PropertiesService.getScriptProperties();
     const expectedSecret = properties.getProperty('SHARED_SECRET');
     if (!expectedSecret || data.sharedSecret !== expectedSecret) {
@@ -75,7 +78,11 @@ function doPost(e) {
           to: email,
           bcc: internalEmail,
           subject: 'Surat Penawaran untuk ' + school,
-          body: 'Assalamu’alaikum ' + contact + ',\n\nTerlampir surat pengantar penawaran dan katalog buku untuk ' + school + '.\n\nSalam,\nPenerbit Luqmanulhakim',
+          body: 'Assalamu’alaikum wa rohmatullohi wa barokaatuh ' + contact + ',\n\n' +
+            'Terlampir surat pengantar penawaran dan katalog buku untuk ' + school + '.\n\n' +
+            'Jazaakumullohu khoiron, baarokallohu fiikum.\n\n' +
+            'Wassalamu’alaikum wa rohmatullohi wa barokaatuh,\n' +
+            'Penerbit Luqmanulhakim',
           attachments: [pdf, catalogPdf],
         });
       } catch (emailError) {
@@ -132,6 +139,12 @@ function getSubmissionSheet(sheetId) {
     }
   }
   return sheet;
+}
+
+function authorizeSpreadsheet() {
+  const sheetId = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
+  if (!sheetId) throw new Error('SHEET_ID harus diatur di Script Properties.');
+  SpreadsheetApp.openById(sheetId).getSheets();
 }
 
 function recordSubmission(sheet, values) {

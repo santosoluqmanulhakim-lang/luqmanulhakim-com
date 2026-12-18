@@ -27,11 +27,13 @@ Nomor surat diisi otomatis dengan format `ddMM/SPB/Penerbit/4-digit-terakhir-Wha
    - `SHARED_SECRET`: rahasia acak yang sama dengan secret Cloudflare.
    - `SHEET_ID`: ID spreadsheet untuk mencatat pengajuan.
    - `CATALOG_PDF_FILE_ID` (opsional): ID PDF katalog di Google Drive. Jika tidak diatur, skrip memakai katalog yang saat ini digunakan situs.
-3. Pilih **Deploy → New deployment → Web app**, set **Execute as: Me** dan **Who has access: Anyone**, lalu deploy dan berikan izin Google Drive, Google Sheets, serta pengiriman email saat diminta.
-4. Simpan URL Web App hasil deploy sebagai secret Pages `PENAWARAN_SCRIPT_URL`.
+3. Pilih fungsi `authorizeSpreadsheet` dari dropdown editor Apps Script, klik **Run**, lalu berikan izin Google Sheets yang diminta. Fungsi ini hanya membuka spreadsheet untuk otorisasi; tidak mengirim email.
+4. Pilih **Deploy → Manage deployments → Edit** (atau **New deployment**), pilih versi terbaru, set **Execute as: Me** dan **Who has access: Anyone**, lalu deploy dan berikan izin Google Drive serta pengiriman email jika diminta.
+5. Simpan URL Web App hasil deploy sebagai secret Pages `PENAWARAN_SCRIPT_URL`.
 
 Akun Google yang men-deploy Apps Script harus memiliki akses ke PDF katalog di Drive. ID katalog bawaan: `1qF_uSJv7KpI9ljii2reDDVyo0xwxDw3G`.
 Pengajuan dicatat pada tab `Pengajuan Penawaran` di spreadsheet tersebut. Jika tab belum ada, skrip membuatnya beserta baris header.
+Jangan jalankan `doPost` dengan tombol **Run** di editor; fungsi ini membutuhkan event POST dari URL Web App. Uji dengan mengirim formulir dari situs.
 
 ## Konfigurasi Cloudflare Pages
 
