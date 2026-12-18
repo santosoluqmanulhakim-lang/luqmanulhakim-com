@@ -1,0 +1,156 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout
+  title="Dapatkan Penawaran — Penerbit Luqmanulhakim"
+  description="Minta penawaran buku untuk sekolah Anda. Penawaran PDF akan dikirim ke email yang Anda cantumkan."
+>
+  <Header />
+  <main class="quote-page">
+    <section class="quote-card" aria-labelledby="quote-title">
+      <p class="eyebrow">Untuk Sekolah</p>
+      <h1 id="quote-title">Dapatkan Penawaran</h1>
+      <p class="intro">Isi data sekolah dan penanggung jawab. Kami akan mengirimkan surat penawaran PDF ke email Anda.</p>
+
+      <form id="quote-form">
+        <label>
+          Nama sekolah
+          <input name="namaSekolah" type="text" required maxlength="120" autocomplete="organization" />
+        </label>
+        <label>
+          Alamat sekolah
+          <textarea name="alamat" required maxlength="500" rows="3" autocomplete="street-address"></textarea>
+        </label>
+        <label>
+          Nama penanggung jawab
+          <input name="penanggungJawab" type="text" required maxlength="120" autocomplete="name" />
+        </label>
+        <label>
+          Nomor WhatsApp
+          <input name="whatsapp" type="tel" required maxlength="20" autocomplete="tel" placeholder="Contoh: 081234567890" />
+        </label>
+        <label>
+          Email penerima penawaran
+          <input name="email" type="email" required maxlength="254" autocomplete="email" />
+        </label>
+
+        <div class="trap" aria-hidden="true">
+          <label for="website">Website</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <button id="submit-button" type="submit">Kirim &amp; Dapatkan PDF</button>
+        <p id="form-status" class="status" role="status" aria-live="polite"></p>
+      </form>
+      <p class="privacy-note">Data digunakan untuk menyiapkan dan mengirimkan penawaran sekolah Anda.</p>
+    </section>
+  </main>
+  <Footer />
+</Layout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#quote-form');
+  const submitButton = document.querySelector<HTMLButtonElement>('#submit-button');
+  const status = document.querySelector<HTMLParagraphElement>('#form-status');
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!form || !submitButton || !status) return;
+
+    submitButton.disabled = true;
+    submitButton.textContent = 'Menyiapkan penawaran...';
+    status.textContent = '';
+    status.className = 'status';
+
+    const formData = new FormData(form);
+    const payload = Object.fromEntries(formData.entries());
+
+    try {
+      const response = await fetch('/api/penawaran', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!response.headers.get('content-type')?.includes('application/json')) {
+        if (response.status === 404) {
+          throw new Error('API penawaran tidak aktif. Jalankan npm run cf:dev, bukan npm run preview.');
+        }
+        throw new Error(`Server mengirim respons yang tidak dikenali (HTTP ${response.status}).`);
+      }
+      const result = await response.json() as { error?: string; message?: string };
+      if (!response.ok) throw new Error(result.error || 'Penawaran belum dapat dikirim. Silakan coba lagi.');
+
+      form.reset();
+      status.textContent = result.message || 'Penawaran berhasil dikirim ke email Anda.';
+      status.classList.add('status--success');
+    } catch (error) {
+      status.textContent = error instanceof Error ? error.message : 'Terjadi kendala. Silakan coba lagi.';
+      status.classList.add('status--error');
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = 'Kirim & Dapatkan PDF';
+    }
+  });
+</script>
+
+<style>
+  .quote-page {
+    min-height: 70vh;
+    padding: 3rem 1rem 4rem;
+    background: #f7f3ea;
+  }
+  .quote-card {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: clamp(1.5rem, 5vw, 2.5rem);
+    border: 1px solid #e5dfd1;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 12px 36px rgb(21 60 49 / 8%);
+  }
+  .eyebrow {
+    margin: 0 0 0.4rem;
+    color: #a77a25;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  h1 { margin: 0; color: #153c31; font-size: clamp(1.6rem, 5vw, 2rem); }
+  .intro { margin: 0.6rem 0 1.5rem; color: #5c6b64; line-height: 1.6; }
+  form { display: grid; gap: 1rem; }
+  form > label { display: grid; gap: 0.4rem; color: #153c31; font-size: 0.9rem; font-weight: 600; }
+  input, textarea {
+    width: 100%;
+    border: 1px solid #d8cfb8;
+    border-radius: 7px;
+    padding: 0.75rem;
+    background: #fff;
+    color: #1c2b26;
+    font: inherit;
+    font-weight: 400;
+  }
+  input:focus, textarea:focus { outline: 2px solid #1f4d3f; outline-offset: 1px; }
+  textarea { resize: vertical; }
+  button {
+    border: 0;
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+    background: #1f4d3f;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button:hover { background: #153c31; }
+  button:disabled { opacity: 0.65; cursor: wait; }
+  .status { display: none; margin: 0; padding: 0.75rem; border-radius: 7px; line-height: 1.5; }
+  .status--success, .status--error { display: block; }
+  .status--success { background: #eef5f0; color: #153c31; }
+  .status--error { background: #fbeeec; color: #a13a2f; }
+  .privacy-note { margin: 1rem 0 0; color: #777; font-size: 0.8rem; }
+  .trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+</style>
