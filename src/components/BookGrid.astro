@@ -170,8 +170,12 @@ const buku = [
   .btn-pesan:hover { background: var(--emas); color: #fff; }
   .coming-row { padding: 1rem 1.25rem; font-size: 13px; color: var(--text-sekunder); font-style: italic; border-top: 1px solid var(--batas); }
 
+  @media (max-width: 520px) {
+    .buku-list { grid-template-columns: 1fr; }
+    .buku-card:nth-child(n + 2) { display: none; }
+  }
+
   @media (max-width: 500px) {
-    .buku-list { grid-template-columns: 1fr 1fr; }
     .jenjang-actions { flex-direction: column; }
     .btn-katalog, .btn-pesan { text-align: center; }
   }

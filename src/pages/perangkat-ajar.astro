@@ -1,0 +1,446 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import BreadcrumbJsonLd from '../components/BreadcrumbJsonLd.astro';
+import { contohPerangkat, namaMapel, namaJenis, pratinjau, FOLDER_CONTOH } from '../data/perangkat-ajar';
+
+const WA = '6287770010006';
+const waAkses = `https://wa.me/${WA}?text=${encodeURIComponent("Assalamu'alaikum, saya ingin bertanya tentang akses perangkat ajar. Nomor invoice: ")}`;
+
+const faq = [
+  {
+    t: 'Apakah berkasnya bisa diedit?',
+    j: 'Bisa. Semua berkas berformat Word (.docx) dan Excel (.xlsx) tanpa kunci. Nama sekolah, nama guru, tahun pelajaran, dan jumlah pekan efektif dapat disesuaikan. Di Excel, JP dan pekan dihitung ulang otomatis.',
+  },
+  {
+    t: 'Apa dasar penyusunannya?',
+    j: 'Capaian Pembelajaran 2025 per fase, alokasi JP intrakurikuler sesuai Permendikdasmen No. 13 Tahun 2025, dan urutan bab buku Anak Islam Belajar dari Penerbit Luqmanulhakim.',
+  },
+  {
+    t: 'Berkas apa saja yang ada di folder lengkap?',
+    j: 'Prota, prosem, ATP, dan RPP seluruh bab untuk buku yang tercantum di invoice. Pembeli buku Matematika Kelas 3, misalnya, mendapat folder perangkat ajar Matematika Kelas 3.',
+  },
+  {
+    t: 'Email mana yang dipakai?',
+    j: 'Email pemesan yang tercantum di invoice. Satu invoice memberi akses ke satu email, biasanya email sekolah atau pemesan. Berkas di folder dapat diunduh lalu dibagikan kepada guru di sekolah tersebut.',
+  },
+  {
+    t: 'Email saya bukan Gmail. Bisakah?',
+    j: 'Folder disimpan di Google Drive, jadi email itu perlu terhubung ke akun Google. Email non-Gmail tetap bisa dibuatkan akun Google tanpa membuat Gmail baru. Jika ada kendala, hubungi admin melalui WhatsApp.',
+  },
+];
+---
+
+<Layout
+  title="Perangkat Ajar Guru SD Islam: Prota, Prosem, ATP, RPP — Penerbit Luqmanulhakim"
+  description="Contoh gratis RPP, prota, prosem, dan ATP Kurikulum Merdeka untuk SD Islam, selaras buku Anak Islam Belajar. Pembeli buku mendapat folder perangkat ajar lengkap di Google Drive."
+>
+  <BreadcrumbJsonLd
+    items={[
+      { name: 'Beranda', url: new URL('/', Astro.site).toString() },
+      { name: 'Perangkat Ajar', url: new URL('/perangkat-ajar/', Astro.site).toString() },
+    ]}
+  />
+  <Header />
+  <main class="pa">
+    <!-- HERO -->
+    <section class="pa-hero">
+      <div class="pa-hero-inner">
+        <div class="pa-hero-copy">
+          <p class="pa-eyebrow">Untuk Guru SD Islam · Kurikulum Merdeka</p>
+          <h1>Perangkat ajar yang <em>seirama</em> dengan buku di tangan murid</h1>
+          <p class="pa-lead">
+            Prota, prosem, ATP, dan RPP disusun per bab dari buku <strong>Anak Islam Belajar</strong>.
+            Unduh contohnya gratis, lalu dapatkan folder lengkap satu tahun ajaran setelah membeli buku.
+          </p>
+          <div class="pa-hero-actions">
+            <a class="pa-btn pa-btn-emas" href="#contoh">Unduh contoh gratis</a>
+            <a class="pa-btn pa-btn-garis" href="#akses">Saya sudah membeli buku</a>
+          </div>
+          <ul class="pa-hero-points">
+            <li>Word dan Excel, bebas diedit</li>
+            <li>CP 2025 · JP Permendikdasmen 13/2025</li>
+            <li>BI dan Matematika Kelas 1–6, IPAS Kelas 3–6</li>
+          </ul>
+        </div>
+        <div class="pa-hero-stack" aria-hidden="true">
+          <img src="/perangkat-ajar/pratinjau-rpp.webp" alt="" class="pa-sheet pa-sheet-1" width="798" height="598" />
+          <img src="/perangkat-ajar/pratinjau-prota.webp" alt="" class="pa-sheet pa-sheet-2" width="1000" height="664" />
+          <img src="/perangkat-ajar/pratinjau-promes.webp" alt="" class="pa-sheet pa-sheet-3" width="1000" height="647" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ALUR -->
+    <section class="pa-alur" aria-label="Cara mendapatkan perangkat ajar">
+      <ol>
+        <li><span>1</span><div><strong>Lihat contoh</strong><p>Satu RPP tiap kelas, contoh prota, prosem, dan ATP.</p></div></li>
+        <li><span>2</span><div><strong>Beli buku</strong><p>Pesan buku Anak Islam Belajar untuk sekolah.</p></div></li>
+        <li><span>3</span><div><strong>Buka folder lengkap</strong><p>Akses Google Drive ke email di invoice.</p></div></li>
+      </ol>
+    </section>
+
+    <!-- CONTOH GRATIS -->
+    <section id="contoh" class="pa-wrap">
+      <div class="pa-head">
+        <p class="pa-label">Contoh gratis</p>
+        <h2>Unduh dan periksa sendiri isinya</h2>
+        <p>Tanpa daftar, tanpa login. Semua contoh ada dalam satu folder Google Drive.</p>
+        <a class="pa-folder" href={FOLDER_CONTOH} target="_blank" rel="noopener noreferrer">Buka folder contoh gratis ↗</a>
+      </div>
+
+      <div class="pa-filter" role="group" aria-label="Saring contoh">
+        <div class="pa-chips">
+          <button type="button" class="pa-chip is-on" data-f="semua">Semua</button>
+          <button type="button" class="pa-chip" data-f="rpp">RPP</button>
+          <button type="button" class="pa-chip" data-f="prota">Prota dan Prosem</button>
+          <button type="button" class="pa-chip" data-f="atp">ATP</button>
+        </div>
+        <span class="pa-count" id="pa-count" aria-live="polite">{contohPerangkat.length} berkas</span>
+      </div>
+
+      <div class="pa-grid">
+        {contohPerangkat.map((c) => (
+          <article class={`pa-card m-${c.mapel}`} data-jenis={c.jenis}>
+            <div class="pa-card-top">
+              <span class="pa-kelas">{c.kelasLabel ?? `Kelas ${c.kelas}`}</span>
+              <span class={`pa-fmt f-${c.format}`}>.{c.format}</span>
+            </div>
+            <p class="pa-jenis">{namaJenis[c.jenis]} · {namaMapel[c.mapel]}</p>
+            <h3>{c.judul}</h3>
+            <p class="pa-ket">{c.keterangan}</p>
+            <a class="pa-unduh" href={c.url || FOLDER_CONTOH} target="_blank" rel="noopener noreferrer">
+              Buka di Google Drive <span aria-hidden="true">↗</span>
+            </a>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- PRATINJAU -->
+    <section class="pa-pratinjau">
+      <div class="pa-wrap">
+        <div class="pa-head">
+          <p class="pa-label">Pratinjau</p>
+          <h2>Tampilan asli berkasnya</h2>
+          <p>Diambil langsung dari berkas yang dibagikan. Klik untuk memperbesar.</p>
+        </div>
+        <div class="pa-galeri">
+          {pratinjau.map((p) => (
+            <button type="button" class="pa-thumb" data-src={p.src} data-judul={p.judul} data-sub={p.sub}>
+              <span class="pa-thumb-img"><img src={p.src} alt={`Pratinjau ${p.judul}, ${p.sub}`} loading="lazy" /></span>
+              <span class="pa-thumb-cap">
+                <strong>{p.judul}</strong>
+                <span>{p.sub}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- AKSES LENGKAP -->
+    <section id="akses" class="pa-wrap">
+      <div class="pa-akses">
+        <div class="pa-akses-copy">
+          <p class="pa-label pa-label-kiri">Untuk pembeli buku</p>
+          <h2>Buka folder perangkat ajar lengkap</h2>
+          <p>
+            Isi nomor invoice dan email pemesan yang tercantum di invoice. Setelah cocok dan pembayaran
+            (DP atau lunas) tercatat, folder Google Drive untuk setiap buku di invoice dibagikan ke email tersebut.
+          </p>
+          <ul>
+            <li>Semester 1 dan 2: prota, prosem, ATP, dan RPP semua bab</li>
+            <li>Folder sesuai buku yang dibeli, per mapel dan kelas</li>
+            <li>Akses berlaku untuk satu email per invoice</li>
+          </ul>
+          <a class="pa-wa" href={waAkses} target="_blank" rel="noopener noreferrer">Ada kendala? Hubungi admin via WhatsApp →</a>
+        </div>
+
+        <form id="pa-form" class="pa-form" novalidate>
+          <label for="pa-invoice">Nomor invoice</label>
+          <input id="pa-invoice" name="invoice" type="text" required maxlength="40" autocomplete="off" placeholder="Contoh: INV/2026/0123" />
+          <label for="pa-email">Email pemesan (sesuai invoice)</label>
+          <input id="pa-email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="nama@sekolah.sch.id" />
+          <div class="pa-hp" aria-hidden="true">
+            <label for="pa-website">Website</label>
+            <input id="pa-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+          <button type="submit" id="pa-kirim">Minta akses folder</button>
+          <p id="pa-status" class="pa-status" role="status" aria-live="polite" hidden></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="pa-wrap pa-faq">
+      <div class="pa-head">
+        <p class="pa-label">Pertanyaan umum</p>
+        <h2>Sebelum mengunduh</h2>
+      </div>
+      {faq.map((f, i) => (
+        <details open={i === 0}>
+          <summary>{f.t}</summary>
+          <p>{f.j}</p>
+        </details>
+      ))}
+    </section>
+  </main>
+
+  <dialog id="pa-lightbox" class="pa-lightbox" aria-labelledby="pa-lb-judul">
+    <div class="pa-lb-bar">
+      <div><strong id="pa-lb-judul"></strong> <span id="pa-lb-sub"></span></div>
+      <button type="button" id="pa-lb-tutup" aria-label="Tutup pratinjau">✕</button>
+    </div>
+    <div class="pa-lb-body"><img id="pa-lb-img" alt="" /></div>
+  </dialog>
+
+  <Footer />
+</Layout>
+
+<script>
+  // Saring kartu contoh
+  const chips = document.querySelectorAll<HTMLButtonElement>('.pa-chip');
+  const cards = document.querySelectorAll<HTMLElement>('.pa-card');
+  const count = document.getElementById('pa-count')!;
+  chips.forEach((chip) =>
+    chip.addEventListener('click', () => {
+      const f = chip.dataset.f;
+      chips.forEach((c) => c.classList.toggle('is-on', c === chip));
+      let n = 0;
+      cards.forEach((card) => {
+        const show = f === 'semua' || card.dataset.jenis === f;
+        card.hidden = !show;
+        if (show) n++;
+      });
+      count.textContent = `${n} berkas`;
+    }),
+  );
+
+  // Lightbox pratinjau
+  const lb = document.getElementById('pa-lightbox') as HTMLDialogElement;
+  const lbImg = document.getElementById('pa-lb-img') as HTMLImageElement;
+  document.querySelectorAll<HTMLButtonElement>('.pa-thumb').forEach((t) =>
+    t.addEventListener('click', () => {
+      lbImg.src = t.dataset.src!;
+      lbImg.alt = `Pratinjau ${t.dataset.judul}`;
+      document.getElementById('pa-lb-judul')!.textContent = t.dataset.judul!;
+      document.getElementById('pa-lb-sub')!.textContent = t.dataset.sub!;
+      lb.showModal();
+    }),
+  );
+  document.getElementById('pa-lb-tutup')!.addEventListener('click', () => lb.close());
+  lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
+
+  // Form akses
+  const form = document.getElementById('pa-form') as HTMLFormElement;
+  const btn = document.getElementById('pa-kirim') as HTMLButtonElement;
+  const status = document.getElementById('pa-status')!;
+  const tampil = (pesan: string, jenis: 'ok' | 'galat' | 'info') => {
+    status.textContent = pesan;
+    status.className = `pa-status is-${jenis}`;
+    status.hidden = false;
+  };
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const invoice = String(fd.get('invoice') ?? '').trim();
+    const email = String(fd.get('email') ?? '').trim();
+    if (!invoice || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      tampil('Isi nomor invoice dan email pemesan dengan benar.', 'galat');
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'Memeriksa invoice…';
+    tampil('Sedang memeriksa data pesanan. Mohon tunggu sebentar.', 'info');
+    try {
+      const res = await fetch('/api/perangkat-ajar', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ invoice, email, website: fd.get('website') }),
+      });
+      const data = (await res.json()) as { message?: string; error?: string };
+      if (res.ok) {
+        tampil(data.message ?? 'Akses sudah dikirim. Silakan periksa email Anda.', 'ok');
+        form.reset();
+      } else {
+        tampil(data.error ?? 'Permintaan belum berhasil. Silakan coba lagi.', 'galat');
+      }
+    } catch {
+      tampil('Koneksi terputus. Silakan coba lagi beberapa saat.', 'galat');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Minta akses folder';
+    }
+  });
+</script>
+
+<style>
+  .pa { --bi: #c2410c; --mtk: #1d4ed8; --ipas: #15803d; overflow-x: clip; }
+
+  /* HERO */
+  .pa-hero {
+    position: relative;
+    background:
+      radial-gradient(circle at 85% 15%, rgba(201,168,76,.55), transparent 38%),
+      radial-gradient(circle at 10% 110%, rgba(232,245,238,.12), transparent 40%),
+      linear-gradient(140deg, #0d4a2a 0%, #155c35 55%, #2f6b3a 100%);
+    color: #fff;
+  }
+  .pa-hero::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .07;
+    background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 18px 18px;
+  }
+  .pa-hero-inner {
+    position: relative; z-index: 1; max-width: 1080px; margin: 0 auto;
+    padding: clamp(2.5rem, 6vw, 4.5rem) 1.5rem;
+    display: grid; grid-template-columns: 1.05fr .95fr; gap: 2.5rem; align-items: center;
+  }
+  .pa-eyebrow { color: #e8d18c; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: .9rem; }
+  .pa-hero h1 { font-size: clamp(1.8rem, 4.2vw, 2.8rem); line-height: 1.15; font-weight: 700; letter-spacing: -.01em; }
+  .pa-hero h1 em { font-family: 'Amiri', serif; font-style: italic; color: #f3dc94; font-weight: 700; }
+  .pa-lead { margin-top: 1rem; color: rgba(255,255,255,.85); font-size: 15px; line-height: 1.75; max-width: 34rem; }
+  .pa-lead strong { color: #fff; }
+  .pa-hero-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.6rem; }
+  .pa-btn { display: inline-flex; align-items: center; padding: .8rem 1.25rem; border-radius: 12px; font-size: 14px; font-weight: 600; transition: transform .2s, box-shadow .2s, background .2s; }
+  .pa-btn:hover { transform: translateY(-2px); }
+  .pa-btn-emas { background: var(--emas); color: #1a2a1e; box-shadow: 0 8px 22px rgba(201,168,76,.35); }
+  .pa-btn-garis { border: 1.5px solid rgba(255,255,255,.5); color: #fff; }
+  .pa-btn-garis:hover { background: rgba(255,255,255,.1); }
+  .pa-hero-points { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin-top: 1.5rem; font-size: 12.5px; color: rgba(255,255,255,.78); }
+  .pa-hero-points li::before { content: '✓'; color: #e8d18c; font-weight: 700; margin-right: .4rem; }
+
+  .pa-hero-stack { position: relative; height: 340px; }
+  .pa-sheet {
+    position: absolute; width: 78%; height: auto; border-radius: 10px; background: #fff;
+    box-shadow: 0 22px 48px rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.6);
+    transition: transform .5s ease;
+  }
+  .pa-sheet-1 { top: 0; left: 0; transform: rotate(-6deg); }
+  .pa-sheet-2 { top: 56px; right: 0; transform: rotate(4deg); }
+  .pa-sheet-3 { top: 150px; left: 10%; transform: rotate(-1deg); }
+  .pa-hero-stack:hover .pa-sheet-1 { transform: rotate(-9deg) translate(-8px,-6px); }
+  .pa-hero-stack:hover .pa-sheet-2 { transform: rotate(7deg) translate(8px,-4px); }
+
+  /* ALUR */
+  .pa-alur { max-width: 1080px; margin: -1.6rem auto 0; padding: 0 1.5rem; position: relative; z-index: 2; }
+  .pa-alur ol { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
+  .pa-alur li { display: flex; gap: .8rem; align-items: flex-start; background: #fff; border: 1px solid var(--batas); border-radius: 14px; padding: 1rem; box-shadow: 0 10px 26px rgba(13,74,42,.08); }
+  .pa-alur li > span { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--hijau-muda); color: var(--hijau); font-weight: 700; font-size: 14px; }
+  .pa-alur strong { font-size: 14px; }
+  .pa-alur p { font-size: 12.5px; color: var(--text-sekunder); line-height: 1.5; }
+
+  /* UMUM */
+  .pa-wrap { max-width: 1080px; margin: 0 auto; padding: 3.5rem 1.5rem; }
+  .pa-head { text-align: center; margin-bottom: 1.75rem; }
+  .pa-label { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--emas); margin-bottom: .5rem; }
+  .pa-label-kiri { text-align: left; }
+  .pa-head h2, .pa-akses h2 { font-size: clamp(1.35rem, 3vw, 1.85rem); font-weight: 700; color: var(--text-utama); line-height: 1.25; }
+  .pa-folder { display: inline-block; margin-top: .9rem; padding: .55rem 1rem; border-radius: 999px; background: var(--hijau); color: #fff; font-size: 13px; font-weight: 600; transition: transform .2s; }
+  .pa-folder:hover { transform: translateY(-2px); }
+  .pa-head > p:not(.pa-label) { color: var(--text-sekunder); font-size: 14px; margin-top: .4rem; }
+
+  /* FILTER + KARTU */
+  .pa-filter { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .pa-chips { display: flex; gap: .4rem; flex-wrap: wrap; }
+  .pa-chip { border: 1px solid var(--batas); background: #fff; color: var(--text-sekunder); border-radius: 999px; padding: .4rem .95rem; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .2s; }
+  .pa-chip:hover { border-color: var(--hijau); color: var(--hijau); }
+  .pa-chip.is-on { background: var(--hijau); border-color: var(--hijau); color: #fff; }
+  .pa-count { font-size: 12px; color: var(--text-sekunder); }
+
+  .pa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: .9rem; }
+  .pa-card {
+    --aksen: var(--hijau);
+    position: relative; display: flex; flex-direction: column; padding: 1.1rem 1.1rem 1rem;
+    background: #fff; border: 1px solid var(--batas); border-radius: 16px; overflow: hidden;
+    box-shadow: 0 4px 14px rgba(13,74,42,.05); transition: transform .2s, box-shadow .2s, border-color .2s;
+  }
+  .pa-card::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--aksen); }
+  .pa-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(13,74,42,.12); border-color: color-mix(in srgb, var(--aksen) 40%, white); }
+  .pa-card[hidden] { display: none; }
+  .m-bi { --aksen: var(--bi); } .m-mtk { --aksen: var(--mtk); } .m-ipas { --aksen: var(--ipas); }
+  .pa-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: .7rem; }
+  .pa-kelas { font-size: 12px; font-weight: 700; color: var(--aksen); background: color-mix(in srgb, var(--aksen) 10%, white); padding: .2rem .6rem; border-radius: 999px; }
+  .pa-fmt { font-size: 10.5px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; padding: .15rem .45rem; border-radius: 5px; }
+  .f-docx { background: #e8effd; color: #1e40af; } .f-xlsx { background: #e3f4ea; color: #166534; }
+  .pa-jenis { font-size: 11.5px; color: var(--text-sekunder); font-weight: 600; }
+  .pa-card h3 { font-size: 16px; line-height: 1.35; margin-top: .15rem; }
+  .pa-ket { font-size: 12.5px; color: var(--text-sekunder); margin: .35rem 0 1rem; line-height: 1.5; }
+  .pa-unduh { margin-top: auto; display: inline-flex; justify-content: center; gap: .4rem; padding: .6rem; border-radius: 10px; background: var(--hijau-muda); color: var(--hijau); font-size: 13px; font-weight: 700; transition: background .2s, color .2s; }
+  .pa-unduh:hover { background: var(--hijau); color: #fff; }
+  
+  /* PRATINJAU */
+  .pa-pratinjau { background: linear-gradient(180deg, #f1f7f3, #f9fbf9); border-block: 1px solid var(--batas); }
+  .pa-galeri { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  .pa-thumb { text-align: left; font: inherit; border: 1px solid var(--batas); background: #fff; border-radius: 14px; padding: 0; overflow: hidden; cursor: zoom-in; transition: transform .2s, box-shadow .2s; }
+  .pa-thumb:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(13,74,42,.12); }
+  .pa-thumb-img { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: #fff; border-bottom: 1px solid var(--batas); }
+  .pa-thumb-img img { width: 100%; height: 100%; object-fit: cover; object-position: top left; transition: transform .4s; }
+  .pa-thumb:hover .pa-thumb-img img { transform: scale(1.04); }
+  .pa-thumb-cap { display: block; padding: .7rem .85rem; }
+  .pa-thumb-cap strong { display: block; font-size: 13.5px; }
+  .pa-thumb-cap span { font-size: 12px; color: var(--text-sekunder); }
+
+  /* AKSES */
+  .pa-akses {
+    display: grid; grid-template-columns: 1.1fr .9fr; gap: 2rem; align-items: center;
+    padding: clamp(1.5rem, 4vw, 2.5rem); border-radius: 22px;
+    background: radial-gradient(circle at 100% 0%, rgba(201,168,76,.18), transparent 45%), #fff;
+    border: 1px solid var(--batas); box-shadow: 0 16px 40px rgba(13,74,42,.08);
+  }
+  .pa-akses-copy > p { color: var(--text-sekunder); font-size: 14px; margin-top: .7rem; line-height: 1.7; }
+  .pa-akses ul { list-style: none; margin-top: 1rem; display: grid; gap: .45rem; font-size: 13.5px; }
+  .pa-akses li::before { content: '✓'; color: var(--hijau); font-weight: 700; margin-right: .5rem; }
+  .pa-wa { display: inline-block; margin-top: 1.1rem; font-size: 13px; font-weight: 600; color: var(--hijau); }
+  .pa-wa:hover { text-decoration: underline; }
+
+  .pa-form { display: grid; gap: .35rem; padding: 1.4rem; border-radius: 16px; background: var(--hijau); color: #fff; box-shadow: 0 14px 34px rgba(13,74,42,.25); }
+  .pa-form label { font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,.88); margin-top: .5rem; }
+  .pa-form input { font: inherit; font-size: 14px; padding: .7rem .85rem; border-radius: 10px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.95); color: var(--text-utama); }
+  .pa-form input:focus { outline: 3px solid rgba(201,168,76,.6); outline-offset: 1px; }
+  .pa-form button { margin-top: 1rem; font: inherit; font-weight: 700; font-size: 14px; padding: .8rem; border: 0; border-radius: 10px; background: var(--emas); color: #1a2a1e; cursor: pointer; transition: filter .2s; }
+  .pa-form button:hover { filter: brightness(1.06); }
+  .pa-form button:disabled { opacity: .7; cursor: wait; }
+  .pa-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .pa-status { margin-top: .75rem; font-size: 13px; line-height: 1.55; padding: .7rem .8rem; border-radius: 10px; }
+  .pa-status.is-ok { background: #e8f5ee; color: #0d4a2a; }
+  .pa-status.is-galat { background: #fdecea; color: #8a1c13; }
+  .pa-status.is-info { background: rgba(255,255,255,.14); color: #fff; }
+
+  /* FAQ */
+  .pa-faq { max-width: 760px; }
+  .pa-faq details { background: #fff; border: 1px solid var(--batas); border-radius: 12px; margin-bottom: .6rem; }
+  .pa-faq summary { cursor: pointer; padding: .95rem 1.1rem; font-weight: 600; font-size: 14.5px; list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
+  .pa-faq summary::-webkit-details-marker { display: none; }
+  .pa-faq summary::after { content: '+'; color: var(--emas); font-size: 18px; line-height: 1; }
+  .pa-faq details[open] summary::after { content: '–'; }
+  .pa-faq details p { padding: 0 1.1rem 1rem; font-size: 13.5px; color: var(--text-sekunder); line-height: 1.7; }
+
+  /* LIGHTBOX */
+  .pa-lightbox { margin: auto; padding: 0; border: 0; border-radius: 16px; width: min(1000px, 94vw); max-height: 90vh; overflow: hidden; }
+  .pa-lightbox::backdrop { background: rgba(13,26,18,.75); backdrop-filter: blur(3px); }
+  .pa-lb-bar { display: flex; justify-content: space-between; align-items: center; padding: .75rem 1rem; border-bottom: 1px solid var(--batas); font-size: 14px; }
+  .pa-lb-bar span { color: var(--text-sekunder); font-size: 12.5px; }
+  .pa-lb-bar button { border: 0; background: none; font-size: 18px; cursor: pointer; color: var(--text-sekunder); }
+  .pa-lb-body { overflow: auto; max-height: calc(90vh - 52px); background: #eef2ef; padding: 1rem; }
+  .pa-lb-body img { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+
+  /* RESPONSIF */
+  @media (max-width: 860px) {
+    .pa-hero-inner { grid-template-columns: 1fr; }
+    .pa-hero-stack { height: 240px; max-width: 460px; }
+    .pa-galeri { grid-template-columns: repeat(2, 1fr); }
+    .pa-akses { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .pa-alur ol { grid-template-columns: 1fr; }
+    .pa-hero-stack { display: none; }
+    .pa-alur { margin-top: 1.25rem; }
+    .pa-wrap { padding: 2.5rem 1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pa *, .pa *::before { transition: none !important; }
+  }
+</style>

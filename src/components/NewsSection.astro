@@ -54,7 +54,7 @@ const importantLinks = [
       </div>
     </div>
 
-    <div class="important-grid">
+    <div class="important-grid" id="important-grid">
       {importantLinks.map((item) => (
         <article class="important-card">
           <span class="important-label">{item.label}</span>
@@ -69,6 +69,11 @@ const importantLinks = [
           </a>
         </article>
       ))}
+    </div>
+    <div class="info-actions">
+      <button class="info-more" type="button" aria-expanded="false" aria-controls="important-grid">
+        Lihat semua info <span aria-hidden="true">→</span>
+      </button>
     </div>
 
     {posts.length > 0 && (
@@ -132,6 +137,10 @@ const importantLinks = [
   .important-card p { margin-bottom: 0.85rem; color: var(--text-sekunder); font-size: 12px; line-height: 1.65; }
   .important-card a { margin-top: auto; color: var(--hijau); font-size: 11px; font-weight: 700; }
   .important-card a:hover { color: var(--hijau-mid); }
+  .info-actions { display: none; margin-top: 0.9rem; text-align: center; }
+  .info-more { border: 0; background: none; color: var(--hijau); cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; }
+  .info-more:hover { color: var(--hijau-mid); }
+  .info-more:focus-visible { outline: 2px solid var(--emas); outline-offset: 3px; border-radius: 2px; }
   .latest-news { margin-top: 2.5rem; }
   .latest-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
   .news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
@@ -142,8 +151,25 @@ const importantLinks = [
   @media (max-width: 520px) {
     .news-section { padding: 2.25rem 1rem; }
     .important-grid { grid-template-columns: 1fr; }
+    .important-grid:not(.expanded) .important-card:nth-child(n + 2) { display: none; }
     .important-card { min-height: 0; }
+    .info-actions { display: block; }
     .latest-heading { align-items: flex-start; }
     .news-grid { grid-template-columns: 1fr; }
+    .news-grid :global(.news-card:nth-child(n + 2)) { display: none; }
   }
 </style>
+
+<script>
+  const infoGrid = document.querySelector('#important-grid');
+  const infoMore = document.querySelector('.info-more');
+
+  infoMore?.addEventListener('click', () => {
+    const expanded = infoMore.getAttribute('aria-expanded') !== 'true';
+    infoMore.setAttribute('aria-expanded', String(expanded));
+    infoGrid?.classList.toggle('expanded', expanded);
+    infoMore.innerHTML = expanded
+      ? 'Tampilkan lebih sedikit <span aria-hidden="true">↑</span>'
+      : 'Lihat semua info <span aria-hidden="true">→</span>';
+  });
+</script>
