@@ -1,5 +1,5 @@
 {
   "version": 1,
-  "include": ["/api/tes/*", "/api/penawaran", "/api/perangkat-ajar", "/tes/hasil/*", "/p/contact-us.html"],
+  "include": ["/api/tes/*", "/api/penawaran", "/api/perangkat-ajar", "/tes/hasil/*", "/p/contact-us.html", "/api/kartu", "/api/kartu/*", "/k/*"],
   "exclude": []
 }

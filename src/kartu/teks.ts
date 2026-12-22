@@ -12,6 +12,7 @@ export const HURUF: Record<Huruf, { css: string; berat: number; nama: string }> 
   jost: { css: '"Jost", sans-serif', berat: 500, nama: 'Modern' },
   jostTipis: { css: '"Jost", sans-serif', berat: 300, nama: 'Modern tipis' },
   syne: { css: '"Syne", sans-serif', berat: 800, nama: 'Modern tebal' },
+  bagel: { css: '"Bagel Fat One", sans-serif', berat: 400, nama: 'Ceria' },
   ruqaa: { css: '"Aref Ruqaa", serif', berat: 700, nama: 'Arab' },
 };
 export const fontCss = (h: Huruf, px: number) => `${HURUF[h].berat} ${px}px ${HURUF[h].css}`;

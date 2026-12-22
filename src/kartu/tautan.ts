@@ -1,4 +1,5 @@
-// Kartu dikemas ke bagian # alamat. Bagian ini tidak pernah dikirim browser ke server.
+// Dua cara mengirim: tautan pendek /k/ID (kartu dan foto jernih disimpan sementara di server),
+// dan cadangan #k=... yang memuat semuanya di alamat, dipakai bila server tidak tersedia.
 import { KUTIPAN } from './config';
 import { isiPenuh, kanvas, muatFoto } from './gambar';
 import type { Foto } from './lukis';
@@ -65,6 +66,27 @@ export function kemas(d: Doc, foto: Foto, rahasia: string, denganFoto: boolean) 
 
 export interface Kiriman { d: Doc; foto: Foto; rahasia: string }
 /** Isi tautan berasal dari orang lain: semua nilai diperiksa, dan teks hanya pernah digambar, tidak pernah menjadi HTML. */
+/** Foto untuk tautan pendek: dipotong sesuai bingkainya, sisi panjang sampai 1500 px. */
+const fotoJernih = (d: Doc, foto: Foto) => Promise.all(d.layers.filter((l) => l.k === 'f' && foto[l.slot!]).map(async (l) => {
+  const f = foto[l.slot!]!, p = d.potong[l.slot!], asli = Math.min(f.width / l.w!, f.height / l.h!) / p.z, k = Math.min(1.5, Math.max(asli, 0.5), 1500 / Math.max(l.w!, l.h!)), c = kanvas(l.w! * k, l.h! * k), x = c.getContext('2d')!;
+  x.imageSmoothingQuality = 'high'; isiPenuh(x, f, c.width, c.height, p);
+  return { slot: l.slot!, blob: await new Promise<Blob>((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('foto'))), 'image/jpeg', 0.86)) };
+}));
+/** Isi kiriman: 4 bita panjang kepala, kepala JSON, lalu foto JPEG berurutan. */
+export async function simpanKartu(d: Doc, foto: Foto, rahasia: string, denganFoto: boolean) {
+  const f = denganFoto ? await fotoJernih(d, foto) : [], kepala = new TextEncoder().encode(JSON.stringify({ k: kemas(d, foto, rahasia, false), j: d.f.dari, u: d.f.untuk, f: f.map((a) => [a.slot, a.blob.size]) })), n = new Uint8Array(4);
+  new DataView(n.buffer).setUint32(0, kepala.length);
+  const r = await fetch('/api/kartu', { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: new Blob([n, kepala, ...f.map((a) => a.blob)]), signal: AbortSignal.timeout(30000) });
+  const o = r.ok ? await r.json() : null; if (!o?.id) throw new Error('server ' + r.status);
+  return `${location.origin}/k/${o.id}`;
+}
+export async function ambilKartu(id: string): Promise<Kiriman | null> {
+  const r = await fetch('/api/kartu/' + id); if (!r.ok) return null;
+  const a = await r.arrayBuffer(), n = new DataView(a).getUint32(0), h = JSON.parse(new TextDecoder().decode(new Uint8Array(a, 4, n))), q = await buka(h.k); if (!q) return null;
+  let i = 4 + n; for (const [slot, b] of h.f) { if ([0, 1, 2].includes(slot)) q.foto[slot] = await muatFoto(new Blob([a.slice(i, i + b)], { type: 'image/jpeg' })).catch(() => null); i += b; }
+  return q;
+}
+
 export async function buka(hash: string): Promise<Kiriman | null> {
   if (!hash.startsWith('#k=')) return null;
   try {

@@ -26,17 +26,17 @@ export function isiPenuh(ctx: Ctx, src: HTMLCanvasElement, w: number, h: number,
 const lum3 = (c: number[]) => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
 /** Pewarnaan film: pendar di bagian terang, kurva, warna bayangan dan cahaya dari palet, vinyet, butiran. */
 function warnaFilm(c: HTMLCanvasElement, ctx: Ctx, olah: Olah, pal: Palet, res: number) {
-  const w = c.width, h = c.height, kecil = kanvas(Math.max(2, w / 24), Math.max(2, h / 24)), k = kecil.getContext('2d')!;
+  const mono0 = olah === 'mono', w = c.width, h = c.height, kecil = kanvas(Math.max(2, w / 24), Math.max(2, h / 24)), k = kecil.getContext('2d')!;
   k.imageSmoothingQuality = 'high'; k.drawImage(c, 0, 0, kecil.width, kecil.height); k.globalCompositeOperation = 'multiply'; k.drawImage(kecil, 0, 0);
-  ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = olah === 'sinema' ? 0.3 : 0.18; ctx.drawImage(kecil, 0, 0, w, h); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = olah === 'sinema' ? 0.3 : mono0 ? 0.18 : 0.07; ctx.drawImage(kecil, 0, 0, w, h); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   const img = ctx.getImageData(0, 0, w, h), d = img.data, ink = rgb(pal.ink), spot = rgb(pal.spot), li = lum3(ink), ls = lum3(spot), sin = olah === 'sinema', mono = olah === 'mono';
   const kr = new Float32Array(256), gelap = new Float32Array(256), terang = new Float32Array(256);
   for (let i = 0; i < 256; i++) {
     const t = i / 255, s = t * t * (3 - 2 * t);
-    kr[i] = sin ? 9 + (t * 0.45 + s * 0.55) * 238 : mono ? 5 + (t * 0.2 + s * 0.8) * 247 : 20 + Math.pow(t, 0.8) * 232;
-    gelap[i] = (1 - t) ** 1.6 * (sin ? 0.95 : 0.45); terang[i] = t ** 1.5 * (sin ? 0.3 : 0.12);
+    kr[i] = sin ? 8 + (Math.pow(t, 0.86) * 0.55 + s * 0.45) * 245 : mono ? 5 + (t * 0.2 + s * 0.8) * 247 : 2 + (Math.pow(t, 0.84) * 0.72 + s * 0.28) * 253;
+    gelap[i] = (1 - t) ** 1.6 * (sin ? 0.8 : 0); terang[i] = t ** 1.5 * (sin ? 0.26 : 0);
   }
-  const r = acak(17), G = Float32Array.from({ length: 4096 }, () => (r() + r() - 1) * (mono ? 17 : sin ? 11 : 6)), jenuh = mono ? 0 : sin ? 0.86 : 0.88, vin = sin ? 0.42 : mono ? 0.3 : 0.06;
+  const r = acak(17), G = Float32Array.from({ length: 4096 }, () => (r() + r() - 1) * (mono ? 11 : sin ? 6 : 0)), jenuh = mono ? 0 : sin ? 0.95 : 1.14, vin = sin ? 0.27 : mono ? 0.24 : 0;
   let q = 1; const butir = Math.max(1, Math.round(res * 1.3));
   for (let y = 0, i = 0; y < h; y++) {
     const v = (y / h - 0.5) ** 2; q = (Math.floor(y / butir) * 1597 + 7) & 4095;
@@ -63,9 +63,9 @@ export function olahFoto(src: HTMLCanvasElement, w: number, h: number, res: numb
   if (olah === 'pudar') {
     for (let i = 0; i < d.length; i += 4) {
       const l = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11;
-      d[i] = 26 + (d[i] * 0.72 + l * 0.28) * 0.92;
-      d[i + 1] = 22 + (d[i + 1] * 0.72 + l * 0.28) * 0.88;
-      d[i + 2] = 30 + (d[i + 2] * 0.72 + l * 0.28) * 0.76;
+      d[i] = 16 + (d[i] * 0.8 + l * 0.2) * 0.98;
+      d[i + 1] = 13 + (d[i + 1] * 0.8 + l * 0.2) * 0.95;
+      d[i + 2] = 18 + (d[i + 2] * 0.8 + l * 0.2) * 0.84;
     }
     ctx.putImageData(img, 0, 0);
     return c;
@@ -93,8 +93,8 @@ export function olahFoto(src: HTMLCanvasElement, w: number, h: number, res: numb
     };
   };
   const dua = olah === 'tinta';
-  const A = raster(0.785, dua ? 8 : 9), B = raster(1.309, 8);
-  const geser = Math.round(5 * res);
+  const A = raster(0.785, dua ? 6 : 6.6), B = raster(1.309, 6);
+  const geser = Math.round(4 * res);
   for (let y = 0, i = 0; y < c.height; y++) for (let x = 0; x < CW; x++, i++) {
     const l = L[i];
     const ai = dua ? A(x, y, Math.min(1, Math.max(0, (0.6 - l) / 0.5))) : A(x, y, Math.pow(1 - l, 1.15));
@@ -114,7 +114,7 @@ export function olahFoto(src: HTMLCanvasElement, w: number, h: number, res: numb
 }
 
 /** Foto unggahan dikecilkan sekali di awal, supaya memori HP aman. */
-export async function muatFoto(file: Blob, maks = 1400) {
+export async function muatFoto(file: Blob, maks = 2000) {
   const url = URL.createObjectURL(file);
   try {
     const im = new Image();

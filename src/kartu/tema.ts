@@ -1,12 +1,12 @@
 // Lima tema. Tiap tema: susunan lapisan yang bisa digeser + satu fungsi alas yang digambar sekali lalu disimpan.
 import { KORAN, KREDIT, STRUK, TAHUN, TIKET } from './config';
-import { hilal, kabur } from './adegan';
-import { acak, campur, kanvas, type Ctx } from './gambar';
+import { awan, hilal, kabur } from './adegan';
+import { acak, campur, kanvas, rgb, type Ctx } from './gambar';
 import { tinggi, W, type Doc, type Huruf, type Layer, type Olah, type Palet } from './model';
-import { bintang8 } from './stiker';
+import { bintang8, STIKER } from './stiker';
 import { fontCss, tata, tulis } from './teks';
 
-interface Tema { modern?: boolean; pal: string; olah: Olah; font: Huruf[]; layers: (d: Doc) => Layer[]; alas: (x: Ctx, d: Doc, p: Palet) => void; /** digambar di atas foto, di bawah tulisan */ atas?: (x: Ctx, d: Doc, p: Palet) => void }
+interface Tema { /** kelompok; tanpa isi berarti cetak lawas */ gol?: 'modern' | 'sinema'; pal: string; olah: Olah; font: Huruf[]; layers: (d: Doc) => Layer[]; alas: (x: Ctx, d: Doc, p: Palet) => void; /** digambar di atas foto, di bawah tulisan */ atas?: (x: Ctx, d: Doc, p: Palet) => void }
 type T = Partial<Layer>;
 const L = (id: string, k: Layer['k'], x: number, y: number, o: T = {}): Layer => ({ id, k, x, y, r: 0, s: 1, ...o });
 
@@ -47,15 +47,135 @@ const kode = (kota: string) => {
   return (k.length >= 3 ? k : h + 'XXX').slice(0, 3);
 };
 
+/** Lintasan bentuk potongan foto, berpusat di titik nol. */
+export function bentukPotong(x: Ctx, b: Layer['bentuk'], w: number, h: number) {
+  x.beginPath();
+  if (b === 'lengkung') { const r = w / 2, q = 44; x.moveTo(-r, h / 2 - q); x.lineTo(-r, -h / 2 + r); x.arc(0, -h / 2 + r, r, Math.PI, 0); x.lineTo(r, h / 2 - q); x.arcTo(r, h / 2, r - q, h / 2, q); x.lineTo(-r + q, h / 2); x.arcTo(-r, h / 2, -r, h / 2 - q, q); }
+  else if (b === 'kembang') { const n = 12, R = w / 2; for (let i = 0; i <= 360; i++) { const t = (i / 360) * Math.PI * 2, q = R * (0.93 + 0.07 * Math.cos(t * n)); x[i ? 'lineTo' : 'moveTo'](Math.cos(t) * q, Math.sin(t) * q * (h / w)); } }
+  else x.roundRect(-w / 2, -h / 2, w, h, 46);
+  x.closePath();
+}
+const kotakBlok = (d: Doc) => { const [f, j, p] = d.rasio === '916' ? [1060, 400, 348] : [700, 290, 248]; return { f, j, p, y1: 56 + f, y2: 76 + f + j }; };
 // ---------- tiket ----------
 const tk = (d: Doc) => { const S = d.rasio === '916', h = S ? 1640 : 1230; return { cx: 540, cy: tinggi(d) / 2, r: -0.045, w: 850, h, foto: S ? 640 : 396, sobek: S ? 380 : 218 }; };
 // ---------- struk ----------
 const st = (d: Doc) => { const S = d.rasio === '916'; return { cx: 540, cy: S ? 900 : 640, r: 0.035, w: 640, h: S ? 1640 : 1330, foto: S ? 470 : 250 }; };
 
 export const TEMA: Record<string, Tema> = {
-  // ---------- modern ----------
+  // ---------- modern: terang, warna penuh, foto dibiarkan jernih ----------
+  langit: {
+    gol: 'modern', pal: 'laguna', olah: 'cerah', font: ['bagel', 'jost', 'condensed'],
+    layers(d) {
+      const H = tinggi(d), S = d.rasio === '916', w = S ? 760 : 640, h = S ? 880 : 640, y = (S ? 330 : 176) + h / 2;
+      return [
+        L('f0', 'f', 540, y, { slot: 0, w, h, bingkai: 'bentuk', bentuk: 'lengkung', adegan: 3, fokus: { x: 0.52, y: 0.56, z: 1.12 } }),
+        L('judul', 't', 540, H - (S ? 500 : 398), { key: 'judul', w: 980, h: S ? 250 : 142, font: 'bagel', size: S ? 136 : 108, lh: 0.98, align: 'center', tengah: true, warna: 'spot' }),
+        L('pesan', 't', 540, H - (S ? 280 : 238), { key: 'pesan', w: 830, h: S ? 180 : 140, font: 'jost', size: S ? 41 : 35, lh: 1.32, align: 'center', tengah: true, warna: 'ink' }),
+        L('dari', 't', 540, H - (S ? 128 : 112), { key: 'dari', awalan: 'dari ', w: 860, h: 46, font: 'jost', size: 33, align: 'center', tengah: true, warna: 'ink' }),
+        L('untuk', 't', 540, H - (S ? 78 : 64), { key: 'untuk', awalan: 'untuk ', w: 860, h: 46, font: 'jost', size: 33, align: 'center', tengah: true, warna: 'ink' }),
+      ];
+    },
+    alas(x, d, p) {
+      const H = tinggi(d), S = d.rasio === '916', g = x.createLinearGradient(0, 0, 0, H * 0.75); g.addColorStop(0, p.alas); g.addColorStop(1, campur(p.alas, '#ffffff', 0.62)); x.fillStyle = g; x.fillRect(0, 0, W, H);
+      const c = rgb(campur(p.alas, '#ffffff', 0.45)).join(','); awan(x, 120, S ? 700 : 480, 0.95, 5, c); awan(x, 985, S ? 520 : 360, 0.85, 9, c); awan(x, 960, S ? 1130 : 770, 0.8, 14, c);
+      const w = S ? 760 : 640, h = S ? 880 : 640, y = (S ? 330 : 176) + h / 2; x.save(); x.translate(540, y); bayang(x, 46, 20, 0.2); x.fillStyle = '#ffffff'; bentukPotong(x, 'lengkung', w + 44, h + 44); x.fill(); tanpaBayang(x); x.restore();
+      // gumpalan awan putih tempat tulisan
+      const y0 = H - (S ? 640 : 480); x.fillStyle = '#ffffff'; const r = acak(23); bayang(x, 30, -6, 0.08); x.beginPath(); x.rect(-20, y0 + 40, W + 40, H); for (let X = -30; X < W + 60; X += 92) { const R = 62 + r() * 42; x.moveTo(X + R, y0 + 52); x.arc(X, y0 + 52, R, 0, 7); } x.fill(); tanpaBayang(x);
+      x.fillStyle = '#ffffff'; x.fillRect(0, y0 + 60, W, H);
+      // untaian hiasan
+      const tali = (a: number, pj: number, f: () => void) => { garis(x, a, -10, a, pj, 4, '#ffffff'); x.save(); x.translate(a, pj); f(); x.restore(); };
+      const k = S ? 1.7 : 1, sk = (id: string, s: number) => () => { x.translate(0, 74 * s); x.scale(s, s); bayang(x, 10, 6, 0.16); STIKER[id].g(x, p); tanpaBayang(x); }, bt = (c: string, R: number) => () => { x.translate(0, R); x.fillStyle = c; x.beginPath(); bintang8(x, R); x.fill(); x.fillStyle = '#ffffff'; x.beginPath(); x.arc(0, 0, R * 0.3, 0, 7); x.fill(); };
+      tali(92, 120 * k, sk('ketupat', 0.92)); tali(196, 52 * k, bt(p.alas2, 34)); tali(884, 46 * k, bt(p.spot, 34)); tali(988, 104 * k, sk('lentera', 0.92)); if (S) { tali(400, 90, bt(p.spot, 30)); tali(690, 120, bt(p.alas2, 30)); }
+    },
+    atas(x, d, p) { const S = d.rasio === '916', H = tinggi(d); x.fillStyle = p.alas2; for (const [a, b, r] of [[120, H - (S ? 130 : 92), 27], [960, H - (S ? 130 : 92), 27]]) { x.save(); x.translate(a, b); x.beginPath(); bintang8(x, r); x.fill(); x.restore(); } },
+  },
+
+  blok: {
+    gol: 'modern', pal: 'mangga', olah: 'cerah', font: ['bagel', 'jost'],
+    layers(d) {
+      const u = kotakBlok(d);
+      return [
+        L('f0', 'f', 36 + 330, 36 + u.f / 2, { slot: 0, w: 660, h: u.f, bingkai: 'bentuk', bentuk: 'sudut', adegan: 4, fokus: { x: 0.5, y: 0.5, z: 1.05 } }),
+        L('judul', 't', 540, u.y1 + u.j / 2, { key: 'judul', w: 900, h: u.j - 50, font: 'bagel', size: d.rasio === '916' ? 176 : 138, lh: 0.94, align: 'left', tengah: true, warna: 'ink' }),
+        L('pesan', 't', 366, u.y2 + u.p / 2, { key: 'pesan', w: 570, h: u.p - 60, font: 'jost', size: d.rasio === '916' ? 42 : 34, lh: 1.3, align: 'left', tengah: true, warna: 'ink' }),
+        L('dari', 't', 890, u.y2 + u.p * 0.35, { key: 'dari', w: 252, h: u.p * 0.24, font: 'jost', size: 30, lh: 1.12, align: 'left', tengah: true, warna: 'paper' }),
+        L('untuk', 't', 890, u.y2 + u.p * 0.77, { key: 'untuk', w: 252, h: u.p * 0.24, font: 'jost', size: 30, lh: 1.12, align: 'left', tengah: true, warna: 'paper' }),
+      ];
+    },
+    alas(x, d, p) {
+      const H = tinggi(d), u = kotakBlok(d), t2 = (u.f - 20) / 2; x.fillStyle = p.paper; x.fillRect(0, 0, W, H);
+      const ub = (a: number, b: number, w: number, h: number, c: string) => { x.fillStyle = c; x.beginPath(); x.roundRect(a, b, w, h, 46); x.fill(); };
+      ub(716, 36, 328, t2, p.alas2); ub(716, 56 + t2, 328, t2, p.spot); ub(36, u.y1, 1008, u.j, p.alas); ub(36, u.y2, 660, u.p, campur(p.alas2, '#ffffff', 0.66)); ub(716, u.y2, 328, u.p, p.ink);
+      x.save(); x.translate(880, 36 + t2 / 2); x.fillStyle = p.paper; x.beginPath(); x.arc(-6, 0, 112, 0.62, 5.66); x.arc(39, 0, 81, 5.4, 0.88, true); x.fill(); x.translate(62, -4); x.fillStyle = p.alas; x.beginPath(); bintang8(x, 33); x.fill(); x.restore();
+      x.save(); x.beginPath(); x.roundRect(716, 56 + t2, 328, t2, 46); x.clip(); x.translate(880, 56 + t2 * 1.5); x.fillStyle = campur(p.spot, '#ffffff', 0.22); for (let i = 0; i < 8; i++) { x.rotate(Math.PI / 4); x.beginPath(); x.moveTo(0, 0); x.lineTo(-90, -420); x.lineTo(90, -420); x.fill(); } x.scale(1.5, 1.5); STIKER.ketupat.g(x, p); x.restore();
+      x.save(); x.beginPath(); x.roundRect(36, u.y1, 1008, u.j, 46); x.clip(); x.fillStyle = campur(p.alas, '#ffffff', 0.38); x.beginPath(); x.arc(985, u.y1 + u.j, u.j * 0.62, 0, 7); x.fill(); x.fillStyle = p.spot; x.beginPath(); x.arc(985, u.y1 + u.j, u.j * 0.38, 0, 7); x.fill(); x.restore();
+      teks(x, 'dari', 'jost', 25, 764, u.y2 + u.p * 0.21, p.alas); teks(x, 'untuk', 'jost', 25, 764, u.y2 + u.p * 0.63, p.alas);
+    },
+  },
+
+  kembang: {
+    gol: 'modern', pal: 'permen', olah: 'cerah', font: ['bagel', 'jost'],
+    layers(d) {
+      const H = tinggi(d), S = d.rasio === '916', R = S ? 940 : 740;
+      return [
+        L('f0', 'f', 540, S ? 590 : 425, { slot: 0, w: R, h: R, bingkai: 'bentuk', bentuk: 'kembang', adegan: 4, fokus: { x: 0.48, y: 0.52, z: 1 } }),
+        L('judul', 't', 540, H - (S ? 620 : 432), { key: 'judul', w: 980, h: S ? 330 : 206, font: 'bagel', size: S ? 178 : 132, lh: 0.94, align: 'center', tengah: true, warna: 'ink' }),
+        L('pesan', 't', 540, H - (S ? 340 : 212), { key: 'pesan', w: 820, h: S ? 200 : 134, font: 'jost', size: S ? 42 : 34, lh: 1.32, align: 'center', tengah: true, warna: 'ink' }),
+        L('dari', 't', 285, H - (S ? 130 : 72), { key: 'dari', awalan: 'dari ', w: 400, h: 44, font: 'jost', size: 32, align: 'center', tengah: true, warna: 'paper' }),
+        L('untuk', 't', 795, H - (S ? 130 : 72), { key: 'untuk', awalan: 'untuk ', w: 400, h: 44, font: 'jost', size: 32, align: 'center', tengah: true, warna: 'ink' }),
+      ];
+    },
+    alas(x, d, p) {
+      const H = tinggi(d), S = d.rasio === '916', cy = S ? 590 : 425, R = S ? 940 : 740; x.fillStyle = p.alas; x.fillRect(0, 0, W, H);
+      x.save(); x.translate(540, cy); x.fillStyle = campur(p.alas, '#ffffff', 0.3); for (let i = 0; i < 16; i++) { x.rotate(Math.PI / 8); x.beginPath(); x.moveTo(0, 0); x.lineTo(-215, -2200); x.lineTo(215, -2200); x.fill(); } x.restore();
+      x.save(); x.translate(540, cy); x.save(); x.rotate(0.13); x.translate(16, 18); x.fillStyle = p.alas2; bentukPotong(x, 'kembang', R + 74, R + 74); x.fill(); x.restore(); x.fillStyle = '#ffffff'; bentukPotong(x, 'kembang', R + 34, R + 34); x.fill(); x.restore();
+      const r = acak(37); for (let i = 0; i < 64; i++) { const a = r() * W, b = r() * H, q = Math.hypot(a - 540, b - cy); if (q < R / 2 + 60 || (b > H - (S ? 830 : 540) && a > 50 && a < 1030)) continue; x.save(); x.translate(a, b); x.rotate(r() * 6); x.fillStyle = [p.spot, p.alas2, '#ffffff', p.ink][i % 4]; x.beginPath(); if (i % 3 === 0) bintang8(x, 17); else if (i % 3 === 1) x.roundRect(-19, -6, 38, 12, 6); else x.arc(0, 0, 9, 0, 7); x.fill(); x.restore(); }
+      const y = H - (S ? 130 : 72); x.fillStyle = p.spot; x.beginPath(); x.roundRect(60, y - 36, 450, 72, 36); x.fill(); x.fillStyle = '#ffffff'; x.beginPath(); x.roundRect(570, y - 36, 450, 72, 36); x.fill();
+    },
+  },
+
+  ombak: {
+    gol: 'modern', pal: 'daun', olah: 'cerah', font: ['bagel', 'jost'],
+    layers(d) {
+      const H = tinggi(d), S = d.rasio === '916', h = S ? 1290 : 880;
+      return [
+        L('f0', 'f', 540, h / 2, { slot: 0, w: W, h, bingkai: 'penuh', adegan: 3, fokus: { x: 0.5, y: 0.6, z: 1 } }),
+        L('judul', 't', 540, h + (S ? 100 : 44), { key: 'judul', w: 960, h: S ? 250 : 150, font: 'bagel', size: S ? 148 : 118, lh: 0.95, align: 'left', tengah: true, warna: 'ink' }),
+        L('pesan', 't', 400, H - (S ? 230 : 172), { key: 'pesan', w: 680, h: S ? 230 : 200, font: 'jost', size: S ? 40 : 35, lh: 1.32, align: 'left', tengah: true, warna: 'ink' }),
+        L('dari', 't', 900, H - (S ? 250 : 188), { key: 'dari', w: 230, h: 84, font: 'jost', size: 32, lh: 1.1, align: 'center', tengah: true, warna: 'ink' }),
+        L('untuk', 't', 540, H - (S ? 74 : 44), { key: 'untuk', awalan: 'Untuk ', w: 960, h: 44, font: 'jost', size: 31, align: 'left', tengah: true, warna: 'ink' }),
+      ];
+    },
+    alas(x, d, p) { x.fillStyle = p.alas; x.fillRect(0, 0, W, tinggi(d)); },
+    atas(x, d, p) {
+      const H = tinggi(d), S = d.rasio === '916', h = S ? 1290 : 880;
+      const om = (y: number, a: number, f: number, q: number, c: string) => { x.fillStyle = c; x.beginPath(); x.moveTo(0, H); for (let X = 0; X <= W; X += 6) x.lineTo(X, y + Math.sin(X * f + q) * a); x.lineTo(W, H); x.fill(); };
+      om(h - 118, 30, 0.0075, 0.4, '#ffffff'); om(h - 92, 30, 0.0075, 0.75, p.alas2); om(h - 58, 28, 0.0075, 1.15, p.alas);
+      x.save(); x.translate(900, H - (S ? 250 : 188)); x.fillStyle = p.alas2; bentukPotong(x, 'kembang', 290, 290); x.fill(); x.restore(); teks(x, 'dari', 'jost', 25, 900, H - (S ? 306 : 244), p.ink, 'center');
+    },
+  },
+
+  galeri: {
+    gol: 'modern', pal: 'laguna', olah: 'cerah', font: ['jost', 'jostTipis'],
+    layers(d) {
+      const H = tinggi(d), S = d.rasio === '916', h = S ? 1080 : 800, y = (S ? 130 : 64) + h / 2, b = y + h / 2;
+      return [
+        L('f0', 'f', 650, y, { slot: 0, w: 740, h, bingkai: 'cetak', adegan: 4, fokus: { x: 0.45, y: 0.45, z: 1 } }),
+        L('judul', 't', 540, b + (S ? 160 : 106), { key: 'judul', w: 960, h: S ? 190 : 112, font: 'jostTipis', size: S ? 118 : 98, lh: 1, align: 'left', tengah: true, warna: 'ink', spasi: -0.02 }),
+        L('pesan', 't', 360, H - (S ? 230 : 134), { key: 'pesan', w: 600, h: S ? 260 : 176, font: 'jost', size: S ? 38 : 31, lh: 1.36, align: 'left', warna: 'ink' }),
+        L('dari', 't', 880, H - (S ? 336 : 200), { key: 'dari', w: 280, h: 44, font: 'jost', size: 31, align: 'left', warna: 'spot' }),
+        L('untuk', 't', 880, H - (S ? 286 : 154), { key: 'untuk', awalan: 'untuk ', w: 280, h: 44, font: 'jost', size: 31, align: 'left', warna: 'ink' }),
+      ];
+    },
+    alas(x, d, p) {
+      const H = tinggi(d), S = d.rasio === '916', t = campur(p.paper, '#ffffff', 0.35), g = x.createLinearGradient(W, 0, 0, H); g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, t); g.addColorStop(1, campur(t, p.alas, 0.16)); x.fillStyle = g; x.fillRect(0, 0, W, H);
+      teks(x, d.momen === 'lebaran' ? 'Syawal' : 'Ramadhan', 'jost', 31, 60, S ? 156 : 90, p.ink); teks(x, `${TAHUN} H`, 'jost', 31, 60, S ? 196 : 130, p.ink, 'left', 0.7);
+    },
+  },
+
+  // ---------- sinematik ----------
   sinema: {
-    modern: true, pal: 'malam', olah: 'sinema', font: ['jost', 'jostTipis', 'barlow'],
+    gol: 'sinema', pal: 'malam', olah: 'sinema', font: ['jost', 'jostTipis', 'barlow'],
     layers(d) {
       const H = tinggi(d), S = d.rasio === '916', b = S ? 210 : 112;
       return [
@@ -75,7 +195,7 @@ export const TEMA: Record<string, Tema> = {
   },
 
   triptik: {
-    modern: true, pal: 'malam', olah: 'sinema', font: ['barlow', 'jost'],
+    gol: 'sinema', pal: 'malam', olah: 'sinema', font: ['barlow', 'jost'],
     layers(d) {
       const H = tinggi(d), g = 14, h = (H - g * 2) / 3, y = (i: number) => h / 2 + i * (h + g), S = d.rasio === '916', k = S ? 46 : 40;
       const f = (i: number, a: number, fy: number, z: number) => L('f' + i, 'f', 540, y(i), { slot: i, w: W, h, bingkai: 'penuh', adegan: a, fokus: { x: i ? 0.3 : 0.7, y: fy, z } });
@@ -87,7 +207,7 @@ export const TEMA: Record<string, Tema> = {
   },
 
   poster: {
-    modern: true, pal: 'kabut', olah: 'sinema', font: ['syne', 'jost', 'condensed'],
+    gol: 'sinema', pal: 'kabut', olah: 'sinema', font: ['syne', 'jost', 'condensed'],
     layers(d) {
       const H = tinggi(d), S = d.rasio === '916';
       return [
@@ -111,26 +231,8 @@ export const TEMA: Record<string, Tema> = {
     },
   },
 
-  galeri: {
-    modern: true, pal: 'kabut', olah: 'cerah', font: ['jost', 'jostTipis'],
-    layers(d) {
-      const H = tinggi(d), S = d.rasio === '916', h = S ? 1080 : 800, y = (S ? 130 : 64) + h / 2, b = y + h / 2;
-      return [
-        L('f0', 'f', 650, y, { slot: 0, w: 740, h, bingkai: 'cetak', adegan: 1, fokus: { x: 0.45, y: 0.62, z: 1 } }),
-        L('judul', 't', 540, b + (S ? 160 : 106), { key: 'judul', w: 960, h: S ? 190 : 112, font: 'jostTipis', size: S ? 118 : 98, lh: 1, align: 'left', tengah: true, warna: 'ink', spasi: -0.02 }),
-        L('pesan', 't', 360, H - (S ? 230 : 134), { key: 'pesan', w: 600, h: S ? 260 : 176, font: 'jost', size: S ? 38 : 31, lh: 1.36, align: 'left', warna: 'ink' }),
-        L('dari', 't', 880, H - (S ? 336 : 200), { key: 'dari', w: 280, h: 44, font: 'jost', size: 31, align: 'left', warna: 'spot' }),
-        L('untuk', 't', 880, H - (S ? 286 : 154), { key: 'untuk', awalan: 'untuk ', w: 280, h: 44, font: 'jost', size: 31, align: 'left', warna: 'ink' }),
-      ];
-    },
-    alas(x, d, p) {
-      const H = tinggi(d), S = d.rasio === '916', t = campur(p.paper, '#ffffff', 0.35), g = x.createLinearGradient(W, 0, 0, H); g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, t); g.addColorStop(1, campur(t, p.alas, 0.24)); x.fillStyle = g; x.fillRect(0, 0, W, H);
-      teks(x, d.momen === 'lebaran' ? 'Syawal' : 'Ramadhan', 'jost', 31, 60, S ? 156 : 90, p.ink); teks(x, `${TAHUN} H`, 'jost', 31, 60, S ? 196 : 130, p.ink, 'left', 0.7);
-    },
-  },
-
   cahaya: {
-    modern: true, pal: 'malam', olah: 'sinema', font: ['syne', 'jost'],
+    gol: 'sinema', pal: 'malam', olah: 'sinema', font: ['syne', 'jost'],
     layers(d) {
       const H = tinggi(d), S = d.rasio === '916';
       return [

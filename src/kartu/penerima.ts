@@ -15,7 +15,7 @@ export async function putar(k: Kiriman, keluar: (balas: { dari: string; untuk: s
   const { d, foto } = k, p = PALET[d.pal], ruang = $('#penerima'), kartu = $<HTMLCanvasElement>('#kartu-terima'), amplop = $('#amplop'), aksi = $('#aksi-terima');
   document.body.dataset.mode = 'terima';
   for (const [n, v] of Object.entries({ paper: p.paper, ink: p.ink, spot: p.spot, alas: p.alas, alas2: p.alas2 })) ruang.style.setProperty('--k-' + n, v);
-  const modern = !!TEMA[d.tpl].modern; ruang.classList.toggle('modern', modern);
+  const modern = TEMA[d.tpl].gol === 'sinema'; ruang.classList.toggle('modern', modern);
   $('#nama-terima').textContent = $('#nama-layar').textContent = d.f.untuk || 'Anda'; $('#layar').getAnimations().forEach((a) => a.cancel()); $('#buka-amplop').textContent = modern ? 'Buka kartu' : 'Buka amplop';
   for (const e of [kartu, ...amplop.querySelectorAll('*'), aksi, amplop]) e.getAnimations().forEach((a) => a.cancel());
   $('#kaca').hidden = true; aksi.hidden = true; amplop.classList.remove('terbuka'); $<HTMLButtonElement>('#buka-amplop').disabled = false;

@@ -2,6 +2,9 @@
 export const TAHUN = 1448;
 export const PENERBIT = { nama: 'Penerbit Luqmanulhakim', url: 'https://luqmanulhakim.com' };
 
+/** Lama kartu bertautan pendek disimpan. Samakan dengan UMUR_HARI di functions/api/kartu/index.ts. */
+export const UMUR_HARI = 60;
+
 export type Momen = 'ramadhan' | 'lebaran';
 /** Sejak tanggal ini laman terbuka dalam mode Idul Fitri; sebelumnya mode Ramadhan. */
 export const MULAI_LEBARAN = '2027-03-05';

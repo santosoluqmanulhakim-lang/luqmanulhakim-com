@@ -5,6 +5,10 @@ export const tinggi = (d: Doc) => (d.rasio === '916' ? 1920 : 1350);
 
 export interface Palet { nama: string; paper: string; ink: string; spot: string; alas: string; alas2: string }
 export const PALET: Record<string, Palet> = {
+  mangga: { nama: 'Mangga', paper: '#fffaf0', ink: '#17335f', spot: '#ff6a3d', alas: '#ffcb2e', alas2: '#2fb8a6' },
+  laguna: { nama: 'Laguna', paper: '#ffffff', ink: '#0c3a56', spot: '#ff5f7e', alas: '#3fc6dc', alas2: '#ffd447' },
+  permen: { nama: 'Es sirup', paper: '#fff8fb', ink: '#5a1a4f', spot: '#ff7a1f', alas: '#ff8fbd', alas2: '#7ed8f5' },
+  daun: { nama: 'Daun muda', paper: '#fdfef4', ink: '#0f4b38', spot: '#ff6f52', alas: '#74d38a', alas2: '#ffdc4f' },
   malam: { nama: 'Senja biru', paper: '#fbf6ee', ink: '#0d1b2c', spot: '#eaa56c', alas: '#24405a', alas2: '#1e374f' },
   kabut: { nama: 'Kabut pagi', paper: '#f7f8f8', ink: '#1f2b30', spot: '#c4875a', alas: '#8ba1a8', alas2: '#7f969e' },
   botol: { nama: 'Botol dan kunyit', paper: '#f3eedb', ink: '#12402f', spot: '#e39a1d', alas: '#2c7a5d', alas2: '#25684f' },
@@ -18,7 +22,7 @@ export const PALET: Record<string, Palet> = {
 export type Kunci = 'judul' | 'pesan' | 'dari' | 'untuk' | 'asal' | 'tujuan';
 export type Isi = Record<Kunci, string>;
 export type Olah = 'asli' | 'pudar' | 'tinta' | 'koran' | 'sinema' | 'cerah' | 'mono';
-export type Huruf = 'gloock' | 'standard' | 'shrikhand' | 'beanie' | 'mono' | 'condensed' | 'barlow' | 'ruqaa' | 'jost' | 'jostTipis' | 'syne';
+export type Huruf = 'gloock' | 'standard' | 'shrikhand' | 'beanie' | 'mono' | 'condensed' | 'barlow' | 'ruqaa' | 'jost' | 'jostTipis' | 'syne' | 'bagel';
 
 export interface Layer {
   id: string;
@@ -31,7 +35,9 @@ export interface Layer {
   font?: Huruf; size?: number; lh?: number; align?: 'left' | 'center' | 'right';
   tengah?: boolean; warna?: 'ink' | 'spot' | 'paper'; mis?: boolean; label?: boolean; awalan?: string; akhiran?: string; spasi?: number; kapital?: boolean; bayang?: boolean;
   // foto
-  slot?: number; bingkai?: 'polos' | 'polaroid' | 'bulat' | 'penuh' | 'cetak';
+  slot?: number; bingkai?: 'polos' | 'polaroid' | 'bulat' | 'penuh' | 'cetak' | 'bentuk';
+  /** bentuk potongan untuk bingkai 'bentuk' */
+  bentuk?: 'sudut' | 'lengkung' | 'kembang';
   /** gambar bawaan bergaya foto dan titik fokusnya, dipakai sebelum ada unggahan */
   adegan?: number; fokus?: Potong;
   // stiker
@@ -44,7 +50,7 @@ export interface Doc {
 }
 
 export const dokBaru = (momen: Momen = MOMEN_AWAL): Doc => ({
-  momen, tpl: 'sinema', pal: 'malam', rasio: '45', olah: 'sinema', f: { ...ISI[momen] },
+  momen, tpl: 'langit', pal: 'laguna', rasio: '45', olah: 'cerah', f: { ...ISI[momen] },
   potong: [0, 1, 2].map(() => ({ x: 0.5, y: 0.5, z: 1 })), layers: [],
 });
 

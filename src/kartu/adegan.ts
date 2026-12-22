@@ -1,5 +1,7 @@
 // Adegan bawaan bergaya foto untuk tema modern, dibuat di browser (tanpa berkas gambar).
 import { acak, kanvas, type Ctx } from './gambar';
+import { PALET } from './model';
+import { STIKER } from './stiker';
 
 /** Kabur dengan memperkecil lalu memperbesar; jalan di semua browser. */
 export function kabur(c: HTMLCanvasElement, r: number) {
@@ -97,4 +99,47 @@ function lampu() {
     x.globalCompositeOperation = 'source-over'; x.fillStyle = lin(x, 1050, H, [[0, 'rgba(5,8,14,0)'], [1, 'rgba(5,8,14,.75)']]); x.fillRect(0, 1050, W, 550);
   });
 }
-export const adegan = (i: number) => [lembah, jendela, lampu][i]();
+/** Gumpalan awan putih: banyak bulatan lembut, bagian bawahnya sedikit biru. */
+export function awan(x: Ctx, a: number, b: number, s: number, seed: number, bayang = '172,212,236') {
+  const r = acak(seed), n = 30, t = Array.from({ length: n }, () => { const u = r() * 2 - 1; return [a + u * 190 * s, b - (1 - u * u) * r() * 105 * s, (38 + r() * 46) * s * (1.1 - Math.abs(u) * 0.55)]; });
+  const g = (X: number, Y: number, R: number, c: string, al: number) => { const q = x.createRadialGradient(X, Y, R * 0.35, X, Y, R); q.addColorStop(0, `rgba(${c},${al})`); q.addColorStop(1, `rgba(${c},0)`); x.fillStyle = q; x.beginPath(); x.arc(X, Y, R, 0, 7); x.fill(); };
+  for (const [X, Y, R] of t) g(X, Y + 15 * s, R * 1.12, bayang, 0.75); for (const [X, Y, R] of t) g(X, Y - 4 * s, R, '255,255,255', 0.97);
+}
+function siang() {
+  return lembar(W, H, (x) => {
+    x.fillStyle = lin(x, 0, 1000, [[0, '#1f9be8'], [0.55, '#74cbf6'], [1, '#d8f3fb']]); x.fillRect(0, 0, W, H); sinar(x, 950, 200, 620, '255,247,200', 0.95); x.fillStyle = '#fffbe2'; x.beginPath(); x.arc(950, 200, 62, 0, 7); x.fill();
+    awan(x, 300, 420, 1.35, 3); awan(x, 860, 620, 1.1, 8); awan(x, 90, 730, 0.9, 12); awan(x, 560, 800, 0.75, 15);
+    const bukit = (y: number, amp: number, f: number, p: number, a: string, b: string) => { x.fillStyle = lin(x, y - amp, y + 420, [[0, a], [1, b]]); x.beginPath(); x.moveTo(0, H); for (let X = 0; X <= W; X += 6) x.lineTo(X, y + Math.sin(X * f + p) * amp + Math.sin(X * f * 2.3 + p) * amp * 0.25); x.lineTo(W, H); x.fill(); };
+    const pohon = (a: number, b: number, s: number) => { x.fillStyle = '#7a5433'; x.fillRect(a - 4 * s, b - 24 * s, 8 * s, 30 * s); const g = x.createRadialGradient(a + 12 * s, b - 66 * s, 4, a, b - 50 * s, 46 * s); g.addColorStop(0, '#a5e05a'); g.addColorStop(1, '#2f9d4e'); x.fillStyle = g; x.beginPath(); x.arc(a, b - 52 * s, 36 * s, 0, 7); x.arc(a - 24 * s, b - 36 * s, 25 * s, 0, 7); x.arc(a + 24 * s, b - 36 * s, 25 * s, 0, 7); x.fill(); };
+    const rumah = (a: number, b: number, s: number, c: string) => { x.fillStyle = '#fffaf0'; x.fillRect(a, b - 52 * s, 86 * s, 54 * s); x.fillStyle = 'rgba(40,80,120,.12)'; x.fillRect(a, b - 52 * s, 34 * s, 54 * s); x.fillStyle = c; x.beginPath(); x.moveTo(a - 13 * s, b - 50 * s); x.lineTo(a + 16 * s, b - 92 * s); x.lineTo(a + 70 * s, b - 92 * s); x.lineTo(a + 99 * s, b - 50 * s); x.fill(); x.fillStyle = '#4aa3c7'; x.fillRect(a + 44 * s, b - 38 * s, 15 * s, 17 * s); x.fillRect(a + 65 * s, b - 38 * s, 13 * s, 17 * s); x.fillStyle = '#a4683a'; x.fillRect(a + 11 * s, b - 32 * s, 16 * s, 34 * s); };
+    bukit(930, 46, 0.0042, 0.6, '#9bdc9a', '#5fbf78'); 
+    // masjid di bukit
+    x.save(); x.translate(640, 898); x.fillStyle = '#fffdf6'; x.fillRect(-92, -86, 184, 100); x.fillRect(118, -196, 24, 210); x.fillRect(110, -146, 40, 9); x.fillStyle = 'rgba(40,90,130,.13)'; x.fillRect(-92, -86, 40, 100); x.fillRect(118, -196, 9, 210);
+    x.fillStyle = '#f6b92c'; x.beginPath(); x.moveTo(-60, -86); x.bezierCurveTo(-92, -136, -30, -160, 0, -194); x.bezierCurveTo(30, -160, 92, -136, 60, -86); x.fill(); x.beginPath(); x.moveTo(112, -196); x.quadraticCurveTo(114, -222, 130, -240); x.quadraticCurveTo(146, -222, 148, -196); x.fill();
+    x.fillStyle = '#3b9fb5'; for (const q of [-58, 0, 58]) { x.beginPath(); x.moveTo(q - 15, 14); x.lineTo(q - 15, -30); x.quadraticCurveTo(q - 13, -48, q, -57); x.quadraticCurveTo(q + 13, -48, q + 15, -30); x.lineTo(q + 15, 14); x.fill(); } x.restore();
+    bukit(1010, 50, 0.0036, 2.6, '#7fd37b', '#3faa5f'); for (const [a, b, s] of [[70, 1000, 1.1], [150, 1010, 0.85], [470, 1062, 1], [1040, 960, 1.2], [1130, 975, 0.95]] as const) pohon(a, b, s);
+    rumah(250, 1052, 1, '#f0643f'); rumah(790, 1010, 0.92, '#ff8f3a'); rumah(910, 1000, 0.8, '#e0503f');
+    bukit(1170, 42, 0.0045, 4.2, '#b6e45f', '#4fb84f'); x.strokeStyle = '#fff3cf'; x.lineWidth = 40; x.lineCap = 'round'; x.beginPath(); x.moveTo(420, 1660); x.bezierCurveTo(640, 1480, 330, 1330, 600, 1196); x.stroke(); pohon(180, 1262, 1.9); pohon(1010, 1240, 1.7);
+    const r = acak(4); for (let i = 0; i < 90; i++) { const b = 1260 + r() * 340; x.fillStyle = ['#ffffff', '#ffd93b', '#ff7fa0'][i % 3]; x.beginPath(); x.arc(r() * W, b, 3 + ((b - 1200) / 400) * 6, 0, 7); x.fill(); }
+  });
+}
+function hidangan() {
+  // meja dilihat dari atas pada siang terik: warna penuh, bayangan tegas
+  return lembar(W, H, (x) => {
+    x.fillStyle = '#ffc93f'; x.fillRect(0, 0, W, H); x.fillStyle = '#ffd768'; for (let i = -2; i < 12; i += 2) x.fillRect(i * 120, 0, 120, H); x.fillStyle = 'rgba(255,255,255,.2)'; for (let i = 0; i < 14; i += 2) x.fillRect(0, i * 120, W, 120);
+    const teduh = (f: (y: Ctx) => void, dx: number, dy: number, bl: number, al: number) => { const c = lembar(W, H, (y) => { f(y); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#9a4a12'; y.fillRect(0, 0, W, H); }); x.globalAlpha = al; x.drawImage(kabur(c, bl), dx, dy); x.globalAlpha = 1; };
+    const lingkar = (a: number, b: number, R: number) => (y: Ctx) => { y.beginPath(); y.arc(a, b, R, 0, 7); y.fill(); };
+    const piring = (a: number, b: number, R: number, tepi: string, isi = '#ffffff') => { teduh(lingkar(a, b, R), 34, 42, 8, 0.42); x.fillStyle = tepi; x.beginPath(); x.arc(a, b, R, 0, 7); x.fill(); const g = x.createLinearGradient(a - R, b - R, a + R, b + R); g.addColorStop(0, '#e9f0f2'); g.addColorStop(0.5, isi); g.addColorStop(1, '#ffffff'); x.fillStyle = g; x.beginPath(); x.arc(a, b, R * 0.93, 0, 7); x.fill(); x.strokeStyle = 'rgba(80,110,130,.16)'; x.lineWidth = 5; x.beginPath(); x.arc(a, b, R * 0.7, 0, 7); x.stroke(); };
+    const ketupat = (a: number, b: number, s: number, r: number) => { const f = (y: Ctx) => { y.save(); y.translate(a, b); y.rotate(r); y.scale(s, s); STIKER.ketupat.g(y, PALET.mangga); y.restore(); }; teduh(f, 20, 26, 6, 0.4); f(x); };
+    const bola = (a: number, b: number, R: number, c1: string, c2: string, c3: string) => { x.fillStyle = 'rgba(120,60,10,.28)'; x.beginPath(); x.arc(a + 9, b + 11, R, 0, 7); x.fill(); const g = x.createRadialGradient(a - R * 0.35, b - R * 0.4, R * 0.1, a, b, R); g.addColorStop(0, c1); g.addColorStop(0.55, c2); g.addColorStop(1, c3); x.fillStyle = g; x.beginPath(); x.arc(a, b, R, 0, 7); x.fill(); };
+    piring(560, 830, 350, '#17a398'); ketupat(450, 800, 2.05, -0.35); ketupat(690, 890, 2.05, 0.3);
+    piring(1010, 420, 205, '#ff5f7e'); for (let i = 0; i < 14; i++) { const q = i < 9 ? 104 : i < 13 ? 48 : 0, t = i * (i < 9 ? 0.698 : 1.57); bola(1010 + Math.cos(t) * q, 420 + Math.sin(t) * q, 34, '#ffe08a', '#f5ae35', '#c9761a'); x.fillStyle = '#6b3310'; x.beginPath(); x.arc(1008 + Math.cos(t) * q, 417 + Math.sin(t) * q, 5, 0, 7); x.fill(); }
+    piring(200, 370, 190, '#2f86d6'); const r = acak(6); for (let i = 0; i < 11; i++) { const q = i < 8 ? 78 : 26, t = i * (i < 8 ? 0.785 : 2.1); x.save(); x.translate(200 + Math.cos(t) * q, 370 + Math.sin(t) * q); x.rotate(t + 1.2 + r()); x.fillStyle = 'rgba(100,40,10,.3)'; x.beginPath(); x.ellipse(6, 9, 38, 21, 0, 0, 7); x.fill(); const g = x.createRadialGradient(-9, -9, 2, 0, 0, 38); g.addColorStop(0, '#d08a58'); g.addColorStop(0.35, '#8a4420'); g.addColorStop(1, '#4a1c0c'); x.fillStyle = g; x.beginPath(); x.ellipse(0, 0, 38, 21, 0, 0, 7); x.fill(); x.restore(); }
+    // es sirup dalam gelas
+    for (const [a, b, R] of [[985, 1255, 150], [210, 1290, 130]]) { teduh(lingkar(a, b, R), 46, 56, 10, 0.45); x.fillStyle = 'rgba(255,255,255,.9)'; x.beginPath(); x.arc(a, b, R, 0, 7); x.fill(); const g = x.createRadialGradient(a - 40, b - 40, 10, a, b, R * 0.88); g.addColorStop(0, '#ff8f9d'); g.addColorStop(1, '#ec2747'); x.fillStyle = g; x.beginPath(); x.arc(a, b, R * 0.88, 0, 7); x.fill(); for (const [u, v, t] of [[-34, -26, 0.3], [40, -8, 0.9], [-4, 46, 0.1]]) { x.save(); x.translate(a + u, b + v); x.rotate(t); x.fillStyle = 'rgba(255,255,255,.5)'; x.beginPath(); x.roundRect(-27, -27, 54, 54, 10); x.fill(); x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.roundRect(-20, -20, 22, 13, 5); x.fill(); x.restore(); } x.strokeStyle = 'rgba(255,255,255,.95)'; x.lineWidth = 8; x.beginPath(); x.arc(a, b, R * 0.96, 3.4, 4.7); x.stroke(); }
+    // daun dan bintang kertas
+    const daun = (a: number, b: number, s: number, r: number) => { const f = (y: Ctx) => { y.save(); y.translate(a, b); y.rotate(r); y.scale(s, s); y.fillStyle = '#3aa655'; for (let i = 0; i < 9; i++) for (const q of [-1, 1]) { y.save(); y.translate(i * 34, 0); y.rotate(q * (0.95 - i * 0.05)); y.beginPath(); y.ellipse(52 - i * 3, 0, 56 - i * 3, 13, 0, 0, 7); y.fill(); y.restore(); } y.fillStyle = '#7ccf62'; y.fillRect(0, -3, 320, 6); y.restore(); }; teduh(f, 22, 28, 6, 0.35); f(x); };
+    daun(-30, 1010, 1, -0.5); daun(1230, 900, 0.95, 3.5); daun(520, 1660, 1.05, -1.3); daun(560, -40, 1, 1.35);
+  });
+}
+export const adegan = (i: number) => [lembah, jendela, lampu, siang, hidangan][i]();
