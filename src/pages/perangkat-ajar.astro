@@ -253,8 +253,18 @@ const faq = [
       return;
     }
     btn.disabled = true;
-    btn.textContent = 'Memeriksa invoice…';
-    tampil('Sedang memeriksa data pesanan. Mohon tunggu sebentar.', 'info');
+    btn.classList.add('is-loading');
+    btn.setAttribute('aria-busy', 'true');
+    btn.textContent = 'Memeriksa invoice';
+    // Tahapan proses agar pengguna tahu permintaan sedang berjalan (biasanya 5–15 detik)
+    const tahap = ['Memeriksa nomor invoice dan email…', 'Memeriksa catatan pembayaran…', 'Menyiapkan folder perangkat ajar…', 'Masih diproses, mohon tunggu sebentar lagi…'];
+    let langkah = 0;
+    tampil(tahap[0], 'info');
+    status.classList.add('is-proses');
+    const pewaktu = window.setInterval(() => {
+      langkah = Math.min(langkah + 1, tahap.length - 1);
+      status.textContent = tahap[langkah];
+    }, 3500);
     try {
       const res = await fetch('/api/perangkat-ajar', {
         method: 'POST',
@@ -278,7 +288,11 @@ const faq = [
     } catch {
       tampil('Koneksi terputus. Periksa internet Anda, lalu coba lagi.', 'galat');
     } finally {
+      window.clearInterval(pewaktu);
+      status.classList.remove('is-proses');
       btn.disabled = false;
+      btn.classList.remove('is-loading');
+      btn.removeAttribute('aria-busy');
       btn.textContent = 'Minta akses folder';
     }
   });
@@ -409,7 +423,25 @@ const faq = [
   .pa-form input:focus { outline: 3px solid rgba(201,168,76,.6); outline-offset: 1px; }
   .pa-form button { margin-top: 1rem; font: inherit; font-weight: 700; font-size: 14px; padding: .8rem; border: 0; border-radius: 10px; background: var(--emas); color: #1a2a1e; cursor: pointer; transition: filter .2s; }
   .pa-form button:hover { filter: brightness(1.06); }
-  .pa-form button:disabled { opacity: .7; cursor: wait; }
+  .pa-form button:disabled { opacity: .85; cursor: wait; }
+  .pa-form button.is-loading { display: inline-flex; justify-content: center; align-items: center; gap: .6rem; }
+  .pa-form button.is-loading::before {
+    content: ''; width: 1.05em; height: 1.05em; flex: none; border-radius: 50%;
+    border: 2.5px solid currentColor; border-right-color: transparent; animation: pa-putar .7s linear infinite;
+  }
+  .pa-form button.is-loading::after { content: ''; display: inline-block; width: 1.2em; text-align: left; animation: pa-titik 1.2s steps(4, end) infinite; }
+  @keyframes pa-putar { to { transform: rotate(360deg); } }
+  @keyframes pa-titik { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75%, 100% { content: '...'; } }
+  .pa-status.is-proses { position: relative; overflow: hidden; padding-bottom: 1rem; }
+  .pa-status.is-proses::after {
+    content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: 35%;
+    background: linear-gradient(90deg, transparent, var(--emas), transparent); animation: pa-geser 1.3s ease-in-out infinite;
+  }
+  @keyframes pa-geser { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .pa-form button.is-loading::before { animation-duration: 2s; }
+    .pa-status.is-proses::after { animation: none; width: 100%; opacity: .5; }
+  }
   .pa-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .pa-status { margin-top: .75rem; font-size: 13px; line-height: 1.55; padding: .7rem .8rem; border-radius: 10px; }
   .pa-status.is-ok { background: #e8f5ee; color: #0d4a2a; }
