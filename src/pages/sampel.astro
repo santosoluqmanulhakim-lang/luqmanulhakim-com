@@ -1,0 +1,398 @@
+---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import BreadcrumbJsonLd from '../components/BreadcrumbJsonLd.astro';
+import { seoBookPages, getBookSeoPath } from '../data/katalog';
+
+// Sampel dibaca dari public/samples/{kode}-{kelas}-{buku}-{nomor}.webp (nomor = urutan sampel, bukan halaman).
+// Thumbnail opsional di public/samples/thumb/ (buat dengan: node scripts/buat-thumb-sampel.mjs).
+const MAKS_SAMPEL = 20;
+const PRATINJAU = 5;
+const ada = (...p: string[]) => existsSync(join(process.cwd(), 'public', ...p));
+
+const namaMapel = { mtk: 'Matematika', bind: 'Bahasa Indonesia', ipas: 'IPAS' } as const;
+const urutMapel = { mtk: 0, bind: 1, ipas: 2 } as const;
+
+const buku = seoBookPages
+  .map((b) => {
+    const base = `${b.code}-${b.grade}-${b.bookNumber}`;
+    const sampel = Array.from({ length: MAKS_SAMPEL }, (_, i) => i + 1)
+      .filter((n) => ada('samples', `${base}-${n}.webp`))
+      .map((n) => ({
+        besar: `/samples/${base}-${n}.webp`,
+        kecil: ada('samples', 'thumb', `${base}-${n}.webp`) ? `/samples/thumb/${base}-${n}.webp` : `/samples/${base}-${n}.webp`,
+      }));
+    return {
+      slug: b.slug,
+      kode: b.code,
+      mapel: namaMapel[b.code],
+      kelas: b.grade,
+      judul: b.title,
+      label: b.code === 'ipas' ? `${b.bookLabel} · ${b.semesterLabel}` : 'Satu buku untuk satu tahun',
+      cover: ada('covers', b.cover) ? `/covers/${b.cover}` : '',
+      detail: getBookSeoPath(b.code, b.grade, b.bookNumber),
+      sampel,
+    };
+  })
+  .sort((a, b) => a.kelas - b.kelas || urutMapel[a.kode] - urutMapel[b.kode] || a.slug.localeCompare(b.slug));
+
+const totalSampel = buku.reduce((s, b) => s + b.sampel.length, 0);
+---
+
+<Layout
+  title="Galeri Sampel Buku Anak Islam Belajar — Penerbit Luqmanulhakim"
+  description="Lihat contoh isi buku Anak Islam Belajar Kurikulum Merdeka: Matematika dan Bahasa Indonesia Kelas 1–6, IPAS Kelas 3–6. Pilih buku, lalu perbesar setiap sampel."
+>
+  <BreadcrumbJsonLd
+    items={[
+      { name: 'Beranda', url: new URL('/', Astro.site).toString() },
+      { name: 'Galeri Sampel', url: new URL('/sampel/', Astro.site).toString() },
+    ]}
+  />
+  <Header />
+  <main class="gs">
+    <section class="gs-hero">
+      <div class="gs-wrap">
+        <p class="gs-eyebrow">Galeri sampel</p>
+        <h1>Lihat isi buku sebelum memesan</h1>
+        <p class="gs-lead">
+          {totalSampel} contoh isi dari {buku.filter((b) => b.sampel.length).length} buku seri <strong>Anak Islam Belajar</strong>.
+          Pilih buku, lalu klik sampel untuk memperbesar.
+        </p>
+      </div>
+    </section>
+
+    <div class="gs-filter" role="group" aria-label="Saring buku">
+      <div class="gs-wrap gs-filter-inner">
+        <div class="gs-chips">
+          <button type="button" class="gs-chip is-on" data-mapel="semua">Semua</button>
+          <button type="button" class="gs-chip" data-mapel="mtk">Matematika</button>
+          <button type="button" class="gs-chip" data-mapel="bind">Bahasa Indonesia</button>
+          <button type="button" class="gs-chip" data-mapel="ipas">IPAS</button>
+        </div>
+        <label class="gs-kelas">
+          <span class="sr-only">Pilih kelas</span>
+          <select data-kelas>
+            <option value="semua">Semua kelas</option>
+            {[1, 2, 3, 4, 5, 6].map((k) => <option value={String(k)}>Kelas {k}</option>)}
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="gs-wrap gs-list">
+      {buku.map((b) => (
+        <article class={`gs-buku m-${b.kode}`} id={b.slug} data-mapel={b.kode} data-kelas={b.kelas} data-sampel={JSON.stringify(b.sampel.map((s) => s.besar))} data-judul={b.judul}>
+          <div class="gs-info">
+            {b.cover ? (
+              <img class="gs-cover" src={b.cover} alt={`Sampul ${b.judul}`} loading="lazy" decoding="async" width="120" height="160" />
+            ) : (
+              <div class="gs-cover gs-cover-kosong" aria-hidden="true">{b.mapel}</div>
+            )}
+            <div class="gs-teks">
+              <span class="gs-tag">{b.mapel} · Kelas {b.kelas}</span>
+              <h2>{b.judul}</h2>
+              <p class="gs-label">{b.label}</p>
+              <div class="gs-aksi">
+                {b.sampel.length > 0 && (
+                  <button type="button" class="gs-btn gs-btn-utama" data-buka="0">Lihat {b.sampel.length} sampel</button>
+                )}
+                <a class="gs-btn" href={b.detail}>Detail buku</a>
+                <button type="button" class="gs-btn gs-btn-teks" data-salin={b.slug}>Salin tautan</button>
+              </div>
+            </div>
+          </div>
+          {b.sampel.length > 0 ? (
+            <div class="gs-strip">
+              {b.sampel.slice(0, PRATINJAU).map((s, i) => (
+                <button type="button" class="gs-thumb" data-buka={String(i)} aria-label={`Perbesar sampel ${i + 1} ${b.judul}`}>
+                  <img src={s.kecil} alt={`Sampel ${i + 1} ${b.judul}`} loading="lazy" decoding="async" />
+                </button>
+              ))}
+              {b.sampel.length > PRATINJAU && (
+                <button type="button" class="gs-thumb gs-lagi" data-buka={String(PRATINJAU)}>
+                  +{b.sampel.length - PRATINJAU}<span>sampel lagi</span>
+                </button>
+              )}
+            </div>
+          ) : (
+            <p class="gs-kosong">Sampel buku ini segera tersedia.</p>
+          )}
+        </article>
+      ))}
+      <p class="gs-tidak-ada" data-tidak-ada hidden>Tidak ada buku untuk pilihan ini.</p>
+    </div>
+
+    <section class="gs-wrap gs-cta">
+      <div>
+        <h2>Sudah melihat isinya?</h2>
+        <p>Minta penawaran harga untuk sekolah, atau langsung ikut pre-order tahun pelajaran 2027/2028.</p>
+      </div>
+      <div class="gs-aksi">
+        <a class="gs-btn gs-btn-emas" href="/penawaran/">Minta penawaran</a>
+        <a class="gs-btn gs-btn-terang" href="https://pesan.luqmanulhakim.com" target="_blank" rel="noopener">Pre-order buku</a>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="gs-lightbox" aria-labelledby="gs-lb-judul">
+    <div class="gs-lb-bar">
+      <strong id="gs-lb-judul"></strong>
+      <div class="gs-lb-kontrol">
+        <button class="gs-lb-zoom" type="button" aria-label="Perbesar sampel" aria-pressed="false">+</button>
+        <button class="gs-lb-tutup" type="button" aria-label="Tutup sampel">×</button>
+      </div>
+    </div>
+    <button class="gs-lb-nav gs-lb-prev" type="button" aria-label="Sampel sebelumnya">‹</button>
+    <img class="gs-lb-img" alt="" />
+    <button class="gs-lb-nav gs-lb-next" type="button" aria-label="Sampel berikutnya">›</button>
+    <div class="gs-lb-kaki">
+      <span class="gs-lb-hitung" aria-live="polite"></span>
+      <a class="gs-lb-detail" href="#">Detail buku ›</a>
+    </div>
+  </dialog>
+
+  <div class="gs-toast" role="status" aria-live="polite" hidden>Tautan disalin</div>
+  <Footer />
+</Layout>
+
+<script>
+  import { preventCopyFromProtectedContent } from '../scripts/protect-copy';
+  preventCopyFromProtectedContent();
+
+  // ── saring ──
+  const blok = [...document.querySelectorAll<HTMLElement>('.gs-buku')];
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('.gs-chip')];
+  const pilihKelas = document.querySelector<HTMLSelectElement>('[data-kelas]')!;
+  const tidakAda = document.querySelector<HTMLElement>('[data-tidak-ada]')!;
+  let mapel = 'semua';
+  const saring = () => {
+    const kelas = pilihKelas.value;
+    let n = 0;
+    blok.forEach((b) => {
+      const tampil = (mapel === 'semua' || b.dataset.mapel === mapel) && (kelas === 'semua' || b.dataset.kelas === kelas);
+      b.hidden = !tampil;
+      if (tampil) n++;
+    });
+    tidakAda.hidden = n > 0;
+  };
+  chips.forEach((c) => c.addEventListener('click', () => {
+    mapel = c.dataset.mapel!;
+    chips.forEach((x) => x.classList.toggle('is-on', x === c));
+    saring();
+  }));
+  pilihKelas.addEventListener('change', saring);
+
+  // ── salin tautan per buku ──
+  const toast = document.querySelector<HTMLElement>('.gs-toast')!;
+  let toastTimer = 0;
+  document.querySelectorAll<HTMLButtonElement>('[data-salin]').forEach((b) => b.addEventListener('click', async () => {
+    const url = `${location.origin}/sampel/?buku=${b.dataset.salin}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.textContent = 'Tautan sampel disalin';
+    } catch {
+      prompt('Salin tautan ini:', url);
+      return;
+    }
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => (toast.hidden = true), 2200);
+  }));
+
+  // ── lightbox ──
+  const lb = document.querySelector<HTMLDialogElement>('.gs-lightbox')!;
+  const img = lb.querySelector<HTMLImageElement>('.gs-lb-img')!;
+  const judul = lb.querySelector<HTMLElement>('#gs-lb-judul')!;
+  const hitung = lb.querySelector<HTMLElement>('.gs-lb-hitung')!;
+  const detail = lb.querySelector<HTMLAnchorElement>('.gs-lb-detail')!;
+  const zoomBtn = lb.querySelector<HTMLButtonElement>('.gs-lb-zoom')!;
+  const prev = lb.querySelector<HTMLButtonElement>('.gs-lb-prev')!;
+  const next = lb.querySelector<HTMLButtonElement>('.gs-lb-next')!;
+  let daftar: string[] = [];
+  let nama = '';
+  let idx = 0;
+  let zoom = false;
+  let panX = 0, panY = 0, mulaiX = 0, mulaiY = 0, awalX = 0, awalY = 0, geser = false;
+  let swipe: { x: number; y: number } | null = null;
+
+  const setZoom = (z: boolean) => {
+    zoom = z;
+    panX = panY = 0;
+    img.classList.toggle('is-zoom', z);
+    img.style.setProperty('--px', '0px');
+    img.style.setProperty('--py', '0px');
+    zoomBtn.setAttribute('aria-pressed', String(z));
+    zoomBtn.setAttribute('aria-label', z ? 'Perkecil sampel' : 'Perbesar sampel');
+    zoomBtn.textContent = z ? '−' : '+';
+  };
+  const tampil = (i: number) => {
+    idx = (i + daftar.length) % daftar.length;
+    setZoom(false);
+    img.src = daftar[idx];
+    img.alt = `Sampel ${idx + 1} ${nama}`;
+    hitung.textContent = `Sampel ${idx + 1} dari ${daftar.length}`;
+    prev.hidden = next.hidden = daftar.length < 2;
+    // muat lebih dulu sampel berikutnya agar perpindahan terasa cepat
+    if (daftar.length > 1) new Image().src = daftar[(idx + 1) % daftar.length];
+  };
+  const buka = (b: HTMLElement, i: number) => {
+    daftar = JSON.parse(b.dataset.sampel || '[]');
+    if (!daftar.length) return;
+    nama = b.dataset.judul || '';
+    judul.textContent = nama;
+    detail.href = b.querySelector<HTMLAnchorElement>('a.gs-btn')?.href || '#';
+    tampil(i);
+    lb.showModal();
+  };
+  blok.forEach((b) => b.querySelectorAll<HTMLButtonElement>('[data-buka]').forEach((t) =>
+    t.addEventListener('click', () => buka(b, Number(t.dataset.buka) || 0))));
+
+  prev.addEventListener('click', () => tampil(idx - 1));
+  next.addEventListener('click', () => tampil(idx + 1));
+  zoomBtn.addEventListener('click', () => setZoom(!zoom));
+  lb.querySelector('.gs-lb-tutup')!.addEventListener('click', () => lb.close());
+  lb.addEventListener('close', () => setZoom(false));
+  lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
+
+  img.addEventListener('pointerdown', (e) => {
+    if (!zoom) return;
+    geser = true; mulaiX = e.clientX; mulaiY = e.clientY; awalX = panX; awalY = panY;
+    img.classList.add('is-geser');
+    img.setPointerCapture(e.pointerId);
+  });
+  img.addEventListener('pointermove', (e) => {
+    if (!geser) return;
+    const mx = img.clientWidth / 2, my = img.clientHeight / 2;
+    panX = Math.max(-mx, Math.min(mx, awalX + e.clientX - mulaiX));
+    panY = Math.max(-my, Math.min(my, awalY + e.clientY - mulaiY));
+    img.style.setProperty('--px', `${panX}px`);
+    img.style.setProperty('--py', `${panY}px`);
+  });
+  const henti = () => { geser = false; img.classList.remove('is-geser'); };
+  img.addEventListener('pointerup', henti);
+  img.addEventListener('pointercancel', henti);
+
+  lb.addEventListener('touchstart', (e) => {
+    const t = e.touches.length === 1 ? e.touches[0] : undefined;
+    swipe = !zoom && t ? { x: t.clientX, y: t.clientY } : null;
+  }, { passive: true });
+  lb.addEventListener('touchend', (e) => {
+    if (!swipe) return;
+    const t = e.changedTouches[0];
+    const s = swipe;
+    swipe = null;
+    if (!t || zoom) return;
+    const dx = t.clientX - s.x, dy = t.clientY - s.y;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) tampil(idx + (dx < 0 ? 1 : -1));
+  });
+  window.addEventListener('keydown', (e) => {
+    if (!lb.open) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); tampil(idx - 1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); tampil(idx + 1); }
+  });
+
+  // ── tautan langsung: /sampel/?buku=matematika-kelas-3 ──
+  const target = new URLSearchParams(location.search).get('buku');
+  const b = target ? document.getElementById(target) : null;
+  if (b) {
+    b.scrollIntoView({ block: 'start' });
+    b.classList.add('is-sorot');
+    if (JSON.parse(b.dataset.sampel || '[]').length) buka(b, 0);
+  }
+</script>
+
+<style>
+  .gs { --mtk: #1d4ed8; --bind: #c2410c; --ipas: #15803d; }
+  .gs-wrap { max-width: 1080px; margin: 0 auto; padding: 0 1.25rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  .gs-hero {
+    background: radial-gradient(circle at 88% 10%, rgba(201,168,76,.45), transparent 40%), linear-gradient(140deg, #0d4a2a, #1b6a40);
+    color: #fff; padding: clamp(2.25rem, 6vw, 3.5rem) 0;
+  }
+  .gs-eyebrow { color: #e8d18c; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin: 0 0 .6rem; }
+  .gs-hero h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); line-height: 1.2; margin: 0; }
+  .gs-lead { margin: .8rem 0 0; max-width: 38rem; color: rgba(255,255,255,.85); line-height: 1.7; font-size: 15px; }
+  .gs-lead strong { color: #fff; }
+
+  .gs-filter { position: sticky; top: 56px; z-index: 20; background: rgba(255,255,255,.96); backdrop-filter: blur(6px); border-bottom: 1px solid var(--batas); }
+  .gs-filter-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .6rem; padding-block: .65rem; }
+  .gs-chips { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; }
+  .gs-chips::-webkit-scrollbar { display: none; }
+  .gs-chip { flex: none; border: 1px solid var(--batas); background: #fff; color: var(--text-sekunder); border-radius: 999px; padding: .4rem .95rem; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .gs-chip:hover { border-color: var(--hijau); color: var(--hijau); }
+  .gs-chip.is-on { background: var(--hijau); border-color: var(--hijau); color: #fff; }
+  .gs-kelas select { font: inherit; font-size: 13px; padding: .45rem .8rem; border-radius: 10px; border: 1px solid var(--batas); background: #fff; color: var(--text-utama); }
+
+  .gs-list { display: grid; gap: 1rem; padding-block: 1.75rem 2.5rem; }
+  .gs-buku {
+    --aksen: var(--hijau);
+    display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 1.25rem; align-items: center;
+    padding: 1.1rem; background: #fff; border: 1px solid var(--batas); border-left: 4px solid var(--aksen); border-radius: 16px;
+    scroll-margin-top: 120px;
+  }
+  .gs-buku[hidden] { display: none; }
+  .gs-buku.is-sorot { box-shadow: 0 0 0 3px color-mix(in srgb, var(--aksen) 35%, transparent); }
+  .m-mtk { --aksen: var(--mtk); } .m-bind { --aksen: var(--bind); } .m-ipas { --aksen: var(--ipas); }
+  .gs-info { display: flex; gap: .9rem; align-items: flex-start; }
+  .gs-cover { width: 88px; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 6px; box-shadow: 0 6px 16px rgba(0,0,0,.15); flex: none; background: #f2f5f3; }
+  .gs-cover-kosong { display: grid; place-items: center; text-align: center; font-size: 11px; font-weight: 700; color: var(--aksen); padding: .4rem; }
+  .gs-tag { font-size: 11px; font-weight: 700; letter-spacing: .5px; color: var(--aksen); text-transform: uppercase; }
+  .gs-teks h2 { font-size: 1.05rem; line-height: 1.3; margin: .15rem 0 .1rem; color: var(--text-utama); }
+  .gs-label { margin: 0; font-size: 12.5px; color: var(--text-sekunder); }
+  .gs-aksi { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .75rem; }
+  .gs-btn { display: inline-flex; align-items: center; padding: .45rem .8rem; border-radius: 9px; border: 1px solid var(--batas); background: #fff; color: var(--text-utama); font: inherit; font-size: 12.5px; font-weight: 600; text-decoration: none; cursor: pointer; }
+  .gs-btn:hover { border-color: var(--hijau); color: var(--hijau); }
+  .gs-btn-utama { background: var(--hijau); border-color: var(--hijau); color: #fff; }
+  .gs-btn-utama:hover { color: #fff; filter: brightness(1.08); }
+  .gs-btn-teks { border-color: transparent; color: var(--text-sekunder); padding-inline: .4rem; }
+
+  .gs-strip { display: flex; gap: .6rem; overflow-x: auto; padding-bottom: .3rem; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
+  .gs-thumb { flex: 0 0 104px; aspect-ratio: 3 / 4; padding: 0; border: 1px solid var(--batas); border-radius: 7px; overflow: hidden; background: #f4f7f5; cursor: zoom-in; scroll-snap-align: start; transition: transform .2s, box-shadow .2s; }
+  .gs-thumb:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0,0,0,.12); }
+  .gs-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .gs-lagi { display: grid; place-content: center; text-align: center; font-size: 20px; font-weight: 800; color: var(--aksen); background: color-mix(in srgb, var(--aksen) 8%, white); cursor: pointer; }
+  .gs-lagi span { display: block; font-size: 11px; font-weight: 600; color: var(--text-sekunder); }
+  .gs-kosong { margin: 0; padding: 1.25rem; border: 1px dashed var(--batas); border-radius: 10px; color: var(--text-sekunder); font-size: 13.5px; text-align: center; }
+  .gs-tidak-ada { text-align: center; color: var(--text-sekunder); }
+
+  .gs-cta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 3rem; padding-block: 1.5rem; background: var(--hijau); color: rgba(255,255,255,.85); border-radius: 18px; padding-inline: 1.5rem; }
+  .gs-cta h2 { color: #fff; font-size: 1.2rem; margin: 0 0 .25rem; }
+  .gs-cta p { margin: 0; font-size: 14px; }
+  .gs-cta .gs-aksi { margin: 0; }
+  .gs-btn-emas { background: var(--emas); border-color: var(--emas); color: #1a2a1e; }
+  .gs-btn-emas:hover { color: #1a2a1e; filter: brightness(1.06); }
+  .gs-btn-terang { background: transparent; border-color: rgba(255,255,255,.55); color: #fff; }
+  .gs-btn-terang:hover { color: #fff; background: rgba(255,255,255,.1); }
+
+  .gs-lightbox { width: min(94vw, 1000px); max-width: none; max-height: 94vh; margin: auto; padding: 0; border: 0; border-radius: 14px; background: #172019; color: #fff; overflow: hidden; }
+  .gs-lightbox::backdrop { background: rgb(0 0 0 / 80%); }
+  .gs-lb-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .6rem .8rem .6rem 1rem; font-size: 14px; }
+  .gs-lb-kontrol { display: flex; gap: .4rem; }
+  .gs-lb-kontrol button { width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: #fff; color: #172019; font-size: 1.3rem; line-height: 1; cursor: pointer; }
+  .gs-lb-img {
+    display: block; width: 100%; height: min(78vh, 1100px); object-fit: contain; touch-action: none; user-select: none; -webkit-user-drag: none;
+    transform: translate(var(--px, 0px), var(--py, 0px)) scale(1); transition: transform .18s ease;
+  }
+  .gs-lb-img.is-zoom { transform: translate(var(--px, 0px), var(--py, 0px)) scale(2); cursor: grab; }
+  .gs-lb-img.is-geser { cursor: grabbing; transition: none; }
+  .gs-lb-nav { position: absolute; top: 50%; z-index: 1; width: 2.5rem; height: 2.5rem; transform: translateY(-50%); border: 0; border-radius: 50%; background: #fff; color: #172019; font-size: 1.8rem; line-height: 1; cursor: pointer; }
+  .gs-lb-prev { left: .75rem; } .gs-lb-next { right: .75rem; }
+  .gs-lb-kaki { display: flex; justify-content: space-between; align-items: center; padding: .55rem 1rem .7rem; font-size: 13px; color: rgba(255,255,255,.75); }
+  .gs-lb-detail { color: #e8d18c; font-weight: 600; text-decoration: none; }
+  .gs-lightbox button:focus-visible, .gs-lb-detail:focus-visible { outline: 3px solid var(--emas); outline-offset: 2px; }
+
+  .gs-toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); z-index: 300; padding: .6rem 1rem; border-radius: 10px; background: #1a2a1e; color: #fff; font-size: 13px; box-shadow: 0 10px 24px rgba(0,0,0,.25); }
+
+  @media (max-width: 760px) {
+    .gs-buku { grid-template-columns: 1fr; scroll-margin-top: 170px; }
+    .gs-thumb { flex-basis: 92px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gs-thumb, .gs-lb-img { transition: none; }
+  }
+</style>

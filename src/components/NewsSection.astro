@@ -10,11 +10,19 @@ const { posts } = Astro.props;
 
 const importantLinks = [
   {
-    label: 'Persiapan TKA',
-    title: 'Latihan TKA online',
-    description: 'Kunjungi platform TKA Luqmanulhakim untuk berlatih.',
-    href: 'https://tka.luqmanulhakim.com',
-    action: 'Kunjungi platform TKA',
+    label: 'Baru · Untuk Guru',
+    title: 'Perangkat ajar guru',
+    description: 'Contoh gratis RPP, prota-prosem, dan ATP. Pembeli buku mendapat folder perangkat ajar lengkap.',
+    href: '/perangkat-ajar/',
+    action: 'Lihat perangkat ajar',
+    external: false,
+  },
+  {
+    label: 'Baru · Untuk Murid',
+    title: 'Ayo Berlatih: latihan soal SD',
+    description: 'Latihan per bab Kelas 1–6, Matematika, IPAS, dan Bahasa Indonesia. Gratis, tanpa login.',
+    href: 'https://latihan.luqmanulhakim.com',
+    action: 'Mulai berlatih',
     external: true,
   },
   {
@@ -26,20 +34,12 @@ const importantLinks = [
     external: true,
   },
   {
-    label: 'Buku & Sampel',
-    title: 'Lihat buku Kumer dan sampelnya',
-    description: 'Jelajahi detail buku Kurikulum Merdeka dan contoh halaman.',
-    href: '/buku-kumer/',
-    action: 'Jelajahi buku',
-    external: false,
-  },
-  {
-    label: 'Baru · Untuk Guru',
-    title: 'Perangkat ajar guru',
-    description: 'Contoh gratis RPP, prota-prosem, dan ATP. Pembeli buku mendapat folder perangkat ajar lengkap.',
-    href: '/perangkat-ajar/',
-    action: 'Lihat perangkat ajar',
-    external: false,
+    label: 'Persiapan TKA',
+    title: 'Latihan TKA online',
+    description: 'Kunjungi platform TKA Luqmanulhakim untuk berlatih.',
+    href: 'https://tka.luqmanulhakim.com',
+    action: 'Kunjungi platform TKA',
+    external: true,
   },
 ];
 ---
