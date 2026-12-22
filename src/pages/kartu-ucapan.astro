@@ -1,0 +1,130 @@
+---
+// Kartu ucapan Ramadhan dan Idul Fitri. Semua kodenya ada di src/kartu/; isi tahunan di src/kartu/config.ts.
+// Sengaja tidak memakai Layout.astro: laman ini satu layar penuh seperti aplikasi.
+import '../kartu/kartu.css';
+import BreadcrumbJsonLd from '../components/BreadcrumbJsonLd.astro';
+import { KUTIPAN, PENERBIT, TAHUN, type Momen } from '../kartu/config';
+import { PALET } from '../kartu/model';
+
+const judul = `Kartu Ucapan Ramadhan dan Idul Fitri ${TAHUN} H`;
+const ket = 'Buat kartu dari adegan film, galeri foto, koran pagi, atau struk warung. Unduh PNG atau kirim sebagai tautan beramplop. Gratis, tanpa daftar.';
+const kanonik = new URL(Astro.url.pathname, Astro.site);
+const og = new URL('/kartu-ucapan-og.jpg', Astro.site);
+// Nama saja; gambarnya dilukis di browser.
+const TEMA = [['modern', 'sinema', 'Adegan film', 'Foto penuh dengan teks terjemahan'], ['modern', 'triptik', 'Tiga adegan', 'Tiga foto lebar, satu cerita'], ['modern', 'poster', 'Poster film', 'Lengkap dengan kredit keluarga'], ['modern', 'galeri', 'Galeri', 'Bersih, foto jadi pusatnya'], ['modern', 'cahaya', 'Hilal', 'Tanpa foto pun jadi'], ['lawas', 'tiket', 'Tiket perjalanan', 'Kode kota mengikuti nama kota'], ['lawas', 'koran', 'Koran pagi', 'Foto Anda jadi berita utama'], ['lawas', 'polaroid', 'Meja tamu', 'Tiga foto di atas taplak'], ['lawas', 'riso', 'Poster riso', 'Dua tinta, sabit dari dua bulatan'], ['lawas', 'struk', 'Struk warung', 'Maaf yang tak bisa ditukar']];
+const STIKER: [string, string, string?][] = [['ketupat', 'Ketupat'], ['kaleng', 'Kaleng rengginang'], ['nastar', 'Nastar'], ['sabit', 'Bulan sabit'], ['lentera', 'Lentera'], ['kurma', 'Kurma'], ['amplop', 'Amplop THR'], ['bintang', 'Bintang'], ['taqabbal', 'Taqabbalallah'], ['idmubarak', "'Id mubarak", 'lebaran'], ['ramadhanmubarak', 'Ramadhan mubarak', 'ramadhan'], ['capmaaf', 'Cap maaf'], ['lunas', 'Cap lunas'], ['prangko', 'Prangko'], ['selotip', 'Selotip'], ['klip', 'Klip kertas']];
+const momen: [Momen, string][] = [['ramadhan', 'Ramadhan'], ['lebaran', 'Idul Fitri']];
+const tab = [['gaya', 'Gaya'], ['foto', 'Foto'], ['stiker', 'Stiker'], ['teks', 'Teks']];
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>{judul}</title>
+    <meta name="description" content={ket} />
+    <link rel="canonical" href={kanonik} />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    <meta name="theme-color" content="#1f6a5c" />
+    <meta property="og:type" content="website" /><meta property="og:site_name" content="Penerbit Luqmanulhakim" /><meta property="og:locale" content="id_ID" />
+    <meta property="og:title" content={judul} /><meta property="og:description" content={ket} />
+    <meta property="og:url" content={kanonik} /><meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <BreadcrumbJsonLd items={[{ name: 'Beranda', url: new URL('/', Astro.site).toString() }, { name: 'Kartu Ucapan', url: kanonik.toString() }]} />
+  </head>
+  <body>
+    <main id="studio">
+      <header class="atas">
+        <a class="pulang" href="/" aria-label="Beranda Penerbit Luqmanulhakim"><img src="/logo.png" alt="" width="28" height="28" /></a>
+        <h1>Kartu {TAHUN} H</h1>
+        <button id="awal" title="Mulai dari awal" aria-label="Mulai dari awal"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4.5 10a8 8 0 1 1-.5 5" /></svg></button>
+        <button id="urung" title="Urungkan" aria-label="Urungkan"><svg viewBox="0 0 24 24"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3" /></svg></button>
+        <button id="ulang" title="Ulangi" aria-label="Ulangi"><svg viewBox="0 0 24 24"><path d="M15 6l5 5-5 5M20 11H10a5 5 0 0 0 0 10h3" /></svg></button>
+        <button id="unduh" class="isi" aria-label="Unduh PNG"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></svg><span>Unduh PNG</span></button>
+        <button id="buka-kirim" class="isi">Kirim</button>
+      </header>
+
+      <div id="area">
+        <div id="panggung">
+          <canvas id="kanvas" tabindex="0" role="application" aria-label="Kartu. Tab untuk memilih bagian, panah untuk menggeser, Enter untuk mengubah isi, Delete untuk menghapus."></canvas>
+          <div id="pandu-x" hidden></div><div id="pandu-y" hidden></div>
+          <div id="pilihan" hidden><div id="gagang" title="Tarik untuk memutar dan mengubah ukuran"><span><svg viewBox="0 0 24 24"><path d="M7 7l10 10M7 13V7h6M17 11v6h-6" /></svg></span></div></div>
+          <div id="ketik" contenteditable="true" role="textbox" aria-label="Tulisan di kartu" spellcheck="false" hidden></div>
+        </div>
+        <div id="alat" role="toolbar" aria-label="Alat untuk bagian terpilih" hidden></div>
+      </div>
+
+      <section id="laci" aria-label="Laci alat">
+        <div class="tab" role="tablist">
+          {tab.map(([v, n], i) => <button role="tab" data-tab data-v={v} aria-selected={i === 0 ? 'true' : 'false'}>{n}</button>)}
+          <button id="acak" aria-label="Acak desain"><svg viewBox="0 0 24 24"><path d="M4 7h3c5 0 5 10 10 10h3M4 17h3c2 0 3-1.500 4-3.500M14 9c1-1.300 2-2 3-2h3M17 4l3 3-3 3M17 14l3 3-3 3" /></svg><span>Acak</span></button>
+        </div>
+
+        <div class="isi-laci" data-laci="gaya">
+          <div class="segmen" role="group" aria-label="Kelompok tema"><button data-gol data-v="modern">Modern</button><button data-gol data-v="lawas">Cetak lawas</button></div>
+          <div class="geser temas">{TEMA.map(([g, v, n, k]) => <button class="tema" data-tema data-v={v} data-kel={g} hidden={g !== 'modern'}><canvas data-contoh={v} width="216" height="270"></canvas><b>{n}</b><small>{k}</small></button>)}</div>
+          <div class="segmen" role="group" aria-label="Momen">{momen.map(([v, n]) => <button data-momen data-v={v}>{n}</button>)}</div>
+          <div><h2>Warna</h2><div class="geser">{Object.entries(PALET).map(([v, p]) => <button class="palet" data-pal data-v={v} title={p.nama} aria-label={p.nama}><i style={`background:${p.ink}`}></i><i style={`background:${p.spot}`}></i><i style={`background:${p.alas}`}></i></button>)}</div></div>
+          <div class="segmen" role="group" aria-label="Ukuran"><button data-rasio data-v="45">Feed 4:5</button><button data-rasio data-v="916">Story 9:16</button></div>
+          <p class="kaki">Dibuat oleh <a href={PENERBIT.url}>{PENERBIT.nama}</a></p>
+        </div>
+
+        <div class="isi-laci" data-laci="foto" hidden>
+          <div class="slot">{['Foto utama', 'Foto 2', 'Foto 3'].map((n, i) => <button data-slot={i}><canvas></canvas><span>{n}</span></button>)}</div>
+          <p>Foto 2 dan 3 dipakai di tema Tiga adegan dan Meja tamu. Semua foto diolah di perangkat Anda. Ketuk dua kali foto di kartu untuk mengatur potongannya.</p>
+          <div><h2>Olahan foto</h2><div class="pil">{[['sinema', 'Sinematik'], ['cerah', 'Cerah lembut'], ['mono', 'Hitam putih'], ['asli', 'Warna asli'], ['tinta', 'Dua tinta'], ['koran', 'Titik koran'], ['pudar', 'Foto lama']].map(([v, n]) => <button data-olah data-v={v}>{n}</button>)}</div></div>
+          <input id="berkas" type="file" accept="image/*" multiple hidden />
+        </div>
+
+        <div class="isi-laci" data-laci="stiker" hidden>
+          <div class="geser">{STIKER.map(([v, n, m]) => <button class="stiker" data-tambah data-v={v} data-saat={m}><canvas data-stiker={v} width="168" height="144"></canvas>{n}</button>)}</div>
+          <p>Geser di kartu. Tarik titik kuning atau cubit dengan dua jari untuk memutar dan mengubah ukuran.</p>
+        </div>
+
+        <div class="isi-laci" data-laci="teks" hidden>
+          <button id="tambah-teks" class="utama">Tempel label tulisan</button>
+          <div class="isian">
+            <label class="penuh">Judul<input data-isi="judul" maxlength="60" /></label>
+            <label class="penuh">Pesan<textarea data-isi="pesan" rows="4" maxlength="400"></textarea></label>
+            <label>Dari<input data-isi="dari" maxlength="60" /></label><label>Untuk<input data-isi="untuk" maxlength="60" /></label>
+            <label data-tiket>Kota asal<input data-isi="asal" maxlength="30" /></label><label data-tiket>Kota tujuan<input data-isi="tujuan" maxlength="30" /></label>
+          </div>
+          <div class="kutipan"><h2>Pakai kalimat jadi</h2>{momen.flatMap(([m]) => KUTIPAN[m].map((q) => <button data-kutip data-saat={m}>{q}</button>))}</div>
+        </div>
+      </section>
+
+      <dialog id="kirim" aria-labelledby="judul-kirim"><div class="kirim">
+        <header><h2 id="judul-kirim">Kirim kartu</h2><button id="tutup-kirim" aria-label="Tutup"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button></header>
+        <label>Pesan di balik kaca berembun (boleh kosong)<textarea id="rahasia" rows="3" maxlength="500" placeholder="Penerima mengusap kaca untuk membacanya"></textarea></label>
+        <div id="baris-foto"><input type="checkbox" id="ikut-foto" checked /><label for="ikut-foto">Sertakan foto di tautan</label><p>Foto dikirim dalam ukuran kecil, jadi tidak setajam PNG. Siapa pun yang memegang tautan bisa melihatnya.</p></div>
+        <div class="tombol2"><button id="salin" class="utama penuh">Salin tautan</button><a id="lewat-wa" class="biasa" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a><button id="coba" class="biasa">Coba buka</button><button id="bagi-png" class="biasa penuh" hidden>Bagikan gambarnya saja</button></div>
+        <p id="panjang"></p>
+      </div></dialog>
+      <div id="kabar" role="status"></div>
+    </main>
+
+    <section id="penerima" aria-label="Kartu untuk Anda">
+      <button id="keluar" aria-label="Tutup kartu"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+      <div id="amplop">
+        <div class="belakang kulit"></div>
+        <canvas id="kartu-terima" role="img"></canvas>
+        <div class="depan kulit"><svg viewBox="-50 -50 100 100" aria-hidden="true"><g fill="var(--k-spot)"><path d="M-33-33h66v66h-66z" /><path d="M-33-33h66v66h-66z" transform="rotate(45)" /></g><g fill="var(--k-paper)" transform="rotate(22.500) scale(.62)"><path d="M-33-33h66v66h-66z" /><path d="M-33-33h66v66h-66z" transform="rotate(45)" /></g><g fill="var(--k-ink)" transform="scale(.34)"><path d="M-33-33h66v66h-66z" /><path d="M-33-33h66v66h-66z" transform="rotate(45)" /></g></svg><span id="nama-terima"></span></div>
+        <div id="tutup" class="kulit"></div>
+      </div>
+      <button id="buka-amplop" class="utama">Buka amplop</button>
+      <div id="aksi-terima" hidden><button id="lihat-pesan" class="utama">Ada pesan di jendela</button><button id="balas" class="biasa">Balas dengan kartu</button></div>
+      <div id="layar"><span>Untuk</span><span id="nama-layar"></span></div>
+      <canvas id="taburan"></canvas>
+      <div id="kaca" role="dialog" aria-label="Pesan di balik kaca berembun" hidden>
+        <div class="jendela"><p id="isi-rahasia"></p><canvas id="embun"></canvas></div>
+        <p id="usap">Usap embunnya, atau <button id="buka-langsung">tampilkan langsung</button></p>
+        <button id="tutup-kaca" class="biasa">Kembali ke kartu</button>
+      </div>
+    </section>
+    <noscript><p style="color:#fff;padding:24px">Laman ini memerlukan JavaScript karena kartu digambar di perangkat Anda.</p></noscript>
+    <script>import '../kartu/masuk';</script>
+  </body>
+</html>
