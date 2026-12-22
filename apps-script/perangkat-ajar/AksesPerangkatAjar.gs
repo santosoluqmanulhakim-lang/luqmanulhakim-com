@@ -23,6 +23,10 @@ const CFG = {
   SHEET_PESANAN: 'Pesanan',
   SHEET_ITEM: 'Pesanan_Item',
   SHEET_LOG: 'Akses_Perangkat', // dibuat otomatis bila belum ada
+  // Pemesan lama yang tidak tercatat di Pesanan/Pembayaran/Pesanan_Item.
+  // Kolom: Invoice | Email | Nama Sekolah | Buku | Status. Buat dengan menjalankan buatSheetManual().
+  // Buku: pisahkan dengan koma, contoh "Matematika Kelas 1, IPAS Kelas 5" atau "mtk-1, ipas-5".
+  SHEET_MANUAL: 'Akses_Manual',
 
   // Nama kolom (judul baris pertama). Huruf besar/kecil dan spasi tidak berpengaruh.
   KOLOM_PESANAN: { invoice: 'Invoice', email: 'Email', sekolah: 'Nama Sekolah' },
@@ -98,58 +102,150 @@ function prosesAkses_(invoice, email, sumber) {
   lock.waitLock(20000);
   try {
     const pesanan = cariPesanan_(invoice);
-    if (!pesanan || pesanan.email !== email) {
-      catat_(invoice, email, sumber, 'tidak cocok', '');
-      return { result: 'success', code: 'not_found' };
-    }
-    const dibayar = totalBayar_(pesanan.invoice);
-    if (CFG.CEK_BAYAR && !(dibayar > 0)) {
-      catat_(invoice, email, sumber, 'belum ada pembayaran', '');
-      return { result: 'success', code: 'unpaid' };
-    }
-
-    const kunci = bukuDiInvoice_(pesanan.invoice);
-    const folderIds = kunci.map(function (k) { return { kunci: k, id: CFG.FOLDER[k] }; })
-      .filter(function (f) { return f.id; });
-    if (!folderIds.length) {
-      catat_(invoice, email, sumber, 'tidak ada folder untuk: ' + kunci.join(','), '');
-      return { result: 'success', code: 'no_books' };
-    }
-
-    const baru = [], sudah = [], gagal = [];
-    folderIds.forEach(function (f) {
-      try {
-        const folder = DriveApp.getFolderById(f.id);
-        const pemilik = folder.getOwner();
-        const punya = (pemilik ? [pemilik] : []).concat(folder.getViewers(), folder.getEditors())
-          .some(function (u) { return String(u.getEmail()).toLowerCase() === email; });
-        if (punya) { sudah.push(f); return; }
-        folder.addViewer(email);
-        baru.push(f);
-      } catch (err) {
-        console.error('addViewer ' + f.kunci + ': ' + err);
-        gagal.push(f);
+    if (pesanan && pesanan.email === email) {
+      const dibayar = totalBayar_(pesanan.invoice);
+      if (CFG.CEK_BAYAR && !(dibayar > 0)) {
+        catat_(invoice, email, sumber, 'belum ada pembayaran', '');
+        return { result: 'success', code: 'unpaid' };
       }
-    });
-
-    const label = function (arr) { return arr.map(function (f) { return labelKunci_(f.kunci); }).join(', '); };
-    catat_(invoice, email, sumber, 'baru: ' + label(baru) + ' | sudah: ' + label(sudah) + ' | gagal: ' + label(gagal), kunci.join(','));
-
-    if (baru.length && CFG.KIRIM_EMAIL) kirimEmail_(email, pesanan, baru.concat(sudah));
-
-    if (gagal.length && !baru.length && !sudah.length) {
-      return { result: 'error', message: 'Gagal membagikan folder ' + label(gagal) + '. Kemungkinan email belum terhubung ke akun Google.' };
+      return bagikan_(invoice, email, sumber, pesanan, bukuDiInvoice_(pesanan.invoice));
     }
-    if (gagal.length) {
-      return { result: 'success', code: 'partial', message: 'Sebagian folder sudah dibagikan (' + label(baru.concat(sudah)) + '). Folder ' + label(gagal) + ' belum berhasil; silakan hubungi admin di ' + CFG.WA_ADMIN + '.' };
+
+    // Pemesan lama: dicatat admin di sheet Akses_Manual (tanpa cek pembayaran).
+    const manual = cariManual_(invoice);
+    if (manual && manual.email === email) {
+      const hasil = bagikan_(invoice, email, sumber + '-manual', manual, manual.kunci);
+      tandaiManual_(manual.baris, hasil);
+      return hasil;
     }
-    if (!baru.length) {
-      return { result: 'success', code: 'already', message: 'Email ini sudah memiliki akses ke folder ' + label(sudah) + '. Buka Google Drive, bagian "Dibagikan kepada saya".' };
-    }
-    return { result: 'success', code: 'granted', message: 'Akses folder ' + label(baru.concat(sudah)) + ' sudah dibagikan ke ' + email + '. Silakan periksa email (termasuk folder spam) atau Google Drive, bagian "Dibagikan kepada saya".' };
+
+    catat_(invoice, email, sumber, 'tidak cocok', '');
+    return { result: 'success', code: 'not_found' };
   } finally {
     lock.releaseLock();
   }
+}
+
+/** Membagikan folder untuk daftar kunci buku (mis. ['mtk-1','ipas-5']) ke satu email. */
+function bagikan_(invoice, email, sumber, pemesan, kunci) {
+  const folderIds = kunci.map(function (k) { return { kunci: k, id: CFG.FOLDER[k] }; })
+    .filter(function (f) { return f.id; });
+  if (!folderIds.length) {
+    catat_(invoice, email, sumber, 'tidak ada folder untuk: ' + kunci.join(','), '');
+    return { result: 'success', code: 'no_books' };
+  }
+
+  const baru = [], sudah = [], gagal = [];
+  folderIds.forEach(function (f) {
+    try {
+      const folder = DriveApp.getFolderById(f.id);
+      const pemilik = folder.getOwner();
+      const punya = (pemilik ? [pemilik] : []).concat(folder.getViewers(), folder.getEditors())
+        .some(function (u) { return String(u.getEmail()).toLowerCase() === email; });
+      if (punya) { sudah.push(f); return; }
+      folder.addViewer(email);
+      baru.push(f);
+    } catch (err) {
+      console.error('addViewer ' + f.kunci + ': ' + err);
+      gagal.push(f);
+    }
+  });
+
+  const label = function (arr) { return arr.map(function (f) { return labelKunci_(f.kunci); }).join(', '); };
+  catat_(invoice, email, sumber, 'baru: ' + label(baru) + ' | sudah: ' + label(sudah) + ' | gagal: ' + label(gagal), kunci.join(','));
+
+  if (baru.length && CFG.KIRIM_EMAIL) kirimEmail_(email, pemesan, baru.concat(sudah));
+
+  if (gagal.length && !baru.length && !sudah.length) {
+    return { result: 'error', message: 'Gagal membagikan folder ' + label(gagal) + '. Kemungkinan email belum terhubung ke akun Google.' };
+  }
+  if (gagal.length) {
+    return { result: 'success', code: 'partial', message: 'Sebagian folder sudah dibagikan (' + label(baru.concat(sudah)) + '). Folder ' + label(gagal) + ' belum berhasil; silakan hubungi admin di ' + CFG.WA_ADMIN + '.' };
+  }
+  if (!baru.length) {
+    return { result: 'success', code: 'already', message: 'Email ini sudah memiliki akses ke folder ' + label(sudah) + '. Buka Google Drive, bagian "Dibagikan kepada saya".' };
+  }
+  return { result: 'success', code: 'granted', message: 'Akses folder ' + label(baru.concat(sudah)) + ' sudah dibagikan ke ' + email + '. Silakan periksa email (termasuk folder spam) atau Google Drive, bagian "Dibagikan kepada saya".' };
+}
+
+/* ---------- Pemesan lama (sheet Akses_Manual) ---------- */
+
+/** Jalankan sekali dari editor untuk membuat sheet Akses_Manual beserta judul kolomnya. */
+function buatSheetManual() {
+  const ss = SpreadsheetApp.openById(CFG.SPREADSHEET_ID);
+  if (ss.getSheetByName(CFG.SHEET_MANUAL)) return console.log('Sheet ' + CFG.SHEET_MANUAL + ' sudah ada.');
+  const sh = ss.insertSheet(CFG.SHEET_MANUAL);
+  sh.appendRow(['Invoice', 'Email', 'Nama Sekolah', 'Buku', 'Status']);
+  sh.setFrozenRows(1);
+  sh.getRange('A2').setNote('Contoh baris: INV-LAMA-001 | sekolah@gmail.com | SDIT Contoh | Matematika Kelas 1, IPAS Kelas 5');
+  console.log('Sheet ' + CFG.SHEET_MANUAL + ' dibuat.');
+}
+
+/**
+ * Jalankan dari editor untuk langsung membagikan folder ke semua baris Akses_Manual
+ * yang kolom Status-nya masih kosong. Pemesan tidak perlu mengisi form.
+ */
+function beriAksesManualSemua() {
+  const sh = SpreadsheetApp.openById(CFG.SPREADSHEET_ID).getSheetByName(CFG.SHEET_MANUAL);
+  if (!sh) throw new Error('Sheet ' + CFG.SHEET_MANUAL + ' belum ada. Jalankan buatSheetManual() dulu.');
+  const data = sh.getDataRange().getValues();
+  const k = indeksManual_(data[0]);
+  let n = 0;
+  for (let i = 1; i < data.length; i++) {
+    const r = data[i];
+    if (!String(r[k.invoice]).trim() || String(r[k.status]).trim()) continue;
+    const m = barisManual_(r, k, i + 1);
+    if (!m.email) { tandaiManual_(m.baris, { message: 'Email kosong' }); continue; }
+    const hasil = bagikan_(m.invoice, m.email, 'admin-manual', m, m.kunci);
+    tandaiManual_(m.baris, hasil);
+    n++;
+  }
+  console.log('Diproses: ' + n + ' baris.');
+}
+
+function indeksManual_(header) {
+  const norm = function (s) { return String(s).toLowerCase().replace(/\s+/g, ' ').trim(); };
+  const h = header.map(norm);
+  const k = { invoice: h.indexOf('invoice'), email: h.indexOf('email'), sekolah: h.indexOf('nama sekolah'), buku: h.indexOf('buku'), status: h.indexOf('status') };
+  if (k.invoice < 0 || k.email < 0 || k.buku < 0 || k.status < 0) throw new Error('Sheet ' + CFG.SHEET_MANUAL + ' harus punya kolom Invoice, Email, Buku, Status');
+  return k;
+}
+
+function barisManual_(r, k, baris) {
+  const kunci = {};
+  String(r[k.buku] || '').split(/[,;\n]+/).forEach(function (bagian) {
+    const t = bagian.trim().toLowerCase();
+    if (!t) return;
+    const langsung = t.match(/^(bi|mtk|ipas)\s*-\s*([1-6])$/);
+    const key = langsung ? langsung[1] + '-' + langsung[2] : kunciBuku_(t);
+    if (key) kunci[key] = true;
+  });
+  return {
+    baris: baris,
+    invoice: String(r[k.invoice]).trim(),
+    email: String(r[k.email] || '').trim().toLowerCase(),
+    sekolah: k.sekolah >= 0 ? String(r[k.sekolah] || '').trim() : '',
+    kunci: Object.keys(kunci),
+  };
+}
+
+function cariManual_(invoice) {
+  const sh = SpreadsheetApp.openById(CFG.SPREADSHEET_ID).getSheetByName(CFG.SHEET_MANUAL);
+  if (!sh || sh.getLastRow() < 2) return null;
+  const data = sh.getDataRange().getValues();
+  const k = indeksManual_(data[0]);
+  const cari = normInvoice_(invoice);
+  for (let i = 1; i < data.length; i++) {
+    if (normInvoice_(data[i][k.invoice]) === cari) return barisManual_(data[i], k, i + 1);
+  }
+  return null;
+}
+
+function tandaiManual_(baris, hasil) {
+  const sh = SpreadsheetApp.openById(CFG.SPREADSHEET_ID).getSheetByName(CFG.SHEET_MANUAL);
+  const k = indeksManual_(sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0]);
+  const teks = { granted: 'Diberikan', already: 'Sudah punya akses', partial: 'Sebagian', no_books: 'Buku tidak dikenali' }[hasil.code] || ('Gagal: ' + (hasil.message || ''));
+  sh.getRange(baris, k.status + 1).setValue(teks + ' · ' + Utilities.formatDate(new Date(), 'Asia/Jakarta', 'dd/MM/yyyy HH:mm'));
 }
 
 function cariPesanan_(invoice) {
