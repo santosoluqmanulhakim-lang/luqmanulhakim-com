@@ -17,7 +17,18 @@ type HasilScript = {
   message?: string;
 };
 
-export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+export const onRequestPost: PagesFunction<Env> = async (ctx) => {
+  try {
+    return await tangani(ctx);
+  } catch (error) {
+    // Selalu balas JSON supaya form bisa menampilkan penyebabnya.
+    const pesan = error instanceof Error ? error.message : String(error);
+    console.error('perangkat-ajar:', pesan);
+    return json({ error: 'Terjadi kesalahan di server perangkat ajar.', kode: pesan.slice(0, 160) }, 500);
+  }
+};
+
+const tangani: PagesFunction<Env> = async ({ request, env }) => {
   if (!env.PERANGKAT_SCRIPT_URL || !env.PERANGKAT_SHARED_SECRET) {
     return json({ error: 'Layanan akses perangkat ajar belum dikonfigurasi.' }, 503);
   }

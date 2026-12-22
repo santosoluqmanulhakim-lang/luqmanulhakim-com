@@ -1,17 +1,17 @@
 ---
 const apps = [
-  { img: '/screenshots/tka.png',      dot: 'hijau', icon: '🎓', name: 'Latihan TKA', desc: 'Persiapan Tes Kemampuan Akademik online', href: 'https://tka.luqmanulhakim.com', external: true },
-  { img: '/screenshots/tes.png',      dot: 'hijau', icon: '🎯', name: 'Uji Kemampuan Guru SDIT', desc: 'Tes penguasaan materi dan kompetensi guru', href: '/tes', external: false },
-  { img: '/screenshots/latihan.png',  dot: 'hijau', icon: '✏️', name: 'Latihan Interaktif', desc: 'Soal online, langsung dari buku teks', href: 'https://luqmanulhakim.net/latihan', external: true },
-  { img: '/screenshots/ppdb.png',     dot: 'emas',  icon: '📋', name: 'PPDB Online', desc: 'Sistem penerimaan murid baru online', href: 'https://luqmanulhakim.net/ppdb', external: true },
-  { img: '/screenshots/ebook.png',    dot: 'hijau', icon: '📕', name: 'Ebook', desc: 'Akses buku digital', href: 'https://luqmanulhakim.net/digital', external: true },
-  { img: '/screenshots/asisten.png',  dot: 'emas',  icon: '🤖', name: 'Asisten Pendidik', desc: 'Administrasi guru berbasis AI', href: 'https://luqmanulhakim.net/pendidik', external: true },
+  { img: '/screenshots/tka.png',            dot: 'hijau', icon: '🎓', name: 'Latihan TKA', desc: 'Persiapan Tes Kemampuan Akademik online', href: 'https://tka.luqmanulhakim.com', external: true },
+  { img: '/screenshots/tes.png',            dot: 'hijau', icon: '🎯', name: 'Uji Kemampuan Guru SDIT', desc: 'Tes penguasaan materi dan kompetensi guru', href: '/tes', external: false },
+  { img: '/screenshots/latihan.webp',       dot: 'hijau', icon: '✏️', name: 'Ayo Berlatih', desc: 'Latihan soal per bab Kelas 1–6, tanpa login', href: 'https://latihan.luqmanulhakim.com', external: true },
+  { img: '/screenshots/sampel.webp',        dot: 'hijau', icon: '📕', name: 'Galeri Sampel Buku', desc: 'Lihat contoh isi setiap buku sebelum memesan', href: '/sampel/', external: false },
+  { img: '/screenshots/perangkat-ajar.webp', dot: 'emas', icon: '🗂️', name: 'Perangkat Ajar Guru', desc: 'Prota, prosem, ATP, dan RPP sesuai bab buku', href: '/perangkat-ajar/', external: false, badge: 'CONTOH GRATIS' },
+  { img: '/screenshots/ppdb.png',           dot: 'emas',  icon: '📋', name: 'PPDB/SPMB Online', desc: 'Source code untuk web sekolah, hubungi admin', href: "https://wa.me/6287770010006?text=Assalamu%27alaikum%2C%20saya%20ingin%20mendapatkan%20source%20code%20PPDB/SPMB%20online%20untuk%20sekolah%20kami.", external: true },
 ];
 ---
 <div class="section" id="aplikasi">
   <p class="section-label">Digital</p>
   <h2 class="section-title">Aplikasi Pendukung Buku</h2>
-  <p class="section-desc">Gratis untuk web sekolah yang menggunakan buku Luqmanulhakim.</p>
+  <p class="section-desc">Gratis untuk sekolah, guru, dan murid pengguna buku Luqmanulhakim.</p>
 
   <div class="app-grid">
     {apps.map(app => (
@@ -35,7 +35,7 @@ const apps = [
         <div class="app-body">
           <div class="app-name">{app.name}</div>
           <div class="app-desc">{app.desc}</div>
-          <span class="gratis-badge">GRATIS</span>
+          <span class="gratis-badge">{app.badge ?? 'GRATIS'}</span>
         </div>
       </a>
     ))}

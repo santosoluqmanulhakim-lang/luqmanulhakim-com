@@ -160,7 +160,7 @@ const faq = [
 
         <form id="pa-form" class="pa-form" novalidate>
           <label for="pa-invoice">Nomor invoice</label>
-          <input id="pa-invoice" name="invoice" type="text" required maxlength="40" autocomplete="off" placeholder="Contoh: INV/2026/0123" />
+          <input id="pa-invoice" name="invoice" type="text" required maxlength="40" autocomplete="off" placeholder="LQ-YYYYMMDD-XXXXX" />
           <label for="pa-email">Email pemesan (sesuai invoice)</label>
           <input id="pa-email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="nama@sekolah.sch.id" />
           <div class="pa-hp" aria-hidden="true">
@@ -261,15 +261,22 @@ const faq = [
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ invoice, email, website: fd.get('website') }),
       });
-      const data = (await res.json()) as { message?: string; error?: string };
+      const teksBalasan = await res.text();
+      let data: { message?: string; error?: string; kode?: string };
+      try {
+        data = JSON.parse(teksBalasan);
+      } catch {
+        tampil(`Server belum bisa memproses permintaan (kode ${res.status}). Silakan coba lagi atau hubungi admin.`, 'galat');
+        return;
+      }
       if (res.ok) {
         tampil(data.message ?? 'Akses sudah dikirim. Silakan periksa email Anda.', 'ok');
         form.reset();
       } else {
-        tampil(data.error ?? 'Permintaan belum berhasil. Silakan coba lagi.', 'galat');
+        tampil((data.error ?? 'Permintaan belum berhasil. Silakan coba lagi.') + (data.kode ? ` [${data.kode}]` : ''), 'galat');
       }
     } catch {
-      tampil('Koneksi terputus. Silakan coba lagi beberapa saat.', 'galat');
+      tampil('Koneksi terputus. Periksa internet Anda, lalu coba lagi.', 'galat');
     } finally {
       btn.disabled = false;
       btn.textContent = 'Minta akses folder';

@@ -32,57 +32,61 @@ const apps = [
   {
     id: 'latihan',
     icon: '✏️',
-    nama: 'Latihan Interaktif',
-    tagline: 'Belajar lebih menyenangkan dengan soal berbasis buku',
-    desc: 'Soal latihan digital yang terintegrasi langsung dengan bab-bab di buku teks. Siswa bisa mengerjakan soal, melihat skor, dan mengulang latihan kapan saja.',
-    fitur: ['Soal per bab & per kelas', 'Langsung dari materi buku', 'Skor & pembahasan otomatis', 'Akses via browser, tanpa install'],
+    nama: 'Ayo Berlatih',
+    tagline: 'Latihan soal SD per bab, sejalan dengan buku',
+    desc: 'Latihan soal Matematika dan Bahasa Indonesia Kelas 1–6, serta IPAS Kelas 3–6, disusun per bab mengikuti buku Anak Islam Belajar. Setiap soal dilengkapi petunjuk dan pembahasan, dan bisa dikerjakan di rumah bersama orang tua.',
+    fitur: ['Latihan per bab, Kelas 1–6', 'Petunjuk dan pembahasan setiap soal', 'Gratis, tanpa daftar akun', 'Akses via browser, tanpa install'],
     status: 'live',
-    url: 'https://luqmanulhakim.net/latihan',
+    url: 'https://latihan.luqmanulhakim.com',
     warna: 'hijau',
-    screenshot: '/screenshots/latihan.png',
+    screenshot: '/screenshots/latihan.webp',
+  },
+  {
+    id: 'sampel',
+    icon: '📕',
+    nama: 'Galeri Sampel Buku',
+    tagline: 'Lihat isi buku sebelum memesan',
+    desc: 'Contoh halaman setiap buku seri Anak Islam Belajar dalam satu laman. Pilih mapel dan kelas, lalu perbesar setiap sampel. Tautan per buku bisa dibagikan langsung lewat WhatsApp.',
+    fitur: ['Matematika, Bahasa Indonesia, dan IPAS', 'Saring per mapel dan kelas', 'Perbesar dan geser setiap sampel', 'Tautan per buku untuk dibagikan'],
+    status: 'live',
+    url: '/sampel/',
+    tombol: 'Lihat Sampel →',
+    warna: 'hijau',
+    screenshot: '/screenshots/sampel.webp',
+  },
+  {
+    id: 'perangkat-ajar',
+    icon: '🗂️',
+    nama: 'Perangkat Ajar Guru',
+    tagline: 'Prota, prosem, ATP, dan RPP yang seirama dengan buku',
+    desc: 'Perangkat ajar disusun per bab dari buku Anak Islam Belajar, mengacu CP 2025. Contohnya bisa diunduh gratis. Sekolah pembeli buku mendapat folder lengkap di Google Drive sesuai buku yang dipesan.',
+    fitur: ['Prota dan prosem Excel, JP dihitung otomatis', 'ATP per fase dan RPP setiap bab', 'Word dan Excel, bebas diedit', 'Folder lengkap untuk pembeli buku'],
+    status: 'live',
+    url: '/perangkat-ajar/',
+    tombol: 'Lihat Perangkat Ajar →',
+    gratis: 'Contoh GRATIS',
+    warna: 'emas',
+    screenshot: '/screenshots/perangkat-ajar.webp',
   },
   {
     id: 'ppdb',
     icon: '📋',
     nama: 'PPDB/SPMB Online',
-    tagline: 'Penerimaan peserta didik baru yang mudah dan modern',
-    desc: 'Sistem PPDB digital untuk sekolah Islam. Orang tua bisa mendaftar online, upload berkas, dan memantau status pendaftaran secara real-time.',
+    tagline: 'Penerimaan peserta didik baru untuk web sekolah',
+    desc: 'Sistem PPDB/SPMB digital untuk sekolah Islam: orang tua mendaftar online, mengunggah berkas, dan memantau status pendaftaran. Source code dapat diperoleh dengan menghubungi admin, lalu dipasang di web sekolah.',
     fitur: ['Formulir pendaftaran online', 'Upload dokumen digital', 'Notifikasi status pendaftaran', 'Dashboard admin sekolah'],
     status: 'live',
-    url: 'https://luqmanulhakim.net/ppdb',
+    url: "https://wa.me/6287770010006?text=Assalamu%27alaikum%2C%20saya%20ingin%20mendapatkan%20source%20code%20PPDB/SPMB%20online%20untuk%20sekolah%20kami.",
+    tombol: 'Minta Source Code via WhatsApp →',
     warna: 'emas',
     screenshot: '/screenshots/ppdb.png',
-  },
-  {
-    id: 'ebook',
-    icon: '📕',
-    nama: 'Ebook Interaktif',
-    tagline: 'Akses digital buku dengan viewer yang aman',
-    desc: 'Baca buku teks secara digital dengan tampilan yang nyaman. Dilengkapi proteksi konten agar hak cipta terjaga, namun tetap mudah diakses oleh siswa dan guru.',
-    fitur: ['Viewer PDF aman & cepat', 'Watermark otomatis', 'Akses per buku yang dibeli', 'Tampilan mobile-friendly'],
-    status: 'live',
-    url: 'https://luqmanulhakim.net/digital',
-    warna: 'hijau',
-    screenshot: '/screenshots/ebook.png',
-  },
-  {
-    id: 'asisten',
-    icon: '🤖',
-    nama: 'Asisten Pendidik',
-    tagline: 'Tanya jawab seputar produk berbasis AI, siap 24 jam',
-    desc: 'Chatbot AI yang membantu guru dan tenaga pendidik mendapatkan informasi seputar buku, kurikulum, dan pemesanan — tanpa harus menunggu jam kerja.',
-    fitur: ['Berbasis AI (Gemini)', 'Tanya soal produk & kurikulum', 'Tersedia 24 jam', 'Terintegrasi data buku terbaru'],
-    status: 'live',
-    url: 'https://luqmanulhakim.net/pendidik',
-    warna: 'emas',
-    screenshot: '/screenshots/asisten.png',
   },
 ];
 ---
 
 <Layout 
   title="Aplikasi Pendukung Buku — Penerbit Luqmanulhakim"
-  description="Aplikasi digital gratis untuk sekolah Islam: latihan TKA, tes guru, latihan interaktif, PPDB/SPMB online, ebook, dan asisten pendidik berbasis AI. Pendukung buku seri Anak Islam Belajar Kurikulum Merdeka."
+  description="Aplikasi pendukung buku untuk sekolah Islam: latihan TKA, uji kompetensi guru, latihan soal SD Ayo Berlatih, galeri sampel buku, perangkat ajar guru, dan PPDB/SPMB online. Pendukung buku seri Anak Islam Belajar Kurikulum Merdeka."
 >
   <Header />
   <main>
@@ -146,13 +150,13 @@ const apps = [
 
             <div class="app-actions">
               {app.status === 'live' ? (
-                <a href={app.url} target="_blank" rel="noopener" class="btn-buka">
-                  Buka Aplikasi →
+                <a href={app.url} target={app.url.startsWith('http') ? '_blank' : undefined} rel={app.url.startsWith('http') ? 'noopener' : undefined} class="btn-buka">
+                  {app.tombol ?? 'Buka Aplikasi →'}
                 </a>
               ) : (
                 <span class="btn-coming">InsyaAllah Segera Hadir</span>
               )}
-              <span class="gratis-tag">GRATIS untuk Sekolah</span>
+              <span class="gratis-tag">{app.gratis ?? 'GRATIS untuk Sekolah'}</span>
             </div>
           </div>
 
