@@ -11,6 +11,7 @@ const { posts } = Astro.props;
 const importantLinks = [
   {
     label: 'Baru · Untuk Guru',
+    image: '/images/info/perangkat-ajar.svg',
     title: 'Perangkat ajar guru',
     description: 'Contoh gratis RPP, prota-prosem, dan ATP. Pembeli buku mendapat folder perangkat ajar lengkap.',
     href: '/perangkat-ajar/',
@@ -19,6 +20,7 @@ const importantLinks = [
   },
   {
     label: 'Baru · Untuk Murid',
+    image: '/images/info/ayo-berlatih.svg',
     title: 'Ayo Berlatih: latihan soal SD',
     description: 'Latihan per bab Kelas 1–6, Matematika, IPAS, dan Bahasa Indonesia. Gratis, tanpa login.',
     href: 'https://latihan.luqmanulhakim.com',
@@ -27,6 +29,7 @@ const importantLinks = [
   },
   {
     label: 'Pre-order 2027/2028',
+    image: '/images/info/pre-order.svg',
     title: 'Persiapan buku tahun ajaran baru',
     description: 'Informasi pemesanan buku untuk tahun ajaran 2027/2028.',
     href: 'https://pesan.luqmanulhakim.com',
@@ -35,6 +38,7 @@ const importantLinks = [
   },
   {
     label: 'Persiapan TKA',
+    image: '/images/info/tka.svg',
     title: 'Latihan TKA online',
     description: 'Kunjungi platform TKA Luqmanulhakim untuk berlatih.',
     href: 'https://tka.luqmanulhakim.com',
@@ -57,7 +61,10 @@ const importantLinks = [
     <div class="important-grid" id="important-grid">
       {importantLinks.map((item) => (
         <article class="important-card">
-          <span class="important-label">{item.label}</span>
+          <div class="important-top">
+            <span class="important-label">{item.label}</span>
+            <img class="important-image" src={item.image} alt="" width="68" height="68" loading="lazy" />
+          </div>
           <h3>{item.title}</h3>
           <p>{item.description}</p>
           <a
@@ -106,6 +113,7 @@ const importantLinks = [
     font-weight: 700;
     letter-spacing: 1.8px;
     text-transform: uppercase;
+    text-align: left;
   }
   h2 { margin-bottom: 0.35rem; color: var(--text-utama); font-size: clamp(1.35rem, 3vw, 1.8rem); }
   .news-intro { color: var(--text-sekunder); font-size: 13px; }
@@ -124,8 +132,9 @@ const importantLinks = [
     transition: box-shadow 0.2s, transform 0.2s;
   }
   .important-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(13, 74, 42, 0.08); }
+  .important-top { display: flex; width: 100%; align-items: flex-start; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.8rem; }
+  .important-image { display: block; width: 68px; height: 68px; flex-shrink: 0; }
   .important-label {
-    margin-bottom: 0.8rem;
     border-radius: 999px;
     padding: 0.18rem 0.55rem;
     background: var(--emas-muda);
