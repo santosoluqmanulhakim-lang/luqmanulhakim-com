@@ -1,15 +1,17 @@
-import { ISI, KUTIPAN, TAHUN, UMUR_HARI, type Momen } from './config';
+import { ISI, KUTIPAN, SUARA, SUARA_AWAL, TAHUN, UMUR_HARI, type Momen } from './config';
 import { muatFoto } from './gambar';
+import { JENIS, rencana, type Jenis, type Rencana } from './gerak';
 import { geserKotak, hurufDipakai, jadiPNG, kotak, lukis, lupakan, siapkan, tataLapis, type Foto, type Gerak } from './lukis';
 import { dokBaru, idBaru, jepit, milikUser, PALET, tinggi, W, type Doc, type Huruf, type Kunci, type Layer, type Olah } from './model';
 import { STIKER } from './stiker';
+import { berbunyi, bunyikan, hentikan } from './suara';
 import { buka, kemas, kutipanAcak, simpanKartu } from './tautan';
 import { TEMA } from './tema';
 import { HURUF } from './teks';
 
 const $ = <E extends HTMLElement = HTMLElement>(s: string) => document.querySelector<E>(s)!;
 const $$ = (s: string) => [...document.querySelectorAll<HTMLElement>(s)];
-const SIMPAN = 'kartu-ucapan-3';
+const SIMPAN = 'kartu-ucapan-5';
 const tenang = matchMedia('(prefers-reduced-motion: reduce)');
 
 const cv = $<HTMLCanvasElement>('#kanvas'), ctx = cv.getContext('2d')!, panggung = $('#panggung'), area = $('#area');
@@ -37,10 +39,19 @@ function lompat(n: number) {
 }
 
 // ---------- gambar ulang: hanya saat ada yang berubah ----------
+let contohGerak: { r: Rencana; mulai: number } | null = null;
+/** Pratinjau animasi di kartu; berhenti begitu kartu disentuh. */
+function cobaGerak() { selesaiKetik(); pilih = null; memotong = null; isiAlat(); contohGerak = d.anim === 'diam' ? null : { r: rencana(d, d.anim), mulai: 0 }; if (tenang.matches) contohGerak = null; kotor(); }
 let antre = 0, waktu = 0;
 export const kotor = () => { if (!antre) antre = requestAnimationFrame(bingkai); };
 function bingkai(t: number) {
-  antre = 0; const dt = Math.min(32, t - waktu || 16) / 16; waktu = t; let hidup = false;
+  antre = 0;
+  if (contohGerak) {
+    contohGerak.mulai ||= t; const u = (t - contohGerak.mulai) / 1000;
+    if (u < contohGerak.r.usai + 4) { lukis(ctx, d, k * dpr, { foto, putar: { t: u, r: contohGerak.r } }); bingkaiPilihan(); kotor(); return; }
+    contohGerak = null;
+  }
+  const dt = Math.min(32, t - waktu || 16) / 16; waktu = t; let hidup = false;
   for (const [id, g] of gerak) {
     if (g.masuk !== undefined) {
       if (t < g.masuk) { hidup = true; continue; }
@@ -99,7 +110,7 @@ let tarik: { l: Layer; ox: number; oy: number; sx: number; sy: number; jalan: bo
 let cubit: { d: number; a: number } | null = null, ketuk = { t: 0, id: '' };
 const titik = (e: PointerEvent) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k }; };
 cv.addEventListener('pointerdown', (e) => {
-  selesaiKetik(); const p = titik(e); jari.set(e.pointerId, p); cv.setPointerCapture(e.pointerId);
+  contohGerak = null; selesaiKetik(); const p = titik(e); jari.set(e.pointerId, p); cv.setPointerCapture(e.pointerId);
   if (jari.size === 2 && lapis(pilih)) { const [a, b] = [...jari.values()]; cubit = { d: Math.hypot(a.x - b.x, a.y - b.y), a: Math.atan2(b.y - a.y, b.x - a.x) }; if (tarik) tarik.jalan = true; return; }
   if (jari.size > 1) return;
   const l = kena(p.x, p.y);
@@ -232,11 +243,12 @@ function jatuh(ls: Layer[]) {
 }
 let muat = 0;
 async function segarkan() {
+  contohGerak = null;
   ukurKanvas(); tandai(); (Object.keys(d.f) as Kunci[]).forEach(isiKolom); isiAlat(); const n = ++muat; await siapkan(d); if (n === muat) { lupakan(); kotor(); contohTema(); }
 }
 const tandai = () => {
   const set = (s: string, v: string) => $$(s).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
-  set('[data-tema]', d.tpl); set('[data-pal]', d.pal); set('[data-rasio]', d.rasio); set('[data-olah]', d.olah); set('[data-momen]', d.momen);
+  set('[data-tema]', d.tpl); set('[data-pal]', d.pal); set('[data-rasio]', d.rasio); set('[data-olah]', d.olah); set('[data-momen]', d.momen); set('[data-anim]', d.anim); set('[data-suara]', d.suara);
   const p = PALET[d.pal], st = document.documentElement.style; st.setProperty('--k-ink', p.ink); st.setProperty('--k-spot', p.spot); st.setProperty('--k-paper', p.paper);
   $$('[data-tiket]').forEach((e) => (e.hidden = d.tpl !== 'tiket'));
   $$('[data-saat]').forEach((e) => (e.hidden = !!e.dataset.saat && e.dataset.saat !== d.momen));
@@ -264,6 +276,7 @@ const isiKolom = (key: Kunci) => { const e = kolom(key); if (e && document.activ
 function gantiMomen(m: Momen) {
   if (m === d.momen) return; const a = ISI[d.momen], b = ISI[m]; const kut = KUTIPAN[d.momen];
   for (const key of Object.keys(a) as Kunci[]) if (d.f[key] === a[key] || (key === 'pesan' && kut.includes(d.f.pesan))) d.f[key] = b[key];
+  if (d.suara === SUARA_AWAL[d.momen] || (d.suara && SUARA[d.suara].momen !== m)) d.suara = SUARA_AWAL[m]; hentikan();
   d.momen = m; d.layers = d.layers.filter((l) => !(l.stiker && STIKER[l.stiker].momen && STIKER[l.stiker].momen !== m)); segarkan(); catat();
 }
 function tambahStiker(id: string) {
@@ -292,6 +305,10 @@ klik('[data-tema]', (v) => { if (v === d.tpl) return; if (TEMA[v].gol !== TEMA[d
 klik('[data-pal]', (v) => { d.pal = v; palDipilih = true; segarkan(); catat(); });
 klik('[data-rasio]', (v) => { if (v === d.rasio) return; const lama = tinggi(d); d.rasio = v as Doc['rasio']; const q = tinggi(d) / lama; d.layers.filter(milikUser).forEach((l) => (l.y *= q)); susun(false); catat(); });
 klik('[data-olah]', (v) => { d.olah = v as Olah; olahDipilih = true; segarkan(); catat(); });
+klik('[data-anim]', (v) => { d.anim = v as Jenis; tandai(); catat(); cobaGerak(); });
+$('#coba-gerak').addEventListener('click', () => { cobaGerak(); bunyikan(d.suara); });
+// ketuk suara yang sama sekali lagi untuk menghentikannya
+klik('[data-suara]', (v) => { const sama = v === d.suara && berbunyi(); d.suara = v; tandai(); catat(); hentikan(); if (v && !sama) bunyikan(v); });
 klik('[data-momen]', (v) => gantiMomen(v as Momen));
 klik('[data-tambah]', tambahStiker);
 klik('[data-kutip]', (_, e) => { d.f.pesan = e.textContent!.trim(); isiKolom('pesan'); kotor(); catat(); });
@@ -335,13 +352,40 @@ let tk = 0;
 export function kabar(t: string) { const e = $('#kabar'); e.textContent = t; e.classList.add('tampak'); clearTimeout(tk); tk = window.setTimeout(() => e.classList.remove('tampak'), 3200); }
 
 // ---------- unduh dan bagikan ----------
-const namaBerkas = () => `kartu-${d.momen}-${TAHUN}h.png`;
-const unduh = async () => {
-  selesaiKetik(); const b = $<HTMLButtonElement>('#unduh'); b.disabled = true;
-  try { const p = await jadiPNG(d, foto), a = document.createElement('a'); a.href = URL.createObjectURL(p); a.download = namaBerkas(); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); kabar('PNG diunduh.'); }
+const namaBerkas = (j = 'png') => `kartu-${d.momen}-${TAHUN}h.${j}`;
+const simpanBerkas = (p: Blob, nama: string) => { const a = document.createElement('a'); a.href = URL.createObjectURL(p); a.download = nama; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
+const dUnduh = $<HTMLDialogElement>('#unduhan'), tVideo = $<HTMLButtonElement>('#unduh-video'), batang = $<HTMLProgressElement>('#maju'), ketVideo = $('#ket-video');
+let batalVideo: AbortController | null = null, videoJadi: { isi: string; berkas: File } | null = null;
+const isiKini = () => JSON.stringify(d) + foto.map((f) => (f ? nomorFoto(f) : 0)).join();
+const nomor = new WeakMap<object, number>(); let nf = 0; const nomorFoto = (f: object) => { if (!nomor.has(f)) nomor.set(f, ++nf); return nomor.get(f)!; };
+/** Tiga keadaan: belum dibuat, sedang dibuat, sudah jadi. */
+function tampilVideo(k: 'awal' | 'jalan' | 'jadi') {
+  tVideo.hidden = k !== 'awal'; $('#jalan-video').hidden = k !== 'jalan'; $('#hasil-video').hidden = k !== 'jadi';
+  if (k === 'jadi') $('#bagi-video').hidden = !(navigator.canShare?.({ files: [videoJadi!.berkas] }));
+}
+async function bukaUnduh() {
+  hentikan(); selesaiKetik(); setPilih(null); if (videoJadi?.isi !== isiKini()) videoJadi = null; tampilVideo(videoJadi ? 'jadi' : 'awal'); dUnduh.showModal();
+  if (videoJadi) return; tVideo.disabled = true; const bisa = await (await import('./video')).bisaVideo(d).catch(() => false); tVideo.disabled = !bisa;
+  ketVideo.textContent = bisa ? `MP4 dengan gerakan${d.suara ? ' dan suara' : ', tanpa suara'}. Cocok untuk status WhatsApp.` : 'Browser ini belum bisa membuat video. Coba Chrome atau Safari versi terbaru.';
+}
+$('#unduh').addEventListener('click', bukaUnduh);
+$('#unduh-png').addEventListener('click', async () => {
+  const b = $<HTMLButtonElement>('#unduh-png'); b.disabled = true;
+  try { simpanBerkas(await jadiPNG(d, foto), namaBerkas()); dUnduh.close(); kabar('PNG diunduh.'); }
   catch { kabar('PNG gagal dibuat. Tutup beberapa tab lain, lalu coba lagi.'); } finally { b.disabled = false; }
-};
-$('#unduh').addEventListener('click', unduh);
+});
+tVideo.addEventListener('click', async () => {
+  const isi = isiKini(), a = (batalVideo = new AbortController()); batang.value = 0; tampilVideo('jalan');
+  const jaga = await navigator.wakeLock?.request('screen').catch(() => null);
+  try {
+    const p = await (await import('./video')).jadiVideo(d, foto, (u) => { batang.value = u; $('#persen').textContent = Math.round(u * 100) + '%'; }, a.signal);
+    videoJadi = { isi, berkas: new File([p], namaBerkas('mp4'), { type: 'video/mp4' }) }; ketVideo.textContent = `Video siap, ${(p.size / 1048576).toLocaleString('id-ID', { maximumFractionDigits: 1 })} MB.`; tampilVideo('jadi');
+  } catch (e) { tampilVideo('awal'); if (!a.signal.aborted) { console.error(e); ketVideo.textContent = 'Video gagal dibuat. Tutup aplikasi lain, lalu coba lagi.'; } } finally { jaga?.release(); batalVideo = null; }
+});
+$('#batal-video').addEventListener('click', () => batalVideo?.abort()); dUnduh.addEventListener('close', () => batalVideo?.abort());
+$('#simpan-video').addEventListener('click', () => { if (videoJadi) simpanBerkas(videoJadi.berkas, videoJadi.berkas.name); });
+$('#bagi-video').addEventListener('click', () => { if (videoJadi) navigator.share({ files: [videoJadi.berkas] }).catch(() => {}); });
+$('#tutup-unduh').addEventListener('click', () => dUnduh.close());
 const dialog = $<HTMLDialogElement>('#kirim'), rahasia = $<HTMLTextAreaElement>('#rahasia'), ikutFoto = $<HTMLInputElement>('#ikut-foto'), bagiPNG = $('#bagi-png'), buat = $<HTMLButtonElement>('#buat'), hasil = $('#hasil'), kotakTautan = $<HTMLInputElement>('#tautan'); let berkasPNG: File | null = null, tautanJadi = { isi: '', url: '' };
 const tautanPanjang = () => location.origin.replace('null', '') + (location.protocol === 'file:' ? location.href.split('#')[0] : '/kartu-ucapan/') + kemas(d, foto, rahasia.value, ikutFoto.checked);
 const cap = () => JSON.stringify([d, rahasia.value, ikutFoto.checked, foto.map((f) => !!f)]);
@@ -349,7 +393,7 @@ const tampilTautan = (ada: boolean, ket = '') => { hasil.hidden = !ada; buat.hid
 const KET = `Kartu beserta fotonya disimpan ${UMUR_HARI} hari di server kami, lalu terhapus sendiri. Siapa pun yang memegang tautannya bisa membukanya.`;
 const periksa = () => { const sama = tautanJadi.isi === cap(); tampilTautan(sama, sama ? '' : KET); };
 $('#buka-kirim').addEventListener('click', async () => {
-  selesaiKetik(); setPilih(null); $('#baris-foto').hidden = !d.layers.some((l) => l.k === 'f' && foto[l.slot!]); periksa(); dialog.showModal();
+  hentikan(); selesaiKetik(); setPilih(null); $('#baris-foto').hidden = !d.layers.some((l) => l.k === 'f' && foto[l.slot!]); periksa(); dialog.showModal();
   berkasPNG = null; bagiPNG.hidden = true;
   if (navigator.canShare) { const f = new File([await jadiPNG(d, foto)], namaBerkas(), { type: 'image/png' }); if (navigator.canShare({ files: [f] })) { berkasPNG = f; bagiPNG.hidden = false; } }
 });
@@ -371,13 +415,14 @@ $('#coba').addEventListener('click', async () => {
   const q = (await buka(kemas(d, foto, rahasia.value, false)))!; if (ikutFoto.checked) { q.foto = foto; q.d.potong = JSON.parse(JSON.stringify(d.potong)); } dialog.close();
   (await import('./penerima')).putar(q, () => { document.body.dataset.mode = 'studio'; ukurKanvas(); });
 });
+$('#ke-unduh').addEventListener('click', () => { dialog.close(); bukaUnduh(); });
 $('#tutup-kirim').addEventListener('click', () => dialog.close()); dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
 
 // ---------- mulai ----------
 export function mulai(balas?: { dari: string; untuk: string; momen: Momen } | null) {
   document.body.dataset.mode = 'studio';
   if (balas) { d = dokBaru(balas.momen); d.f.dari = balas.dari; d.f.untuk = balas.untuk; }
-  else try { const s = JSON.parse(localStorage.getItem(SIMPAN) ?? ''); if (TEMA[s.tpl] && PALET[s.pal] && s.layers?.length && s.f && s.potong) { d = s; hurufDipakai(d); } } catch { d = dokBaru(); }
+  else try { const s = JSON.parse(localStorage.getItem(SIMPAN) ?? ''); if (TEMA[s.tpl] && PALET[s.pal] && s.layers?.length && s.f && s.potong) { d = s; if (d.suara && !SUARA[d.suara]) d.suara = ''; if (!JENIS[d.anim]) d.anim = 'urut'; hurufDipakai(d); } } catch { d = dokBaru(); }
   golongan(TEMA[d.tpl].gol ?? 'lawas'); if (d.layers.length) segarkan(); else susun(); catat();
   new ResizeObserver(ukurKanvas).observe(area);
 }

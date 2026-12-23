@@ -1,4 +1,5 @@
-import { ISI, MOMEN_AWAL, type Momen } from './config';
+import type { Jenis } from './gerak';
+import { ISI, MOMEN_AWAL, SUARA_AWAL, type Momen } from './config';
 
 export const W = 1080;
 export const tinggi = (d: Doc) => (d.rasio === '916' ? 1920 : 1350);
@@ -46,11 +47,11 @@ export interface Layer {
 export interface Potong { x: number; y: number; z: number }
 export interface Doc {
   momen: Momen; tpl: string; pal: string; rasio: '45' | '916';
-  olah: Olah; f: Isi; potong: Potong[]; layers: Layer[];
+  olah: Olah; /** cara tulisan masuk di kartu bertautan */ anim: Jenis; /** kunci SUARA; kosong berarti tanpa suara */ suara: string; f: Isi; potong: Potong[]; layers: Layer[];
 }
 
 export const dokBaru = (momen: Momen = MOMEN_AWAL): Doc => ({
-  momen, tpl: 'langit', pal: 'laguna', rasio: '45', olah: 'cerah', f: { ...ISI[momen] },
+  momen, tpl: 'langit', pal: 'laguna', rasio: '45', olah: 'cerah', anim: 'urut', suara: SUARA_AWAL[momen], f: { ...ISI[momen] },
   potong: [0, 1, 2].map(() => ({ x: 0.5, y: 0.5, z: 1 })), layers: [],
 });
 

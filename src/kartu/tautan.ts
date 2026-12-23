@@ -1,7 +1,8 @@
 // Dua cara mengirim: tautan pendek /k/ID (kartu dan foto jernih disimpan sementara di server),
 // dan cadangan #k=... yang memuat semuanya di alamat, dipakai bila server tidak tersedia.
-import { KUTIPAN } from './config';
+import { KUTIPAN, SUARA } from './config';
 import { isiPenuh, kanvas, muatFoto } from './gambar';
+import { JENIS, type Jenis } from './gerak';
 import type { Foto } from './lukis';
 import { dokBaru, jepit, milikUser, PALET, type Doc, type Isi, type Kunci, type Layer, type Olah } from './model';
 import { STIKER } from './stiker';
@@ -55,7 +56,7 @@ export function kemas(d: Doc, foto: Foto, rahasia: string, denganFoto: boolean) 
     if (milikUser(l)) punya.push(l.k === 's' ? [l.stiker, ...pos] : ['', ...pos, l.text, l.font, b(l.w!), l.size, l.warna, l.label ? 1 : 0]);
     else { const a = asli.get(l.id); asli.delete(l.id); if (a && (Math.abs(a.x - l.x) > 0.5 || Math.abs(a.y - l.y) > 0.5 || Math.abs(a.r - l.r) > 0.001 || Math.abs(a.s - l.s) > 0.005)) geser.push([l.id, ...pos]); }
   }
-  const o: Record<string, unknown> = { m: d.momen === 'lebaran' ? 1 : 0, t: d.tpl, p: d.pal, r: d.rasio, o: d.olah, f: KUNCI.map((k) => d.f[k]) };
+  const o: Record<string, unknown> = { m: d.momen === 'lebaran' ? 1 : 0, t: d.tpl, p: d.pal, r: d.rasio, o: d.olah, a: d.anim, s: d.suara, f: KUNCI.map((k) => d.f[k]) };
   if (geser.length) o.g = geser; if (punya.length) o.u = punya; if (asli.size) o.h = [...asli.keys()];
   let ekor = '';
   if (rahasia.trim()) o.x = rahasia.trim();
@@ -97,6 +98,8 @@ export async function buka(hash: string): Promise<Kiriman | null> {
     const angka = (v: unknown, a: number, z: number, asal: number) => (typeof v === 'number' && isFinite(v) ? jepit(v, a, z) : asal);
     d.tpl = pilih(o.t, TEMA, d.tpl); d.pal = pilih(o.p, PALET, d.pal); d.rasio = o.r === '916' ? '916' : '45';
     d.olah = pilih<Olah>(o.o, { asli: 1, pudar: 1, tinta: 1, koran: 1, sinema: 1, cerah: 1, mono: 1 }, 'tinta');
+    d.suara = pilih(o.s, SUARA, '');
+    d.anim = pilih<Jenis>(o.a, JENIS, 'urut');
     KUNCI.forEach((k, i) => ((d.f as Isi)[k] = teks(o.f?.[i])));
     const pos = (l: Layer, a: unknown[]) => { l.x = angka(a[0], -400, 1500, l.x); l.y = angka(a[1], -400, 2400, l.y); l.r = angka(a[2], -99, 99, l.r); l.s = angka(a[3], 0.2, 5, l.s); return l; };
     const buang = new Set(Array.isArray(o.h) ? o.h : []);

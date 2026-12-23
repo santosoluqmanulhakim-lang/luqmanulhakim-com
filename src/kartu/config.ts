@@ -21,7 +21,7 @@ export const ISI = {
   },
   ramadhan: {
     judul: 'Marhaban ya Ramadhan',
-    pesan: 'Semoga dimudahkan puasanya, dilapangkan waktunya, dan diterima amalnya. Maafkan salah kami sebelum bulan ini dimulai.',
+    pesan: 'Waktu berlalu, rindu pun bertemu. Selamat datang bulan penuh ampunan.',
     dari: 'Keluarga di rumah',
     untuk: 'Kamu sekeluarga',
     asal: "Sya'ban",
@@ -38,12 +38,21 @@ export const KUTIPAN: Record<Momen, string[]> = {
     'Semoga Allah menerima puasa, shalat, dan sedekah kita, lalu mempertemukan kita lagi dengan Ramadhan.',
   ],
   ramadhan: [
-    'Semoga dimudahkan puasanya dan diterima amalnya.',
+    'Semoga dimudahkan puasanya, dilapangkan waktunya, dan diterima amalnya. Maafkan salah kami sebelum bulan ini dimulai.',
     'Mohon maaf lahir dan batin. Mari masuk Ramadhan dengan hati yang lebih ringan.',
     'Semoga sahurnya tidak kesiangan dan tilawahnya tidak ketinggalan.',
     'Selamat berpuasa. Semoga lelahnya bernilai ibadah.',
   ],
 };
+
+/** Suara kartu. Menambah suara: taruh NAMA.mp3 (untuk kartu) dan NAMA.aac (untuk video) di public/kartu-suara/,
+ * lalu tambahkan satu baris di sini. Berkas .aac: ffmpeg -i NAMA.mp3 -ac 1 -ar 44100 -c:a aac -b:a 96k -f adts NAMA.aac */
+export const SUARA: Record<string, { nama: string; berkas: string; momen: Momen }> = {
+  ramadhan: { nama: 'Ramadhan', berkas: '/kartu-suara/ramadhan.mp3', momen: 'ramadhan' },
+  takbir: { nama: 'Takbir', berkas: '/kartu-suara/takbir.mp3', momen: 'lebaran' },
+};
+/** Suara bawaan tiap momen; kosong berarti tanpa suara. */
+export const SUARA_AWAL: Record<Momen, string> = { ramadhan: 'ramadhan', lebaran: 'takbir' };
 
 export const TIKET = {
   lebaran: { jenis: 'Tiket mudik', nomor: `ID ${TAHUN}`, baris: [['Berangkat', "Ba'da shalat Id"], ['Kursi', 'Ruang tamu'], ['Bagasi', 'Rindu, 1 koper']] },

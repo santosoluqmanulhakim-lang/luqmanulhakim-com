@@ -6,7 +6,9 @@ import { tinggi, W, type Doc, type Huruf, type Layer, type Olah, type Palet } fr
 import { bintang8, STIKER } from './stiker';
 import { fontCss, tata, tulis } from './teks';
 
-interface Tema { /** kelompok; tanpa isi berarti cetak lawas */ gol?: 'modern' | 'sinema'; pal: string; olah: Olah; font: Huruf[]; layers: (d: Doc) => Layer[]; alas: (x: Ctx, d: Doc, p: Palet) => void; /** digambar di atas foto, di bawah tulisan */ atas?: (x: Ctx, d: Doc, p: Palet) => void }
+interface Tema { /** kelompok; tanpa isi berarti cetak lawas */ gol?: 'modern' | 'sinema'; pal: string; olah: Olah; font: Huruf[]; layers: (d: Doc) => Layer[]; alas: (x: Ctx, d: Doc, p: Palet) => void; /** digambar di atas foto, di bawah tulisan */ atas?: (x: Ctx, d: Doc, p: Palet) => void;
+  /** hiasan yang bergerak; t = detik, 0 untuk gambar diam. Urutan: alas, hidup, tengah, foto, atas, atasHidup, tulisan */
+  hidup?: (x: Ctx, d: Doc, p: Palet, t: number) => void; tengah?: (x: Ctx, d: Doc, p: Palet) => void; atasHidup?: (x: Ctx, d: Doc, p: Palet, t: number) => void }
 type T = Partial<Layer>;
 const L = (id: string, k: Layer['k'], x: number, y: number, o: T = {}): Layer => ({ id, k, x, y, r: 0, s: 1, ...o });
 
@@ -47,6 +49,13 @@ const kode = (kota: string) => {
   return (k.length >= 3 ? k : h + 'XXX').slice(0, 3);
 };
 
+/** Hiasan rumit digambar sekali lalu dipakai ulang di tiap bingkai animasi. */
+const cetakan = new Map<string, HTMLCanvasElement>();
+function cetak(x: Ctx, kunci: string, w: number, h: number, a: number, b: number, f: (y: Ctx) => void) {
+  const m = x.getTransform(), k = Math.min(1.5, Math.max(0.2, Math.ceil(Math.hypot(m.a, m.b) * 5) / 5)), id = kunci + '|' + k; let c = cetakan.get(id);
+  if (!c) { if (cetakan.size > 60) cetakan.clear(); c = kanvas(w * k, h * k); const y = c.getContext('2d')!; y.scale(k, k); y.translate(w / 2, h / 2); f(y); cetakan.set(id, c); }
+  x.drawImage(c, a - w / 2, b - h / 2, w, h);
+}
 /** Lintasan bentuk potongan foto, berpusat di titik nol. */
 export function bentukPotong(x: Ctx, b: Layer['bentuk'], w: number, h: number) {
   x.beginPath();
@@ -77,17 +86,23 @@ export const TEMA: Record<string, Tema> = {
     },
     alas(x, d, p) {
       const H = tinggi(d), S = d.rasio === '916', g = x.createLinearGradient(0, 0, 0, H * 0.75); g.addColorStop(0, p.alas); g.addColorStop(1, campur(p.alas, '#ffffff', 0.62)); x.fillStyle = g; x.fillRect(0, 0, W, H);
-      const c = rgb(campur(p.alas, '#ffffff', 0.45)).join(','); awan(x, 120, S ? 700 : 480, 0.95, 5, c); awan(x, 985, S ? 520 : 360, 0.85, 9, c); awan(x, 960, S ? 1130 : 770, 0.8, 14, c);
-      const w = S ? 760 : 640, h = S ? 880 : 640, y = (S ? 330 : 176) + h / 2; x.save(); x.translate(540, y); bayang(x, 46, 20, 0.2); x.fillStyle = '#ffffff'; bentukPotong(x, 'lengkung', w + 44, h + 44); x.fill(); tanpaBayang(x); x.restore();
+    },
+    hidup(x, d, p, t) {
+      const S = d.rasio === '916', c = rgb(campur(p.alas, '#ffffff', 0.45)).join(',');
+      ([[120, S ? 700 : 480, 0.95, 5], [985, S ? 520 : 360, 0.85, 9], [960, S ? 1130 : 770, 0.8, 14]] as const).forEach(([a, b, s, n], i) => cetak(x, `awan|${d.pal}|${n}`, 620, 420, a + Math.sin(t * 0.22 + i * 2.1) * 46 - Math.sin(i * 2.1) * 46, b, (y) => awan(y, 0, 70, s, n, c)));
+      // untaian hiasan berayun dari pangkal talinya
+      const tali = (a: number, pj: number, i: number, f: () => void) => { x.save(); x.translate(a, -10); x.rotate((Math.sin(t * 1.25 + i * 1.7) - Math.sin(i * 1.7) * Math.exp(-t)) * 0.075 * Math.min(1, t)); garis(x, 0, 0, 0, pj + 10, 4, '#ffffff'); x.translate(0, pj + 10); f(); x.restore(); };
+      const k = S ? 1.7 : 1, sk = (id: string, s: number) => () => cetak(x, `gantung|${id}|${d.pal}`, 230, 240, 0, 74 * s, (y) => { y.scale(s, s); bayang(y, 10, 6, 0.16); STIKER[id].g(y, p); });
+      const bt = (c: string, R: number) => () => { x.translate(0, R); x.fillStyle = c; x.beginPath(); bintang8(x, R); x.fill(); x.fillStyle = '#ffffff'; x.beginPath(); x.arc(0, 0, R * 0.3, 0, 7); x.fill(); };
+      tali(92, 120 * k, 0, sk('ketupat', 0.92)); tali(196, 52 * k, 1, bt(p.alas2, 34)); tali(884, 46 * k, 2, bt(p.spot, 34)); tali(988, 104 * k, 3, sk('lentera', 0.92)); if (S) { tali(400, 90, 4, bt(p.spot, 30)); tali(690, 120, 5, bt(p.alas2, 30)); }
+    },
+    tengah(x, d) {
+      const H = tinggi(d), S = d.rasio === '916', w = S ? 760 : 640, h = S ? 880 : 640, y = (S ? 330 : 176) + h / 2; x.save(); x.translate(540, y); bayang(x, 46, 20, 0.2); x.fillStyle = '#ffffff'; bentukPotong(x, 'lengkung', w + 44, h + 44); x.fill(); tanpaBayang(x); x.restore();
       // gumpalan awan putih tempat tulisan
       const y0 = H - (S ? 640 : 480); x.fillStyle = '#ffffff'; const r = acak(23); bayang(x, 30, -6, 0.08); x.beginPath(); x.rect(-20, y0 + 40, W + 40, H); for (let X = -30; X < W + 60; X += 92) { const R = 62 + r() * 42; x.moveTo(X + R, y0 + 52); x.arc(X, y0 + 52, R, 0, 7); } x.fill(); tanpaBayang(x);
       x.fillStyle = '#ffffff'; x.fillRect(0, y0 + 60, W, H);
-      // untaian hiasan
-      const tali = (a: number, pj: number, f: () => void) => { garis(x, a, -10, a, pj, 4, '#ffffff'); x.save(); x.translate(a, pj); f(); x.restore(); };
-      const k = S ? 1.7 : 1, sk = (id: string, s: number) => () => { x.translate(0, 74 * s); x.scale(s, s); bayang(x, 10, 6, 0.16); STIKER[id].g(x, p); tanpaBayang(x); }, bt = (c: string, R: number) => () => { x.translate(0, R); x.fillStyle = c; x.beginPath(); bintang8(x, R); x.fill(); x.fillStyle = '#ffffff'; x.beginPath(); x.arc(0, 0, R * 0.3, 0, 7); x.fill(); };
-      tali(92, 120 * k, sk('ketupat', 0.92)); tali(196, 52 * k, bt(p.alas2, 34)); tali(884, 46 * k, bt(p.spot, 34)); tali(988, 104 * k, sk('lentera', 0.92)); if (S) { tali(400, 90, bt(p.spot, 30)); tali(690, 120, bt(p.alas2, 30)); }
     },
-    atas(x, d, p) { const S = d.rasio === '916', H = tinggi(d); x.fillStyle = p.alas2; for (const [a, b, r] of [[120, H - (S ? 130 : 92), 27], [960, H - (S ? 130 : 92), 27]]) { x.save(); x.translate(a, b); x.beginPath(); bintang8(x, r); x.fill(); x.restore(); } },
+    atasHidup(x, d, p, t) { const y = tinggi(d) - (d.rasio === '916' ? 130 : 92); x.fillStyle = p.alas2; for (const a of [120, 960]) { x.save(); x.translate(a, y); x.rotate(t * (a > 500 ? -0.7 : 0.7)); x.beginPath(); bintang8(x, 27); x.fill(); x.restore(); } },
   },
 
   blok: {
@@ -106,10 +121,14 @@ export const TEMA: Record<string, Tema> = {
       const H = tinggi(d), u = kotakBlok(d), t2 = (u.f - 20) / 2; x.fillStyle = p.paper; x.fillRect(0, 0, W, H);
       const ub = (a: number, b: number, w: number, h: number, c: string) => { x.fillStyle = c; x.beginPath(); x.roundRect(a, b, w, h, 46); x.fill(); };
       ub(716, 36, 328, t2, p.alas2); ub(716, 56 + t2, 328, t2, p.spot); ub(36, u.y1, 1008, u.j, p.alas); ub(36, u.y2, 660, u.p, campur(p.alas2, '#ffffff', 0.66)); ub(716, u.y2, 328, u.p, p.ink);
-      x.save(); x.translate(880, 36 + t2 / 2); x.fillStyle = p.paper; x.beginPath(); x.arc(-6, 0, 112, 0.62, 5.66); x.arc(39, 0, 81, 5.4, 0.88, true); x.fill(); x.translate(62, -4); x.fillStyle = p.alas; x.beginPath(); bintang8(x, 33); x.fill(); x.restore();
-      x.save(); x.beginPath(); x.roundRect(716, 56 + t2, 328, t2, 46); x.clip(); x.translate(880, 56 + t2 * 1.5); x.fillStyle = campur(p.spot, '#ffffff', 0.22); for (let i = 0; i < 8; i++) { x.rotate(Math.PI / 4); x.beginPath(); x.moveTo(0, 0); x.lineTo(-90, -420); x.lineTo(90, -420); x.fill(); } x.scale(1.5, 1.5); STIKER.ketupat.g(x, p); x.restore();
       x.save(); x.beginPath(); x.roundRect(36, u.y1, 1008, u.j, 46); x.clip(); x.fillStyle = campur(p.alas, '#ffffff', 0.38); x.beginPath(); x.arc(985, u.y1 + u.j, u.j * 0.62, 0, 7); x.fill(); x.fillStyle = p.spot; x.beginPath(); x.arc(985, u.y1 + u.j, u.j * 0.38, 0, 7); x.fill(); x.restore();
       teks(x, 'dari', 'jost', 25, 764, u.y2 + u.p * 0.21, p.alas); teks(x, 'untuk', 'jost', 25, 764, u.y2 + u.p * 0.63, p.alas);
+    },
+    hidup(x, d, p, t) {
+      const u = kotakBlok(d), t2 = (u.f - 20) / 2;
+      x.save(); x.translate(880, 36 + t2 / 2); x.rotate(Math.sin(t * 0.9) * 0.09); x.fillStyle = p.paper; x.beginPath(); x.arc(-6, 0, 112, 0.62, 5.66); x.arc(39, 0, 81, 5.4, 0.88, true); x.fill(); x.translate(62, -4); x.rotate(t * 0.8); x.fillStyle = p.alas; x.beginPath(); bintang8(x, 33); x.fill(); x.restore();
+      x.save(); x.beginPath(); x.roundRect(716, 56 + t2, 328, t2, 46); x.clip(); x.translate(880, 56 + t2 * 1.5); x.save(); x.rotate(t * 0.22); x.fillStyle = campur(p.spot, '#ffffff', 0.22); for (let i = 0; i < 8; i++) { x.rotate(Math.PI / 4); x.beginPath(); x.moveTo(0, 0); x.lineTo(-90, -420); x.lineTo(90, -420); x.fill(); } x.restore();
+      x.rotate(Math.sin(t * 1.3) * 0.1); cetak(x, `ketupat|${d.pal}`, 320, 340, 0, 0, (y) => { y.scale(1.5, 1.5); STIKER.ketupat.g(y, p); }); x.restore();
     },
   },
 
@@ -126,10 +145,16 @@ export const TEMA: Record<string, Tema> = {
       ];
     },
     alas(x, d, p) {
-      const H = tinggi(d), S = d.rasio === '916', cy = S ? 590 : 425, R = S ? 940 : 740; x.fillStyle = p.alas; x.fillRect(0, 0, W, H);
-      x.save(); x.translate(540, cy); x.fillStyle = campur(p.alas, '#ffffff', 0.3); for (let i = 0; i < 16; i++) { x.rotate(Math.PI / 8); x.beginPath(); x.moveTo(0, 0); x.lineTo(-215, -2200); x.lineTo(215, -2200); x.fill(); } x.restore();
-      x.save(); x.translate(540, cy); x.save(); x.rotate(0.13); x.translate(16, 18); x.fillStyle = p.alas2; bentukPotong(x, 'kembang', R + 74, R + 74); x.fill(); x.restore(); x.fillStyle = '#ffffff'; bentukPotong(x, 'kembang', R + 34, R + 34); x.fill(); x.restore();
-      const r = acak(37); for (let i = 0; i < 64; i++) { const a = r() * W, b = r() * H, q = Math.hypot(a - 540, b - cy); if (q < R / 2 + 60 || (b > H - (S ? 830 : 540) && a > 50 && a < 1030)) continue; x.save(); x.translate(a, b); x.rotate(r() * 6); x.fillStyle = [p.spot, p.alas2, '#ffffff', p.ink][i % 4]; x.beginPath(); if (i % 3 === 0) bintang8(x, 17); else if (i % 3 === 1) x.roundRect(-19, -6, 38, 12, 6); else x.arc(0, 0, 9, 0, 7); x.fill(); x.restore(); }
+      x.fillStyle = p.alas; x.fillRect(0, 0, W, tinggi(d));
+    },
+    hidup(x, d, p, t) {
+      const H = tinggi(d), S = d.rasio === '916', cy = S ? 590 : 425, R = S ? 940 : 740;
+      x.save(); x.translate(540, cy); x.save(); x.rotate(t * 0.07); x.fillStyle = campur(p.alas, '#ffffff', 0.3); for (let i = 0; i < 16; i++) { x.rotate(Math.PI / 8); x.beginPath(); x.moveTo(0, 0); x.lineTo(-215, -2200); x.lineTo(215, -2200); x.fill(); } x.restore();
+      x.rotate(0.13 + t * 0.16); x.fillStyle = p.alas2; bentukPotong(x, 'kembang', R + 88, R + 88); x.fill(); x.restore();
+      const r = acak(37); for (let i = 0; i < 64; i++) { const a = r() * W, b = r() * H, q = Math.hypot(a - 540, b - cy); if (q < R / 2 + 60 || (b > H - (S ? 830 : 540) && a > 50 && a < 1030)) continue; x.save(); x.translate(a, b + Math.sin(t * 1.1 + i) * 9 - Math.sin(i) * 9); x.rotate(r() * 6 + t * (i & 1 ? 0.6 : -0.6)); x.fillStyle = [p.spot, p.alas2, '#ffffff', p.ink][i % 4]; x.beginPath(); if (i % 3 === 0) bintang8(x, 17); else if (i % 3 === 1) x.roundRect(-19, -6, 38, 12, 6); else x.arc(0, 0, 9, 0, 7); x.fill(); x.restore(); }
+    },
+    tengah(x, d, p) {
+      const H = tinggi(d), S = d.rasio === '916', cy = S ? 590 : 425, R = S ? 940 : 740; x.save(); x.translate(540, cy); x.fillStyle = '#ffffff'; bentukPotong(x, 'kembang', R + 34, R + 34); x.fill(); x.restore();
       const y = H - (S ? 130 : 72); x.fillStyle = p.spot; x.beginPath(); x.roundRect(60, y - 36, 450, 72, 36); x.fill(); x.fillStyle = '#ffffff'; x.beginPath(); x.roundRect(570, y - 36, 450, 72, 36); x.fill();
     },
   },
@@ -147,11 +172,11 @@ export const TEMA: Record<string, Tema> = {
       ];
     },
     alas(x, d, p) { x.fillStyle = p.alas; x.fillRect(0, 0, W, tinggi(d)); },
-    atas(x, d, p) {
+    atasHidup(x, d, p, t) {
       const H = tinggi(d), S = d.rasio === '916', h = S ? 1290 : 880;
       const om = (y: number, a: number, f: number, q: number, c: string) => { x.fillStyle = c; x.beginPath(); x.moveTo(0, H); for (let X = 0; X <= W; X += 6) x.lineTo(X, y + Math.sin(X * f + q) * a); x.lineTo(W, H); x.fill(); };
-      om(h - 118, 30, 0.0075, 0.4, '#ffffff'); om(h - 92, 30, 0.0075, 0.75, p.alas2); om(h - 58, 28, 0.0075, 1.15, p.alas);
-      x.save(); x.translate(900, H - (S ? 250 : 188)); x.fillStyle = p.alas2; bentukPotong(x, 'kembang', 290, 290); x.fill(); x.restore(); teks(x, 'dari', 'jost', 25, 900, H - (S ? 306 : 244), p.ink, 'center');
+      om(h - 118, 30, 0.0075, 0.4 + t * 0.55, '#ffffff'); om(h - 92, 30, 0.0075, 0.75 + t * 0.7, p.alas2); om(h - 58, 28, 0.0075, 1.15 + t * 0.85, p.alas);
+      x.save(); x.translate(900, H - (S ? 250 : 188)); x.rotate(t * 0.25); x.fillStyle = p.alas2; bentukPotong(x, 'kembang', 290, 290); x.fill(); x.restore(); teks(x, 'dari', 'jost', 25, 900, H - (S ? 306 : 244), p.ink, 'center');
     },
   },
 
@@ -253,6 +278,11 @@ export const TEMA: Record<string, Tema> = {
       const c = kanvas(W / 2, H / 2), y = c.getContext('2d')!; y.scale(0.5, 0.5); hilal(y, 540, cy, R, 2.25, 0.13, campur(p.paper, p.spot, 0.12));
       x.globalCompositeOperation = 'screen'; for (const [b, a] of [[60, 0.95], [22, 0.75], [7, 0.6]]) { x.globalAlpha = a; x.drawImage(kabur(c, b), 0, 0, W, H); } x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; hilal(x, 540, cy, R, 2.25, 0.105, campur('#ffffff', p.spot, 0.08));
       serat(x, W, H, 0.055);
+    },
+    hidup(x, d, _p, t) {
+      const S = d.rasio === '916', cy = S ? 640 : 415, R = S ? 370 : 292, r = acak(58); x.fillStyle = '#ffffff';
+      for (let i = 0; i < 26; i++) { const a = r() * W, b = r() * cy * 1.55, q = r() * 6; if (Math.hypot(a - 540, b - cy) < R + 24) continue; x.globalAlpha = 0.45 + 0.45 * Math.sin(t * 1.6 + q); x.save(); x.translate(a, b); x.beginPath(); for (let k = 0; k < 8; k++) { const z = k & 1 ? 1.6 : 7, w = (k * Math.PI) / 4; x[k ? 'lineTo' : 'moveTo'](Math.cos(w) * z, Math.sin(w) * z); } x.fill(); x.restore(); }
+      x.globalAlpha = 1;
     },
   },
 

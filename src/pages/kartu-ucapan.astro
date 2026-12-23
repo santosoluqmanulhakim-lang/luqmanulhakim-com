@@ -3,7 +3,8 @@
 // Sengaja tidak memakai Layout.astro: laman ini satu layar penuh seperti aplikasi.
 import '../kartu/kartu.css';
 import BreadcrumbJsonLd from '../components/BreadcrumbJsonLd.astro';
-import { KUTIPAN, PENERBIT, TAHUN, type Momen } from '../kartu/config';
+import { KUTIPAN, PENERBIT, SUARA, TAHUN, type Momen } from '../kartu/config';
+import { JENIS } from '../kartu/gerak';
 import { PALET } from '../kartu/model';
 
 const judul = `Kartu Ucapan Ramadhan dan Idul Fitri ${TAHUN} H`;
@@ -14,7 +15,7 @@ const og = new URL('/kartu-ucapan-og.jpg', Astro.site);
 const TEMA = [['modern', 'langit', 'Langit cerah', 'Foto dalam jendela di atas awan'], ['modern', 'blok', 'Blok warna', 'Kotak-kotak warna penuh'], ['modern', 'kembang', 'Kembang', 'Foto berbingkai kelopak'], ['modern', 'ombak', 'Ombak', 'Foto lebar tanpa tertutup tulisan'], ['modern', 'galeri', 'Galeri', 'Putih bersih, foto jadi pusatnya'], ['sinema', 'sinema', 'Adegan film', 'Foto penuh dengan teks terjemahan'], ['sinema', 'triptik', 'Tiga adegan', 'Tiga foto lebar, satu cerita'], ['sinema', 'poster', 'Poster film', 'Lengkap dengan kredit keluarga'], ['sinema', 'cahaya', 'Hilal', 'Tanpa foto pun jadi'], ['lawas', 'tiket', 'Tiket perjalanan', 'Kode kota mengikuti nama kota'], ['lawas', 'koran', 'Koran pagi', 'Foto Anda jadi berita utama'], ['lawas', 'polaroid', 'Meja tamu', 'Tiga foto di atas taplak'], ['lawas', 'riso', 'Poster riso', 'Dua tinta, sabit dari dua bulatan'], ['lawas', 'struk', 'Struk warung', 'Maaf yang tak bisa ditukar']];
 const STIKER: [string, string, string?][] = [['ketupat', 'Ketupat'], ['kaleng', 'Kaleng rengginang'], ['nastar', 'Nastar'], ['sabit', 'Bulan sabit'], ['lentera', 'Lentera'], ['kurma', 'Kurma'], ['amplop', 'Amplop THR'], ['bintang', 'Bintang'], ['taqabbal', 'Taqabbalallah'], ['idmubarak', "'Id mubarak", 'lebaran'], ['ramadhanmubarak', 'Ramadhan mubarak', 'ramadhan'], ['capmaaf', 'Cap maaf'], ['lunas', 'Cap lunas'], ['prangko', 'Prangko'], ['selotip', 'Selotip'], ['klip', 'Klip kertas']];
 const momen: [Momen, string][] = [['ramadhan', 'Ramadhan'], ['lebaran', 'Idul Fitri']];
-const tab = [['gaya', 'Gaya'], ['foto', 'Foto'], ['stiker', 'Stiker'], ['teks', 'Teks']];
+const tab = [['gaya', 'Gaya'], ['foto', 'Foto'], ['stiker', 'Stiker'], ['teks', 'Teks'], ['gerak', 'Efek']];
 ---
 <!doctype html>
 <html lang="id">
@@ -43,7 +44,7 @@ const tab = [['gaya', 'Gaya'], ['foto', 'Foto'], ['stiker', 'Stiker'], ['teks', 
         <button id="awal" title="Mulai dari awal" aria-label="Mulai dari awal"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4.5 10a8 8 0 1 1-.5 5" /></svg></button>
         <button id="urung" title="Urungkan" aria-label="Urungkan"><svg viewBox="0 0 24 24"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3" /></svg></button>
         <button id="ulang" title="Ulangi" aria-label="Ulangi"><svg viewBox="0 0 24 24"><path d="M15 6l5 5-5 5M20 11H10a5 5 0 0 0 0 10h3" /></svg></button>
-        <button id="unduh" class="isi" aria-label="Unduh PNG"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></svg><span>Unduh PNG</span></button>
+        <button id="unduh" class="isi" aria-label="Unduh gambar atau video"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></svg><span>Unduh</span></button>
         <button id="buka-kirim" class="isi">Kirim</button>
       </header>
 
@@ -94,6 +95,13 @@ const tab = [['gaya', 'Gaya'], ['foto', 'Foto'], ['stiker', 'Stiker'], ['teks', 
           </div>
           <div class="kutipan"><h2>Pakai kalimat jadi</h2>{momen.flatMap(([m]) => KUTIPAN[m].map((q) => <button data-kutip data-saat={m}>{q}</button>))}</div>
         </div>
+
+        <div class="isi-laci" data-laci="gerak" hidden>
+          <div><h2>Cara tulisan masuk</h2><div class="pil">{Object.entries(JENIS).map(([v, n]) => <button data-anim data-v={v}>{n}</button>)}</div></div>
+          <div><h2>Suara</h2><div class="pil"><button data-suara data-v="">Tanpa suara</button>{Object.entries(SUARA).map(([v, q]) => <button data-suara data-v={v} data-saat={q.momen}>{q.nama}</button>)}</div></div>
+          <button id="coba-gerak" class="utama">Putar contoh</button>
+          <p>Gerakan dan suara muncul saat kartu dibuka lewat tautan. Stiker dan hiasan ikut bergerak pelan. PNG tetap berupa gambar diam.</p>
+        </div>
       </section>
 
       <dialog id="kirim" aria-labelledby="judul-kirim"><div class="kirim">
@@ -102,20 +110,33 @@ const tab = [['gaya', 'Gaya'], ['foto', 'Foto'], ['stiker', 'Stiker'], ['teks', 
         <div id="baris-foto"><input type="checkbox" id="ikut-foto" checked /><label for="ikut-foto">Sertakan foto di tautan</label><p>Tanpa centang, penerima melihat gambar bawaan tema.</p></div>
         <button id="buat" class="utama">Buat tautan</button>
         <div id="hasil" class="hasil" hidden><input id="tautan" readonly aria-label="Tautan kartu" /><div class="tombol2"><button id="salin" class="utama">Salin tautan</button><a id="lewat-wa" class="biasa" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a></div></div>
-        <div class="tombol2"><button id="coba" class="biasa penuh">Lihat yang diterima</button><button id="bagi-png" class="biasa penuh" hidden>Bagikan gambarnya saja</button></div>
+        <div class="tombol2"><button id="coba" class="biasa penuh">Lihat yang diterima</button><button id="bagi-png" class="biasa penuh" hidden>Bagikan gambarnya saja</button><button id="ke-unduh" class="biasa penuh">Jadikan video</button></div>
         <p id="panjang"></p>
+      </div></dialog>
+      <dialog id="unduhan" aria-labelledby="judul-unduh"><div class="kirim">
+        <header><h2 id="judul-unduh">Unduh kartu</h2><button id="tutup-unduh" class="tutup" aria-label="Tutup"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button></header>
+        <div class="hasil"><button id="unduh-png" class="utama">Gambar PNG</button><p>Gambar diam, paling tajam.</p></div>
+        <div class="hasil">
+          <button id="unduh-video" class="utama">Video MP4</button>
+          <div id="jalan-video" class="hasil" hidden><label for="maju">Membuat video, <span id="persen">0%</span></label><progress id="maju" max="1" value="0"></progress><p>Biarkan halaman ini terbuka sampai selesai.</p><button id="batal-video" class="biasa">Batalkan</button></div>
+          <div id="hasil-video" class="tombol2" hidden><button id="simpan-video" class="utama">Simpan video</button><button id="bagi-video" class="biasa">Bagikan video</button></div>
+          <p id="ket-video"></p>
+        </div>
       </div></dialog>
       <div id="kabar" role="status"></div>
     </main>
 
     <section id="penerima" aria-label="Kartu untuk Anda">
       <button id="keluar" aria-label="Tutup kartu"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+      <button id="putar-ulang" aria-label="Putar ulang animasi" title="Putar ulang" hidden><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4.500 10a8 8 0 1 1-.5 5" /></svg></button>
+      <button id="senyap" hidden><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" /><path class="nyala" d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11" /><path class="mati" d="M17 9.500l5 5M22 9.500l-5 5" /></svg></button>
       <div id="amplop">
         <div class="belakang kulit"></div>
         <canvas id="kartu-terima" role="img"></canvas>
         <div class="depan kulit"><svg viewBox="-50 -50 100 100" aria-hidden="true"><g fill="var(--k-spot)"><path d="M-33-33h66v66h-66z" /><path d="M-33-33h66v66h-66z" transform="rotate(45)" /></g><g fill="var(--k-paper)" transform="rotate(22.500) scale(.62)"><path d="M-33-33h66v66h-66z" /><path d="M-33-33h66v66h-66z" transform="rotate(45)" /></g><g fill="var(--k-ink)" transform="scale(.34)"><path d="M-33-33h66v66h-66z" /><path d="M-33-33h66v66h-66z" transform="rotate(45)" /></g></svg><span id="nama-terima"></span></div>
         <div id="tutup" class="kulit"></div>
       </div>
+      <p id="ket-suara" hidden>Kartu ini bersuara</p>
       <button id="buka-amplop" class="utama">Buka amplop</button>
       <div id="aksi-terima" hidden><button id="lihat-pesan" class="utama">Ada pesan di jendela</button><button id="balas" class="biasa">Balas dengan kartu</button></div>
       <div id="layar"><span>Untuk</span><span id="nama-layar"></span></div>

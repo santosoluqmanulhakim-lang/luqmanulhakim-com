@@ -1,5 +1,7 @@
 import type { Momen } from './config';
+import { rencana } from './gerak';
 import { lukis, siapkan } from './lukis';
+import { bunyikan, hentikan, senyapkan, siapkanSuara } from './suara';
 import { PALET, tinggi, W } from './model';
 import { bintang8 } from './stiker';
 import { TEMA } from './tema';
@@ -18,20 +20,36 @@ export async function putar(k: Kiriman, keluar: (balas: { dari: string; untuk: s
   const modern = TEMA[d.tpl].gol === 'sinema'; ruang.classList.toggle('modern', modern);
   $('#nama-terima').textContent = $('#nama-layar').textContent = d.f.untuk || 'Anda'; $('#layar').getAnimations().forEach((a) => a.cancel()); $('#buka-amplop').textContent = modern ? 'Buka kartu' : 'Buka amplop';
   for (const e of [kartu, ...amplop.querySelectorAll('*'), aksi, amplop]) e.getAnimations().forEach((a) => a.cancel());
-  $('#kaca').hidden = true; aksi.hidden = true; amplop.classList.remove('terbuka'); $<HTMLButtonElement>('#buka-amplop').disabled = false;
+  $('#kaca').hidden = true; aksi.hidden = true; $('#putar-ulang').hidden = true; amplop.classList.remove('terbuka'); $<HTMLButtonElement>('#buka-amplop').disabled = false;
+
+  const tombolSuara = $('#senyap'); let senyap = false; tombolSuara.hidden = !d.suara; siapkanSuara(d.suara); $('#ket-suara').hidden = !d.suara;
+  const tandaSuara = () => { tombolSuara.setAttribute('aria-pressed', String(senyap)); tombolSuara.title = senyap ? 'Nyalakan suara' : 'Matikan suara'; tombolSuara.setAttribute('aria-label', tombolSuara.title); };
+  tandaSuara(); tombolSuara.addEventListener('click', () => { senyap = !senyap; senyapkan(senyap); tandaSuara(); }, sinyal); sinyal.signal.addEventListener('abort', hentikan);
 
   const ukur = () => { const a = Math.min(innerWidth - 32, 460), t = innerHeight - 128, H = tinggi(d); return Math.min(a, (t * W) / H); };
   const lebar = ukur(), H = (lebar * tinggi(d)) / W, dpr = Math.min(devicePixelRatio || 1, 2.5);
   kartu.style.width = lebar + 'px'; kartu.style.height = H + 'px'; kartu.width = lebar * dpr; kartu.height = H * dpr;
-  await siapkan(d); lukis(kartu.getContext('2d')!, d, (lebar * dpr) / W, { foto });
+  await siapkan(d); if (sinyal.signal.aborted) return; if (tenang()) d.anim = 'diam';
+  const x = kartu.getContext('2d')!, sk = (lebar * dpr) / W, r = rencana(d, d.anim), gambar = (t: number) => lukis(x, d, sk, { foto, putar: { t, r } });
+  gambar(0); let jalan = 0;
+  /** Tulisan masuk pada laju penuh; setelah itu hiasan cukup 30 gambar per detik supaya hemat baterai. */
+  const mainkan = () => {
+    cancelAnimationFrame(jalan); if (d.anim === 'diam') return; let t = 0, lama = 0, sisa = 0;
+    const f = (w: number) => {
+      if (sinyal.signal.aborted) return; jalan = requestAnimationFrame(f); const dt = lama ? Math.min(60, w - lama) / 1000 : 0; lama = w;
+      if (!$('#kaca').hidden) return; t += dt; sisa += dt; if (t > r.usai && sisa < 0.03) return; sisa = 0; gambar(t);
+    };
+    jalan = requestAnimationFrame(f);
+  };
+  $('#putar-ulang').addEventListener('click', () => { mainkan(); bunyikan(d.suara); senyapkan(senyap); }, sinyal);
   kartu.setAttribute('aria-label', `Kartu dari ${d.f.dari}: ${d.f.judul}. ${d.f.pesan}`);
   const A = amplop.getBoundingClientRect(), s0 = Math.min((A.width * 0.88) / lebar, (A.height * 0.9) / H);
   kartu.style.transform = `translate(-50%,-50%) scale(${s0})`;
 
   if (modern) kartu.style.transform = 'translate(-50%,-50%)'; kartu.style.clipPath = modern ? 'inset(50% 0)' : ''; kartu.style.zIndex = '';
-  const selesai = () => { aksi.hidden = false; $('#lihat-pesan').hidden = !k.rahasia; main(aksi, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 }); (k.rahasia ? $('#lihat-pesan') : $('#balas')).focus({ preventScroll: true }); };
+  const selesai = () => { mainkan(); $('#putar-ulang').hidden = d.anim === 'diam' && !d.suara; aksi.hidden = false; $('#lihat-pesan').hidden = !k.rahasia; main(aksi, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 }); (k.rahasia ? $('#lihat-pesan') : $('#balas')).focus({ preventScroll: true }); };
   $('#buka-amplop').addEventListener('click', async () => {
-    $<HTMLButtonElement>('#buka-amplop').disabled = true;
+    $<HTMLButtonElement>('#buka-amplop').disabled = true; $('#ket-suara').hidden = true; bunyikan(d.suara); senyapkan(senyap);
     if (modern) {
       await main($('#layar'), [{ opacity: 1 }, { opacity: 0 }], { duration: 450 });
       await main(kartu, [{ clipPath: 'inset(50% 0)', transform: 'translate(-50%,-50%) scale(1.05)' }, { clipPath: 'inset(36% 0)', transform: 'translate(-50%,-50%) scale(1.04)', offset: 0.4 }, { clipPath: 'inset(0)', transform: 'translate(-50%,-50%) scale(1)' }], { duration: 1900, easing: 'cubic-bezier(.6,0,.15,1)' });
