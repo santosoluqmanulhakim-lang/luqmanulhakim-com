@@ -3,6 +3,8 @@ title: "Kurikulum Merdeka atau Tematik K13? Posisi Penerbit Luqmanulhakim untuk 
 publishedAt: 2026-12-18
 summary: "Status terbaru K13 dan Kurikulum Merdeka menurut Kemendikdasmen, pertimbangan sekolah dalam memilih bahan ajar, dan arah Penerbit Luqmanulhakim yang berfokus pada buku Kurikulum Merdeka mulai tahun pelajaran 2027/2028."
 category: "Info Sekolah"
+image: "/images/berita/kurikulum-merdeka-atau-tematik-k13.jpg"
+imageAlt: "Sampul buku Tematik K13 berdampingan dengan sampul buku Kurikulum Merdeka"
 draft: false
 ---
 

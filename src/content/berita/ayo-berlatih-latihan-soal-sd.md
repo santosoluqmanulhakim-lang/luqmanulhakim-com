@@ -3,6 +3,8 @@ title: "Ayo Berlatih: Latihan Soal SD Kelas 1–6 Gratis, Per Bab Sesuai Buku"
 publishedAt: 2026-12-21
 summary: "Latihan soal Matematika, IPAS, dan Bahasa Indonesia Kelas 1–6, disusun per bab dengan petunjuk dan pembahasan. Gratis dan tanpa login di latihan.luqmanulhakim.com."
 category: "Info Sekolah"
+image: "/images/berita/ayo-berlatih-latihan-soal-sd.jpg"
+imageAlt: "Laman latihan soal Ayo Berlatih dengan pilihan kelas dan sebuah pensil"
 draft: false
 ---
 

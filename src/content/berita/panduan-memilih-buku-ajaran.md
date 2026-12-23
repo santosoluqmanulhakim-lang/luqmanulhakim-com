@@ -3,6 +3,8 @@ title: "Panduan Memilih Buku Ajar untuk Sekolah Islam"
 publishedAt: 2026-12-18
 summary: "Enam hal yang perlu ditinjau sekolah Islam saat memilih buku ajar, dari kesesuaian kurikulum hingga akidah, Al-Qur’an dan Sunnah, serta akhlak karimah."
 category: "Panduan Sekolah"
+image: "/images/berita/panduan-memilih-buku-ajaran.jpg"
+imageAlt: "Sampul buku Anak Islam Belajar di samping daftar periksa enam hal dalam memilih buku"
 draft: false
 ---
 

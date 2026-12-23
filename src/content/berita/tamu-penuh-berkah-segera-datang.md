@@ -3,7 +3,7 @@ title: "Tamu yang Penuh Berkah Segera Datang"
 publishedAt: 2026-12-23
 summary: "Ramadhan 1448 H sudah dekat. Mari menyambutnya dengan menyebarkan semangat kebaikan, juga lewat kartu ucapan yang bisa dibuat gratis dari HP."
 category: "Ramadhan"
-image: "https://luqmanulhakim.com/kartu-ucapan-og.jpg"
+image: "/kartu-ucapan-og.jpg"
 imageAlt: "Contoh kartu ucapan Ramadhan dan Idul Fitri dengan berbagai tema"
 draft: false
 ---

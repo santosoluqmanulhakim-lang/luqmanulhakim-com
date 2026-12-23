@@ -24,7 +24,7 @@ const publishedDate = post.data.publishedAt.toLocaleDateString('id-ID', {
 <Layout
   title={`${post.data.title} — Berita & Info`}
   description={post.data.summary}
-  image={post.data.image}
+  image={post.data.image && new URL(post.data.image, Astro.site).toString()}
 >
   <Header />
   <main>

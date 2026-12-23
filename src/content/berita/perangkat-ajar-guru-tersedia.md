@@ -3,6 +3,8 @@ title: "Perangkat Ajar Guru Seri Anak Islam Belajar Kini Tersedia"
 publishedAt: 2026-12-22
 summary: "Prota, prosem, ATP, dan RPP disusun per bab dari buku Anak Islam Belajar. Contohnya bisa diunduh gratis, dan pembeli buku mendapat folder lengkap untuk tahun pelajaran 2027/2028."
 category: "Info Sekolah"
+image: "/images/berita/perangkat-ajar-guru-tersedia.jpg"
+imageAlt: "Map berisi prota, prosem, ATP, dan RPP yang disusun per bab sesuai buku"
 draft: false
 ---
 

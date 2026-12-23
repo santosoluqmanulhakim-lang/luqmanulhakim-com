@@ -3,6 +3,8 @@ title: "TKA Bukan Hanya Tentang Angka: Memaknai Perjalanan Belajar dengan Kacama
 publishedAt: 2026-12-18
 summary: "Pendaftaran TKA SD 2027 dibuka 6 Januari. TKA bukan penentu kelulusan dan hanya memotret dua mata pelajaran, jadi proses, kejujuran, dan adab belajar tetap yang utama. Coba latihan soal TKA SD di tka.luqmanulhakim.com."
 category: "Info Sekolah"
+image: "/images/berita/tka-bukan-hanya-tentang-angka.jpg"
+imageAlt: "Lembar jawaban dan pensil di samping tanaman yang sedang tumbuh"
 draft: false
 ---
 
