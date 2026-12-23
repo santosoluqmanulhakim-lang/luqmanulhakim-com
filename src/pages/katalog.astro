@@ -20,7 +20,7 @@ import {
 
 <Layout 
   title="Katalog Buku — Penerbit Luqmanulhakim"
-  description="Katalog seri Anak Islam Belajar: IPAS Kelas 3–6 Buku A dan B, Matematika serta Bahasa Indonesia Kelas 1–6 satu buku per kelas, dan Tematik. Terintegrasi nilai-nilai Islam."
+  description="Katalog seri Anak Islam Belajar: IPAS Kelas 3–6 Buku A dan B, Matematika serta Bahasa Indonesia Kelas 1–6 satu buku per kelas. Tersedia juga Tematik K13. Terintegrasi nilai-nilai Islam."
   image={new URL("/katalog-og.jpg", Astro.site).toString()}
 >
   <Header />
@@ -169,11 +169,12 @@ import {
       <div class="seri-divider"></div>
 
       <!-- ====== SERI TEMATIK ====== -->
-      <div class="seri-section">
+      <div class="seri-section" id="tematik">
         <div class="seri-header">
           <div class="seri-label">Seri Tematik</div>
-          <h2 class="seri-title">Tematik — Versi Kurikulum Merdeka</h2>
-          <p class="seri-desc">Buku tematik islami untuk Kelas 1–4, semester 1 dan 2.</p>
+          <h2 class="seri-title">Tematik — Kurikulum 2013 (K13)</h2>
+          <p class="seri-desc">Buku tematik islami untuk Kelas 1–4, semester 1 dan 2, bagi sekolah yang masih memakai K13.
+            Untuk Kurikulum Merdeka, tersedia <a href="/buku-kumer/">buku per mata pelajaran</a>.</p>
         </div>
 
         {kelasTematik.map((kelas) => (
@@ -181,7 +182,7 @@ import {
             <div class="kelas-header" data-toggle>
               <div class="kelas-title-wrap">
                 <span class="kelas-badge tematik">Kelas {kelas}</span>
-                <span class="kelas-sub">Tematik · Semester 1 & 2</span>
+                <span class="kelas-sub">Tematik K13 · Semester 1 & 2</span>
               </div>
               <span class="kelas-arrow">▼</span>
             </div>
@@ -202,10 +203,10 @@ import {
                     </div>
                   </div>
                   <div class="buku-info">
-                    <div class="mapel-tag tematik">Tematik</div>
+                    <div class="mapel-tag tematik">Tematik K13</div>
                     <div class="buku-judul">Anak Islam Belajar Tematik {kelas}A</div>
                     <div class="buku-meta">Kelas {kelas} · Semester 1</div>
-                    <div class="buku-desc">Buku tematik islami terintegrasi 3 mapel utama yang disesusikan dengan kurikulum merdeka berbasis nilai-nilai Islam.</div>
+                    <div class="buku-desc">Buku tematik K13 yang memadukan 3 mapel utama, berbasis nilai-nilai Islam.</div>
                   </div>
                 </div>
               </div>
@@ -225,10 +226,10 @@ import {
                     </div>
                   </div>
                   <div class="buku-info">
-                    <div class="mapel-tag tematik">Tematik</div>
+                    <div class="mapel-tag tematik">Tematik K13</div>
                     <div class="buku-judul">Anak Islam Belajar Tematik {kelas}B</div>
                     <div class="buku-meta">Kelas {kelas} · Semester 2</div>
-                    <div class="buku-desc">Buku tematik islami terintegrasi 3 mapel utama yang disesusikan dengan kurikulum merdeka berbasis nilai-nilai Islam.</div>
+                    <div class="buku-desc">Buku tematik K13 yang memadukan 3 mapel utama, berbasis nilai-nilai Islam.</div>
                   </div>
                 </div>
               </div>
@@ -562,6 +563,8 @@ import {
   }
   .mapel-tag.hijau { background: #d4eddf; color: var(--hijau); }
   .mapel-tag.emas { background: var(--emas-muda); color: #7a5f00; }
+  #tematik { scroll-margin-top: 72px; }
+  .seri-desc a { color: var(--hijau); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   .mapel-tag.tematik { background: #e8e0ff; color: #4a2d8a; }
   .buku-judul { font-size: 13px; font-weight: 700; color: var(--text-utama); }
   .buku-meta { font-size: 11px; color: var(--text-sekunder); }
@@ -629,6 +632,10 @@ import {
   @media (max-width: 400px) {
     .buku-row { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
     .kelas-title-wrap { flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+  }
+  @media (max-width: 680px) {
+    .sem-label, .mapel-tag, .kelas-award { font-size: 12px; }
+    .buku-meta, .buku-desc { font-size: 13px; }
   }
 </style>
 

@@ -352,4 +352,8 @@ import Footer from '../components/Footer.astro';
     padding: 12px 20px;
     cursor: pointer;
   }
+  /* iPhone memperbesar layar bila huruf isian di bawah 16px */
+  @media (max-width: 680px) {
+    input[type="text"], input[type="tel"], textarea { font-size: 16px; }
+  }
 </style>

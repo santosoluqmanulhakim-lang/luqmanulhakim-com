@@ -171,4 +171,8 @@ import Footer from '../components/Footer.astro';
   .status--error { background: #fbeeec; color: #a13a2f; }
   .privacy-note { margin: 1rem 0 0; color: #777; font-size: 0.8rem; }
   .trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  /* iPhone memperbesar layar bila huruf isian di bawah 16px */
+  @media (max-width: 680px) {
+    input, textarea { font-size: 16px; }
+  }
 </style>

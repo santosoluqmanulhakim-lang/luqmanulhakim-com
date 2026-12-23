@@ -9,7 +9,7 @@ const buku = [
   { img: ipasCover, nama: 'Anak Islam Belajar IPAS', kelas: 'Kelas 3–6 · Buku A & B' },
   { img: matematikaCover, nama: 'Anak Islam Belajar Matematika', kelas: 'Kelas 1–6 · 1 buku per kelas' },
   { img: bahasaCover, nama: 'Anak Islam Belajar Bahasa Indonesia', kelas: 'Kelas 1–6 · 1 buku per kelas' },
-  { img: tematikCover, nama: 'Anak Islam Belajar Tematik', kelas: 'Kelas 1–6 · SD/MI' },
+  { img: tematikCover, nama: 'Anak Islam Belajar Tematik', kelas: 'Kelas 1–4 · Semester 1 & 2', kurikulum: 'K13' },
 ];
 ---
 <div class="section" id="buku">
@@ -49,7 +49,7 @@ const buku = [
             </div>
             <div class="buku-nama">{b.nama}</div>
             <div class="buku-kelas">{b.kelas}</div>
-            <div class="buku-badge">Kurikulum Merdeka</div>
+            <div class:list={['buku-badge', { k13: b.kurikulum }]}>{b.kurikulum ?? 'Kurikulum Merdeka'}</div>
           </div>
         ))}
       </div>
@@ -150,6 +150,7 @@ const buku = [
   color: var(--text-sekunder);
   padding: 0 0.75rem;
 }
+.buku-badge.k13 { background: var(--emas-muda); color: #7a5f00; }
 .buku-badge { 
   display: inline-block; 
   margin: 0.4rem 0.75rem 0.75rem;  /* margin jadi padding bawah card */

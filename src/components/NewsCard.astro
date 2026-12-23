@@ -70,4 +70,10 @@ const publishedDate = post.data.publishedAt.toLocaleDateString('id-ID', {
   p { margin-bottom: 1rem; color: var(--text-sekunder); font-size: 12px; line-height: 1.7; }
   .read-more { margin-top: auto; color: var(--hijau); font-size: 12px; font-weight: 600; }
   .read-more:hover { color: var(--hijau-mid); }
+  @media (max-width: 680px) {
+    .news-category, time { font-size: 12px; }
+    h3 { font-size: 16px; }
+    p { font-size: 14px; }
+    .read-more { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 40px; margin-bottom: -0.5rem; font-size: 14px; }
+  }
 </style>

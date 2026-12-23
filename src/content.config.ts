@@ -10,6 +10,9 @@ const berita = defineCollection({
     category: z.string().min(1).default('Info'),
     image: z.string().optional(),
     imageAlt: z.string().optional(),
+    // Opsional: tanggal revisi isi, dan topik kotak ajakan (kosong = ditebak otomatis).
+    updatedAt: z.coerce.date().optional(),
+    topik: z.enum(['kurikulum', 'ujian', 'ramadhan', 'umum']).optional(),
     draft: z.boolean().default(false),
   }),
 });

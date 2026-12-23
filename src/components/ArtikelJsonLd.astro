@@ -1,0 +1,34 @@
+---
+// Data artikel untuk mesin pencari. Isinya harus sama dengan yang terlihat di laman.
+interface Props {
+  judul: string;
+  ringkas: string;
+  kategori: string;
+  gambar: string;
+  terbit: string;
+  ubah: string;
+}
+const { judul, ringkas, kategori, gambar, terbit, ubah } = Astro.props;
+const situs = new URL('/', Astro.site).href;
+const json = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: judul,
+  description: ringkas,
+  image: [gambar],
+  datePublished: terbit,
+  dateModified: ubah,
+  articleSection: kategori,
+  inLanguage: 'id-ID',
+  isAccessibleForFree: true,
+  mainEntityOfPage: Astro.url.href,
+  author: { '@type': 'Organization', name: 'Penerbit Luqmanulhakim', url: new URL('/tentang', Astro.site).href },
+  publisher: {
+    '@type': 'Organization',
+    name: 'Penerbit Luqmanulhakim',
+    url: situs,
+    logo: { '@type': 'ImageObject', url: new URL('/favicon.png', Astro.site).href },
+  },
+}).replace(/</g, '\\u003c');
+---
+<script is:inline type="application/ld+json" set:html={json} />

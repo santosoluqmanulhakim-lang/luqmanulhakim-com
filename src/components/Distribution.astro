@@ -1,4 +1,6 @@
 ---
+import { waReseller } from '../data/kontak';
+
 const wilayah = [
   {
     nama: 'Aceh',
@@ -78,8 +80,8 @@ const wilayah = [
   </div>
 
   <div class="gabung-wrap">
-    <p class="gabung-text">Tertarik menjadi agen di wilayahmu?</p>
-    <a href="/reseller" class="btn-gabung">Hubungi Kami untuk Bergabung →</a>
+    <p class="gabung-text">Pendaftaran agen insyaAllah dibuka tahun 2027. Tertarik untuk wilayah Anda?</p>
+    <a href={waReseller} target="_blank" rel="noopener noreferrer" class="btn-gabung">Tanya lewat WhatsApp →</a>
   </div>
 </div>
 
@@ -142,6 +144,7 @@ const wilayah = [
     align-items: flex-start;
     margin-top: 0.5rem;
   }
+  .wilayah-detail[hidden] { display: none; }
   .gabung-wrap {
     margin-top: 1.5rem;
     text-align: center;
@@ -163,6 +166,11 @@ const wilayah = [
     transition: background 0.2s;
   }
   .btn-gabung:hover { background: var(--hijau-mid); }
+  @media (max-width: 680px) {
+    .wilayah-pill { min-height: 40px; font-size: 14px; }
+    .warning-box, .wilayah-intro { font-size: 13px; }
+    .gabung-text, .btn-gabung { font-size: 14px; }
+  }
 </style>
 
 <script>

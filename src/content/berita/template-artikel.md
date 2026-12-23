@@ -3,6 +3,9 @@ title: "Ganti dengan judul berita"
 publishedAt: 2026-12-18
 summary: "Tulis ringkasan singkat yang menjelaskan inti berita dan manfaatnya bagi pembaca."
 category: "Info Sekolah"
+# Opsional. Hapus tanda pagar bila dipakai.
+# updatedAt: 2026-12-24
+# topik: kurikulum (pilihan: kurikulum, ujian, ramadhan, umum; bila kosong ditebak otomatis)
 draft: true
 ---
 

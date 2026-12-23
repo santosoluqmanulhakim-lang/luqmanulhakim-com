@@ -3,29 +3,46 @@ import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
+import Bagikan from '../../components/Bagikan.astro';
+import LangkahBerikut from '../../components/LangkahBerikut.astro';
+import BacaJuga from '../../components/BacaJuga.astro';
+import ArtikelJsonLd from '../../components/ArtikelJsonLd.astro';
+import BreadcrumbJsonLd from '../../components/BreadcrumbJsonLd.astro';
+import { beritaTerkait, topikBerita } from '../../data/langkah-berikut';
 
 export async function getStaticPaths() {
   const posts = await getCollection('berita', ({ data }) => !data.draft);
   return posts.map((post) => ({
     params: { slug: post.id },
-    props: { post },
+    props: { post, terkait: beritaTerkait(post, posts) },
   }));
 }
 
-const { post } = Astro.props;
+const { post, terkait } = Astro.props;
 const { Content } = await render(post);
-const publishedDate = post.data.publishedAt.toLocaleDateString('id-ID', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-});
+const tanggal = (d: Date) => d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+// Tanggal di frontmatter = 07.00 WIB pada hari itu.
+const isoWib = (d: Date) => new Date(d.valueOf() + 7 * 3600_000).toISOString().replace(/\.\d+Z$/, '+07:00');
+const { publishedAt, updatedAt } = post.data;
+const terbit = isoWib(publishedAt);
+const ubah = isoWib(updatedAt ?? publishedAt);
+const gambar = new URL(post.data.image ?? '/og-default.jpg', Astro.site).href;
 ---
 
 <Layout
-  title={`${post.data.title} — Berita & Info`}
+  title={post.data.title}
   description={post.data.summary}
-  image={post.data.image && new URL(post.data.image, Astro.site).toString()}
+  image={gambar}
+  artikel={{ terbit, ubah, kategori: post.data.category }}
 >
+  <ArtikelJsonLd judul={post.data.title} ringkas={post.data.summary} kategori={post.data.category} {gambar} {terbit} {ubah} />
+  <BreadcrumbJsonLd
+    items={[
+      { name: 'Beranda', url: new URL('/', Astro.site).href },
+      { name: 'Berita & Info', url: new URL('/berita/', Astro.site).href },
+      { name: post.data.title, url: Astro.url.href },
+    ]}
+  />
   <Header />
   <main>
     <article class="article">
@@ -33,19 +50,27 @@ const publishedDate = post.data.publishedAt.toLocaleDateString('id-ID', {
       <header class="article-header">
         <div class="article-meta">
           <span>{post.data.category}</span>
-          <time datetime={post.data.publishedAt.toISOString()}>{publishedDate}</time>
+          <time datetime={terbit}>{tanggal(publishedAt)}</time>
+          {updatedAt && <time datetime={ubah}>Diperbarui {tanggal(updatedAt)}</time>}
         </div>
         <h1>{post.data.title}</h1>
         <p class="summary">{post.data.summary}</p>
+        <p class="penulis">Oleh <a href="/tentang">Penerbit Luqmanulhakim</a></p>
       </header>
 
       {post.data.image && (
-        <img class="cover" src={post.data.image} alt={post.data.imageAlt ?? ''} />
+        <img class="cover" src={post.data.image} alt={post.data.imageAlt ?? ''} width="1200" height="630" fetchpriority="high" />
       )}
 
       <div class="article-content">
         <Content />
       </div>
+
+      <LangkahBerikut topik={topikBerita(post)} />
+
+      <Bagikan judul={post.data.title} />
+
+      <BacaJuga posts={terkait} />
 
       <a class="back-bottom" href="/berita/">← Kembali ke Berita &amp; Info</a>
     </article>
@@ -55,21 +80,23 @@ const publishedDate = post.data.publishedAt.toLocaleDateString('id-ID', {
 
 <style>
   .article { max-width: 760px; min-height: 60vh; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
-  .back-link, .back-bottom { color: var(--hijau); font-size: 12px; font-weight: 600; }
+  .back-link, .back-bottom { display: inline-flex; align-items: center; min-height: 44px; color: var(--hijau); font-size: 13px; font-weight: 600; }
   .back-link:hover, .back-bottom:hover { color: var(--hijau-mid); }
-  .article-header { padding: 2rem 0 1.5rem; }
-  .article-meta { display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.8rem; }
-  .article-meta span { border-radius: 999px; padding: 0.2rem 0.6rem; background: var(--hijau-muda); color: var(--hijau); font-size: 10px; font-weight: 600; }
-  time { color: var(--text-sekunder); font-size: 12px; }
+  .article-header { padding: 1rem 0 1.5rem; }
+  .article-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.65rem; margin-bottom: 0.8rem; }
+  .article-meta span { border-radius: 999px; padding: 0.2rem 0.6rem; background: var(--hijau-muda); color: var(--hijau); font-size: 12px; font-weight: 600; }
+  time { color: var(--text-sekunder); font-size: 13px; }
+  .penulis { margin-top: 0.75rem; color: var(--text-sekunder); font-size: 13px; }
+  .penulis a { color: var(--hijau); font-weight: 600; }
   h1 { margin-bottom: 0.75rem; color: var(--text-utama); font-size: clamp(1.7rem, 5vw, 2.5rem); line-height: 1.25; }
   .summary { color: var(--text-sekunder); font-size: 16px; line-height: 1.7; }
-  .cover { display: block; width: 100%; max-height: 480px; margin-bottom: 2rem; border-radius: 12px; object-fit: cover; }
-  .article-content { color: var(--text-utama); font-size: 15px; line-height: 1.85; }
+  .cover { display: block; width: 100%; height: auto; max-height: 480px; margin-bottom: 2rem; border-radius: 12px; object-fit: cover; }
+  .article-content { color: var(--text-utama); font-size: 16px; line-height: 1.8; }
   .article-content :global(p) { margin: 0 0 1rem; }
   .article-content :global(h2) { margin: 2rem 0 0.7rem; font-size: 1.35rem; line-height: 1.4; }
   .article-content :global(h3) { margin: 1.5rem 0 0.6rem; font-size: 1.1rem; }
   .article-content :global(ul), .article-content :global(ol) { margin: 0 0 1rem; padding-left: 1.4rem; }
   .article-content :global(a) { color: var(--hijau); text-decoration: underline; text-underline-offset: 3px; }
   .article-content :global(blockquote) { margin: 1.5rem 0; border-left: 3px solid var(--emas); padding-left: 1rem; color: var(--text-sekunder); }
-  .back-bottom { display: inline-block; margin-top: 2rem; }
+  .back-bottom { margin-top: 1rem; }
 </style>

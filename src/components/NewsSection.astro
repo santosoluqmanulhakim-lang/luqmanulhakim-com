@@ -157,6 +157,13 @@ const importantLinks = [
   .news-archive-link:hover { color: var(--hijau-mid); }
   @media (max-width: 850px) { .important-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 720px) { .news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 680px) {
+    .important-label { font-size: 12px; }
+    .important-card h3 { font-size: 16px; }
+    .important-card p, .news-intro { font-size: 14px; }
+    .important-card a, .info-more, .all-news, .news-archive-link { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 40px; font-size: 14px; }
+    .news-archive-link { margin-top: 0.75rem; }
+  }
   @media (max-width: 520px) {
     .news-section { padding: 2.25rem 1rem; }
     .important-grid { grid-template-columns: 1fr; }

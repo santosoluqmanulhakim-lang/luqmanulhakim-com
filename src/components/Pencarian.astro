@@ -1,0 +1,113 @@
+---
+import { lamanCari, pintasanCari } from '../data/laman-cari';
+const pintasan = pintasanCari.flatMap((u) => lamanCari.find((l) => l.url === u) ?? []);
+---
+<button class="cari-buka" type="button" id="cariBuka" aria-label="Cari di situs ini" title="Cari" aria-haspopup="dialog">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /></svg>
+</button>
+
+<dialog class="cari" id="cariDialog" aria-label="Pencarian situs">
+  <form class="cari-bar" role="search">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /></svg>
+    <input type="search" placeholder="Cari buku, berita, atau unduhan" aria-label="Kata yang dicari" autocomplete="off" enterkeyhint="search" autofocus />
+    <button class="cari-tutup" type="button">Tutup</button>
+  </form>
+  <div class="cari-isi">
+    <p class="cari-status" data-status role="status"></p>
+    <ul data-hasil></ul>
+    <p class="cari-kosong" data-kosong hidden>
+      Coba kata yang lebih singkat, atau <a href="https://wa.me/6287770010006" target="_blank" rel="noopener noreferrer">tanyakan lewat WhatsApp</a>.
+    </p>
+    <div data-awal>
+      <p class="cari-status">Langsung ke</p>
+      <ul>
+        {pintasan.map((l) => (
+          <li><a href={l.url}><strong>{l.judul}</strong><p>{l.ringkas}</p></a></li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.getElementById('cariDialog') as HTMLDialogElement | null;
+  const tombol = document.getElementById('cariBuka');
+  let siap = false;
+
+  function buka() {
+    if (!dialog || dialog.open) return;
+    dialog.showModal();
+    dialog.querySelector('input')?.select();
+    if (siap) return;
+    siap = true;
+    // Kode dan indeks pencarian baru diunduh di sini.
+    import('../scripts/cari').then((m) => m.pasang(dialog)).catch(() => { siap = false; });
+  }
+
+  tombol?.addEventListener('click', buka);
+  dialog?.querySelector('.cari-tutup')?.addEventListener('click', () => dialog.close());
+  dialog?.querySelector('form')?.addEventListener('submit', (e) => e.preventDefault());
+  dialog?.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]')) return;
+    e.preventDefault();
+    buka();
+  });
+</script>
+
+<style is:global>
+  .cari-buka {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    margin-right: -0.5rem;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--hijau);
+    cursor: pointer;
+  }
+  .cari-buka:hover { background: var(--hijau-muda); }
+  .cari-buka:focus-visible, .cari a:focus-visible, .cari-tutup:focus-visible { outline: 2px solid var(--hijau); outline-offset: -2px; }
+
+  .cari {
+    width: min(640px, calc(100vw - 2rem));
+    max-height: min(640px, 80dvh);
+    margin: 10dvh auto auto;
+    border: 0;
+    border-radius: 14px;
+    background: var(--putih);
+    color: var(--text-utama);
+    box-shadow: 0 20px 60px rgba(6, 31, 16, 0.3);
+    overflow: hidden;
+  }
+  .cari[open] { display: flex; flex-direction: column; }
+  .cari::backdrop { background: rgba(6, 31, 16, 0.5); }
+  html:has(.cari[open]) { overflow: hidden; }
+  .cari-bar { display: flex; align-items: center; gap: 0.7rem; padding: 0 0.5rem 0 1.1rem; border-bottom: 1px solid var(--batas); color: var(--text-sekunder); }
+  .cari-bar svg { flex: none; }
+  /* 16px: iPhone memperbesar layar bila huruf isian lebih kecil */
+  .cari-bar input { flex: 1; min-width: 0; height: 56px; border: 0; outline: 0; background: none; color: var(--text-utama); font: inherit; font-size: 16px; }
+  .cari-bar input::placeholder { color: var(--text-sekunder); opacity: 1; }
+  .cari-bar input::-webkit-search-cancel-button { display: none; }
+  .cari-tutup { min-height: 44px; padding: 0 0.75rem; border: 0; border-radius: 8px; background: none; color: var(--hijau); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .cari-isi { overflow-y: auto; overscroll-behavior: contain; padding: 0.75rem 0.6rem; }
+  .cari-status { padding: 0 0.6rem 0.35rem; color: var(--text-sekunder); font-size: 12px; }
+  .cari-status:empty { display: none; }
+  .cari-kosong { padding: 0 0.6rem 0.5rem; font-size: 14px; }
+  .cari-kosong a { color: var(--hijau); text-decoration: underline; text-underline-offset: 3px; }
+  .cari ul { list-style: none; }
+  .cari li a { display: block; padding: 0.65rem 0.6rem; border-radius: 8px; }
+  .cari li a:hover, .cari li a:focus-visible { background: var(--hijau-muda); }
+  .cari li strong { display: block; font-size: 14px; font-weight: 600; line-height: 1.4; }
+  .cari li p { color: var(--text-sekunder); font-size: 13px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .cari-jenis { float: right; margin-left: 0.75rem; color: var(--text-sekunder); font-size: 12px; line-height: 20px; }
+  .cari mark { background: #f6e7b8; color: inherit; border-radius: 2px; }
+
+  @media (max-width: 600px) {
+    .cari { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; }
+  }
+</style>

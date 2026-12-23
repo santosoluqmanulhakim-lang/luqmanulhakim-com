@@ -1,0 +1,29 @@
+---
+import { langkah, type Topik } from '../data/langkah-berikut';
+interface Props { topik: Topik }
+const { tanya, tautan } = langkah[Astro.props.topik];
+---
+<aside class="langkah" aria-label="Langkah berikutnya">
+  <p class="tanya">{tanya}</p>
+  {tautan.map((t) => {
+    const luar = t.href.startsWith('http');
+    return (
+      <a href={t.href} target={luar ? '_blank' : undefined} rel={luar ? 'noopener noreferrer' : undefined}>
+        <span><strong>{t.teks}</strong><small>{t.ket}</small></span>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+      </a>
+    );
+  })}
+</aside>
+
+<style>
+  .langkah { margin-top: 2.25rem; padding: 1.1rem 1.1rem 0.35rem; border-radius: 12px; background: var(--hijau-muda); }
+  .tanya { margin-bottom: 0.35rem; font-size: 16px; font-weight: 600; line-height: 1.45; }
+  a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 56px; padding: 0.6rem 0; color: var(--hijau); }
+  a + a { border-top: 1px solid #c3dccd; }
+  a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid var(--hijau); outline-offset: 2px; border-radius: 4px; }
+  strong { display: block; font-size: 15px; font-weight: 600; line-height: 1.4; }
+  small { display: block; color: var(--text-sekunder); font-size: 13px; line-height: 1.45; }
+  svg { flex: none; }
+</style>

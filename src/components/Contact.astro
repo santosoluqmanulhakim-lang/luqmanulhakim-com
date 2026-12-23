@@ -1,4 +1,6 @@
 ---
+import { waReseller } from '../data/kontak';
+
 const kontakData = {
   wa: '6287770010006',
   waDisplay: '+62 877-7001-0006',
@@ -9,7 +11,6 @@ const kontakData = {
     { bank: 'Bank Jago Syariah', no: '5034-7631-4526' },
   ],
   formPesan: 'https://pesan.luqmanulhakim.com',
-  formAgen: 'https://luqmanulhakim.net/reseller',
 };
 ---
 <div class="section" id="kontak">
@@ -73,14 +74,14 @@ const kontakData = {
     </a>
 
     <!-- Gabung Agen -->
-    <a href={kontakData.formAgen} target="_blank" rel="noopener" class="kontak-card highlight">
+    <a href={waReseller} target="_blank" rel="noopener" class="kontak-card highlight">
       <div class="card-top gelap">
         <span class="card-icon">🤝</span>
       </div>
       <div class="card-body">
         <div class="card-label">Gabung Agen</div>
-        <div class="card-value">Daftarkan Wilayahmu</div>
-        <span class="card-action">Daftar Sekarang →</span>
+        <div class="card-value">Dibuka tahun 2027</div>
+        <span class="card-action">Tanya via WhatsApp →</span>
       </div>
     </a>
 
@@ -179,6 +180,12 @@ const kontakData = {
   .bank-name { font-size: 11px; font-weight: 700; color: var(--hijau); }
   .bank-no   { font-family: monospace; font-size: 12px; color: var(--text-utama); }
 
+  @media (max-width: 680px) {
+    .card-label, .bank-name { font-size: 12px; }
+    .card-action { font-size: 13px; }
+    .card-value, .bank-no { font-size: 14px; }
+    .card-value.break { font-size: 13px; }
+  }
   @media (max-width: 480px) {
     .kontak-grid { grid-template-columns: repeat(2, 1fr); }
     .card-top { height: 70px; }

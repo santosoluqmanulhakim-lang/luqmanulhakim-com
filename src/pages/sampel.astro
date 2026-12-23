@@ -395,4 +395,8 @@ const totalSampel = buku.reduce((s, b) => s + b.sampel.length, 0);
   @media (prefers-reduced-motion: reduce) {
     .gs-thumb, .gs-lb-img { transition: none; }
   }
+  /* iPhone memperbesar layar bila huruf isian di bawah 16px */
+  @media (max-width: 680px) {
+    .gs-kelas select { font-size: 16px; }
+  }
 </style>
