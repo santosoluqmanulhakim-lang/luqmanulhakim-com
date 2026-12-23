@@ -1,14 +1,14 @@
 ---
-title: "Perangkat Ajar Guru Seri Anak Islam Belajar Kini Tersedia"
+title: "Perangkat Ajar untuk Sekolah Islam Seri Anak Islam Belajar Kini Tersedia"
 publishedAt: 2026-12-22
-summary: "Prota, prosem, ATP, dan RPP disusun per bab dari buku Anak Islam Belajar. Contohnya bisa diunduh gratis, dan pembeli buku mendapat folder lengkap untuk tahun pelajaran 2027/2028."
+summary: "Perangkat ajar untuk sekolah Islam: prota, prosem, ATP, dan RPP disusun per bab dari buku Anak Islam Belajar. Contohnya bisa diunduh gratis, dan pembeli buku mendapat folder lengkap untuk tahun pelajaran 2027/2028."
 category: "Info Sekolah"
 image: "/images/berita/perangkat-ajar-guru-tersedia.jpg"
 imageAlt: "Map berisi prota, prosem, ATP, dan RPP yang disusun per bab sesuai buku"
 draft: false
 ---
 
-Menyusun administrasi pembelajaran di awal tahun pelajaran sering menyita waktu guru. Prota, prosem, ATP, dan RPP harus selaras dengan Capaian Pembelajaran sekaligus dengan buku yang dipakai murid di kelas.
+Menyusun administrasi pembelajaran di awal tahun pelajaran sering menyita waktu guru, termasuk guru di SDIT, SD Islam, dan PKBM Islam. Prota, prosem, ATP, dan RPP harus selaras dengan Capaian Pembelajaran sekaligus dengan buku yang dipakai murid di kelas.
 
 Karena itu, Penerbit Luqmanulhakim menyiapkan perangkat ajar yang disusun langsung dari urutan bab buku **Anak Islam Belajar**. Guru tidak perlu lagi mencocokkan sendiri antara dokumen administrasi dan isi buku.
 

@@ -70,7 +70,7 @@ const tab = [['gaya', 'Gaya'], ['foto', 'Foto'], ['stiker', 'Stiker'], ['teks', 
           <div class="segmen" role="group" aria-label="Momen">{momen.map(([v, n]) => <button data-momen data-v={v}>{n}</button>)}</div>
           <div><h2>Warna</h2><div class="geser">{Object.entries(PALET).map(([v, p]) => <button class="palet" data-pal data-v={v} title={p.nama} aria-label={p.nama}><i style={`background:${p.ink}`}></i><i style={`background:${p.spot}`}></i><i style={`background:${p.alas}`}></i></button>)}</div></div>
           <div class="segmen" role="group" aria-label="Ukuran"><button data-rasio data-v="45">Feed 4:5</button><button data-rasio data-v="916">Story 9:16</button></div>
-          <p class="kaki">Dibuat oleh <a href={PENERBIT.url}>{PENERBIT.nama}</a></p>
+          <p class="kaki"><a href="/lembar-kegiatan-ramadhan/">Lembar kegiatan Ramadhan untuk murid SD, gratis</a> · Dibuat oleh <a href={PENERBIT.url}>{PENERBIT.nama}</a></p>
         </div>
 
         <div class="isi-laci" data-laci="foto" hidden>

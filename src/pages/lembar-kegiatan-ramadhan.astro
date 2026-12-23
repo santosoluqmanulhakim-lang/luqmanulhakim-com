@@ -1,0 +1,282 @@
+---
+// Lembar Kegiatan Ramadhan untuk SD. Berkas PDF dan pratinjau ada di public/lembar-kegiatan-ramadhan/.
+// Ganti PDF tiap tahun cukup dengan menimpa berkas bernama sama.
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import BreadcrumbJsonLd from '../components/BreadcrumbJsonLd.astro';
+
+const DIR = '/lembar-kegiatan-ramadhan';
+const SEMUA = `${DIR}/lembar-kegiatan-ramadhan-semua-model.pdf`;
+
+const model = [
+  {
+    kode: 'a',
+    nama: 'Ramadan Ceria',
+    kelas: 'Kelas 1–2 · Fase A',
+    warna: '#e8590c',
+    isi: ['30 Lentera Ibadahku: mewarnai lentera setiap selesai beribadah', 'Menebalkan doa berbuka puasa', 'Misi kebaikan hari ini', 'Melengkapi gambar langit Ramadhan'],
+  },
+  {
+    kode: 'b',
+    nama: 'Ramadan Hebat',
+    kelas: 'Kelas 3–4 · Fase B',
+    warna: '#5b3cc4',
+    isi: ['30 Hari Menjelajah Ramadan: salat, puasa, tarawih, tadarus, sedekah', 'Menghubungkan istilah Ramadhan', 'Jurnal kebaikan dan hikmah hari ini', 'Cari kata tersembunyi'],
+  },
+  {
+    kode: 'c',
+    nama: 'Ramadan Mandiri',
+    kelas: 'Kelas 5–6 · Fase C',
+    warna: '#0f766e',
+    isi: ['Pendakian 30 Hari: pantauan ibadah dengan evaluasi tiap etape', 'Merenungkan hadits keutamaan puasa', 'Balon syukur dan rencana baik', 'Teka-teki silang Ramadhan'],
+  },
+];
+
+const tanya = [
+  {
+    t: 'Apakah benar gratis?',
+    j: 'Gratis, tanpa daftar dan tanpa login. Silakan unduh, cetak, dan bagikan kepada murid. Mohon tidak diperjualbelikan.',
+  },
+  {
+    t: 'Bagaimana cara mencetaknya?',
+    j: 'Cetak di kertas A4 dengan ukuran asli (100%), bolak-balik agar satu model menjadi satu lembar. Hasil terbaik dengan printer warna, tetapi cetak hitam putih tetap bisa diwarnai murid.',
+  },
+  {
+    t: 'Untuk sekolah apa saja?',
+    j: 'Disusun untuk sekolah Islam: SD Islam, SDIT, PKBM Islam, dan sekolah sunnah. Orang tua yang ingin mendampingi anak beribadah di rumah juga bisa memakainya.',
+  },
+  {
+    t: 'Dari mana doa dan hadits di dalamnya?',
+    j: 'Doa berbuka puasa dari HR. Abu Dawud no. 2357. Hadits keutamaan berpuasa karena iman dan mengharap pahala dari HR. Bukhari no. 38 dan Muslim no. 760.',
+  },
+];
+
+const ldDokumen = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Lembar Kegiatan Ramadhan SD untuk Sekolah Islam',
+  itemListElement: model.map((m, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    item: {
+      '@type': 'LearningResource',
+      name: `Lembar Kegiatan ${m.nama} (${m.kelas})`,
+      learningResourceType: 'Lembar kegiatan',
+      educationalLevel: m.kelas,
+      inLanguage: 'id',
+      isAccessibleForFree: true,
+      url: new URL(`${DIR}/lembar-kegiatan-ramadhan-model-${m.kode}.pdf`, Astro.site).toString(),
+      publisher: { '@type': 'Organization', name: 'Penerbit Luqmanulhakim' },
+    },
+  })),
+};
+---
+
+<Layout
+  title="Lembar Kegiatan Ramadhan SD Gratis untuk Sekolah Islam — Kelas 1–6"
+  description="Unduh gratis lembar kegiatan Ramadan untuk SD Islam, SDIT, dan PKBM Islam: pantauan ibadah 30 hari, doa berbuka, jurnal kebaikan, dan teka-teki. Tiga model untuk Kelas 1–6, siap cetak A4."
+  image={new URL(`${DIR}/og.jpg`, Astro.site).toString()}
+>
+  <BreadcrumbJsonLd
+    items={[
+      { name: 'Beranda', url: new URL('/', Astro.site).toString() },
+      { name: 'Lembar Kegiatan Ramadhan', url: new URL(`${DIR}/`, Astro.site).toString() },
+    ]}
+  />
+  <script type="application/ld+json" set:html={JSON.stringify(ldDokumen)} />
+  <Header />
+  <main class="lr">
+    <section class="lr-hero">
+      <div class="lr-hero-inner">
+        <div>
+          <p class="lr-eyebrow">Gratis untuk sekolah Islam · Siap cetak A4</p>
+          <h1>Lembar Kegiatan <em>Ramadhan</em> untuk murid SD</h1>
+          <p class="lr-lead">
+            Pantauan ibadah 30 hari, doa berbuka, misi kebaikan, dan permainan kata yang menyenangkan.
+            Ada tiga model sesuai jenjang, untuk SD Islam, SDIT, PKBM Islam, dan sekolah sunnah.
+          </p>
+          <div class="lr-aksi">
+            <a class="lr-btn lr-btn-emas" href="#model">Pilih model</a>
+            <a class="lr-btn lr-btn-garis" href={SEMUA} download>Unduh semua model (PDF)</a>
+          </div>
+        </div>
+        <div class="lr-tumpuk" aria-hidden="true">
+          {model.map((m, i) => (
+            <img src={`${DIR}/model-${m.kode}-1-kecil.webp`} alt="" class={`lr-lembar lr-lembar-${i + 1}`} width="380" height="537" />
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="model" class="lr-wrap">
+      <div class="lr-head">
+        <p class="lr-label">Tiga model</p>
+        <h2>Pilih sesuai kelas murid</h2>
+        <p>Setiap model terdiri dari dua halaman: halaman pantauan ibadah sebulan penuh dan halaman kegiatan. Ketuk gambar untuk memperbesar.</p>
+      </div>
+
+      <div class="lr-grid">
+        {model.map((m) => (
+          <article class="lr-kartu" style={`--aksen:${m.warna}`}>
+            <div class="lr-pratinjau">
+              {[1, 2].map((h) => (
+                <button type="button" class="lr-thumb" data-besar={`${DIR}/model-${m.kode}-${h}.webp`} data-judul={`${m.nama}, halaman ${h}`}>
+                  <img src={`${DIR}/model-${m.kode}-${h}-kecil.webp`} alt={`Lembar kegiatan ${m.nama} halaman ${h}, ${m.kelas}`} width="380" height="537" loading="lazy" />
+                </button>
+              ))}
+            </div>
+            <div class="lr-badan">
+              <p class="lr-kelas">Model {m.kode.toUpperCase()} · {m.kelas}</p>
+              <h3>{m.nama}</h3>
+              <ul>{m.isi.map((x) => <li>{x}</li>)}</ul>
+              <a class="lr-unduh" href={`${DIR}/lembar-kegiatan-ramadhan-model-${m.kode}.pdf`} download>Unduh Model {m.kode.toUpperCase()} (PDF)</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="lr-wrap lr-tanya">
+      <div class="lr-head">
+        <p class="lr-label">Pertanyaan umum</p>
+        <h2>Sebelum mencetak</h2>
+      </div>
+      {tanya.map((f, i) => (
+        <details open={i === 0}>
+          <summary>{f.t}</summary>
+          <p>{f.j}</p>
+        </details>
+      ))}
+    </section>
+
+    <section class="lr-wrap lr-lanjut">
+      <div>
+        <h2>Lengkapi suasana Ramadhan di sekolah</h2>
+        <p>Buat kartu ucapan Ramadhan dari HP untuk wali murid dan rekan guru, gratis tanpa daftar.</p>
+      </div>
+      <div class="lr-lanjut-aksi">
+        <a class="lr-btn lr-btn-hijau" href="/kartu-ucapan/">Buat kartu ucapan</a>
+        <a class="lr-btn lr-btn-polos" href="/buku-kumer/">Buku untuk sekolah Islam</a>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="lr-lightbox" class="lr-lightbox" aria-labelledby="lr-lb-judul">
+    <div class="lr-lb-bar">
+      <strong id="lr-lb-judul"></strong>
+      <button type="button" id="lr-lb-tutup" aria-label="Tutup pratinjau">✕</button>
+    </div>
+    <div class="lr-lb-body"><img id="lr-lb-img" alt="" /></div>
+  </dialog>
+  <Footer />
+</Layout>
+
+<script>
+  const lb = document.getElementById('lr-lightbox') as HTMLDialogElement | null;
+  const img = document.getElementById('lr-lb-img') as HTMLImageElement | null;
+  const judul = document.getElementById('lr-lb-judul');
+  if (lb && img && judul) {
+    document.querySelectorAll<HTMLButtonElement>('.lr-thumb').forEach((b) => {
+      b.addEventListener('click', () => {
+        img.src = b.dataset.besar ?? '';
+        img.alt = b.dataset.judul ?? '';
+        judul.textContent = b.dataset.judul ?? '';
+        lb.showModal();
+      });
+    });
+    document.getElementById('lr-lb-tutup')?.addEventListener('click', () => lb.close());
+    lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
+  }
+</script>
+
+<style>
+  .lr { overflow-x: clip; }
+
+  .lr-hero {
+    position: relative; color: #fff;
+    background:
+      radial-gradient(circle at 85% 15%, rgba(201,168,76,.55), transparent 38%),
+      linear-gradient(140deg, #0d4a2a 0%, #155c35 55%, #2f6b3a 100%);
+  }
+  .lr-hero::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .07;
+    background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 18px 18px;
+  }
+  .lr-hero-inner {
+    position: relative; z-index: 1; max-width: 1080px; margin: 0 auto;
+    padding: clamp(2.5rem, 6vw, 4.5rem) 1.5rem;
+    display: grid; grid-template-columns: 1.05fr .95fr; gap: 2.5rem; align-items: center;
+  }
+  .lr-eyebrow { color: #e8d18c; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: .9rem; }
+  .lr-hero h1 { font-size: clamp(1.8rem, 4.2vw, 2.8rem); line-height: 1.15; font-weight: 700; }
+  .lr-hero h1 em { font-family: 'Amiri', serif; font-style: italic; color: #f3dc94; }
+  .lr-lead { margin-top: 1rem; color: rgba(255,255,255,.85); font-size: 15px; line-height: 1.75; max-width: 34rem; }
+  .lr-aksi { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.6rem; }
+
+  .lr-btn { display: inline-flex; align-items: center; padding: .8rem 1.25rem; border-radius: 12px; font-size: 14px; font-weight: 600; transition: transform .2s, background .2s; }
+  .lr-btn:hover { transform: translateY(-2px); }
+  .lr-btn-emas { background: var(--emas, #c9a84c); color: #1a2a1e; box-shadow: 0 8px 22px rgba(201,168,76,.35); }
+  .lr-btn-garis { border: 1.5px solid rgba(255,255,255,.5); color: #fff; }
+  .lr-btn-garis:hover { background: rgba(255,255,255,.1); }
+  .lr-btn-hijau { background: #155c35; color: #fff; }
+  .lr-btn-polos { border: 1.5px solid #155c35; color: #155c35; }
+
+  .lr-tumpuk { position: relative; height: 340px; }
+  .lr-lembar { position: absolute; width: 46%; height: auto; border-radius: 8px; background: #fff; box-shadow: 0 22px 48px rgba(0,0,0,.35); transition: transform .5s ease; }
+  .lr-lembar-1 { top: 20px; left: 2%; transform: rotate(-7deg); }
+  .lr-lembar-2 { top: 0; left: 27%; z-index: 2; }
+  .lr-lembar-3 { top: 24px; right: 2%; transform: rotate(7deg); }
+  .lr-tumpuk:hover .lr-lembar-1 { transform: rotate(-10deg) translate(-8px, -4px); }
+  .lr-tumpuk:hover .lr-lembar-3 { transform: rotate(10deg) translate(8px, -4px); }
+
+  .lr-wrap { max-width: 1080px; margin: 0 auto; padding: 3.5rem 1.5rem 0; }
+  .lr-head { max-width: 40rem; margin-bottom: 1.8rem; }
+  .lr-label { color: #a8862e; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+  .lr-head h2, .lr-lanjut h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); font-weight: 700; color: #123d24; margin-top: .3rem; }
+  .lr-head p:not(.lr-label), .lr-lanjut p { color: #55655a; font-size: 15px; line-height: 1.7; margin-top: .5rem; }
+
+  .lr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; }
+  .lr-kartu { background: #fff; border: 1px solid #e3ebe5; border-top: 5px solid var(--aksen); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 10px 28px rgba(18,61,36,.06); }
+  .lr-pratinjau { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; padding: 1rem; background: #f6f8f6; }
+  .lr-thumb { padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 6px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,.1); transition: transform .2s; }
+  .lr-thumb:hover { transform: translateY(-3px); }
+  .lr-thumb img { display: block; width: 100%; height: auto; }
+  .lr-badan { padding: 1.1rem 1.2rem 1.3rem; display: flex; flex-direction: column; gap: .5rem; flex: 1; }
+  .lr-kelas { color: var(--aksen); font-size: 12px; font-weight: 700; letter-spacing: .5px; }
+  .lr-badan h3 { font-size: 1.2rem; font-weight: 700; color: #123d24; }
+  .lr-badan ul { list-style: none; padding: 0; margin: .2rem 0 .6rem; display: grid; gap: .35rem; font-size: 13.5px; color: #4a5a4f; line-height: 1.5; }
+  .lr-badan li::before { content: '✓'; color: var(--aksen); font-weight: 700; margin-right: .45rem; }
+  .lr-unduh { margin-top: auto; text-align: center; padding: .75rem 1rem; border-radius: 10px; background: var(--aksen); color: #fff; font-weight: 600; font-size: 14px; transition: filter .2s; }
+  .lr-unduh:hover { filter: brightness(1.1); }
+
+  .lr-tanya details { border: 1px solid #e3ebe5; border-radius: 12px; padding: .9rem 1.1rem; margin-bottom: .7rem; background: #fff; max-width: 48rem; }
+  .lr-tanya summary { cursor: pointer; font-weight: 600; color: #123d24; }
+  .lr-tanya details p { margin-top: .6rem; color: #55655a; font-size: 14.5px; line-height: 1.7; }
+
+  .lr-lanjut { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: center; justify-content: space-between; margin-bottom: 4rem; }
+  .lr-lanjut > div:first-child { max-width: 34rem; }
+  .lr-lanjut-aksi { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .lr-lanjut { padding-top: 2.2rem; padding-bottom: 2.2rem; margin-top: 3rem; background: #eef6f0; border-radius: 18px; }
+
+  .lr-lightbox { margin: auto; border: 0; padding: 0; border-radius: 14px; max-width: min(92vw, 760px); width: 100%; max-height: 94vh; background: #fff; }
+  .lr-lightbox::backdrop { background: rgba(10,30,18,.75); }
+  .lr-lb-bar { display: flex; justify-content: space-between; align-items: center; padding: .7rem 1rem; border-bottom: 1px solid #e3ebe5; position: sticky; top: 0; background: #fff; }
+  .lr-lb-bar button { border: 0; background: #f1f4f2; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 15px; }
+  .lr-lb-body { overflow: auto; max-height: calc(94vh - 52px); }
+  .lr-lb-body img { display: block; width: 100%; height: auto; }
+
+  .lr a:focus-visible, .lr button:focus-visible { outline: 3px solid #c9a84c; outline-offset: 2px; }
+
+  @media (max-width: 860px) {
+    .lr-hero-inner { grid-template-columns: 1fr; }
+    .lr-tumpuk { height: 260px; max-width: 420px; }
+    .lr-grid { grid-template-columns: 1fr; max-width: 460px; }
+  }
+  @media (max-width: 560px) {
+    .lr-lanjut { margin-left: 1rem; margin-right: 1rem; padding-left: 1.2rem; padding-right: 1.2rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lr-lembar, .lr-btn, .lr-thumb { transition: none; }
+  }
+</style>

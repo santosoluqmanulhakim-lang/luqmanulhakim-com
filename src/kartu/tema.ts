@@ -6,7 +6,7 @@ import { tinggi, W, type Doc, type Huruf, type Layer, type Olah, type Palet } fr
 import { bintang8, STIKER } from './stiker';
 import { fontCss, tata, tulis } from './teks';
 
-interface Tema { /** kelompok; tanpa isi berarti cetak lawas */ gol?: 'modern' | 'sinema'; pal: string; olah: Olah; font: Huruf[]; layers: (d: Doc) => Layer[]; alas: (x: Ctx, d: Doc, p: Palet) => void; /** digambar di atas foto, di bawah tulisan */ atas?: (x: Ctx, d: Doc, p: Palet) => void;
+interface Tema { /** kelompok; tanpa isi berarti cetak lawas */ gol?: 'modern' | 'sinema'; /** warna alamat laman di pojok; bawaan gelap */ kredit?: 'terang' | 'label'; pal: string; olah: Olah; font: Huruf[]; layers: (d: Doc) => Layer[]; alas: (x: Ctx, d: Doc, p: Palet) => void; /** digambar di atas foto, di bawah tulisan */ atas?: (x: Ctx, d: Doc, p: Palet) => void;
   /** hiasan yang bergerak; t = detik, 0 untuk gambar diam. Urutan: alas, hidup, tengah, foto, atas, atasHidup, tulisan */
   hidup?: (x: Ctx, d: Doc, p: Palet, t: number) => void; tengah?: (x: Ctx, d: Doc, p: Palet) => void; atasHidup?: (x: Ctx, d: Doc, p: Palet, t: number) => void }
 type T = Partial<Layer>;
@@ -200,7 +200,7 @@ export const TEMA: Record<string, Tema> = {
 
   // ---------- sinematik ----------
   sinema: {
-    gol: 'sinema', pal: 'malam', olah: 'sinema', font: ['jost', 'jostTipis', 'barlow'],
+    kredit: 'terang', gol: 'sinema', pal: 'malam', olah: 'sinema', font: ['jost', 'jostTipis', 'barlow'],
     layers(d) {
       const H = tinggi(d), S = d.rasio === '916', b = S ? 210 : 112;
       return [
@@ -220,7 +220,7 @@ export const TEMA: Record<string, Tema> = {
   },
 
   triptik: {
-    gol: 'sinema', pal: 'malam', olah: 'sinema', font: ['barlow', 'jost'],
+    kredit: 'terang', gol: 'sinema', pal: 'malam', olah: 'sinema', font: ['barlow', 'jost'],
     layers(d) {
       const H = tinggi(d), g = 14, h = (H - g * 2) / 3, y = (i: number) => h / 2 + i * (h + g), S = d.rasio === '916', k = S ? 46 : 40;
       const f = (i: number, a: number, fy: number, z: number) => L('f' + i, 'f', 540, y(i), { slot: i, w: W, h, bingkai: 'penuh', adegan: a, fokus: { x: i ? 0.3 : 0.7, y: fy, z } });
@@ -232,7 +232,7 @@ export const TEMA: Record<string, Tema> = {
   },
 
   poster: {
-    gol: 'sinema', pal: 'kabut', olah: 'sinema', font: ['syne', 'jost', 'condensed'],
+    kredit: 'terang', gol: 'sinema', pal: 'kabut', olah: 'sinema', font: ['syne', 'jost', 'condensed'],
     layers(d) {
       const H = tinggi(d), S = d.rasio === '916';
       return [
@@ -257,7 +257,7 @@ export const TEMA: Record<string, Tema> = {
   },
 
   cahaya: {
-    gol: 'sinema', pal: 'malam', olah: 'sinema', font: ['syne', 'jost'],
+    kredit: 'terang', gol: 'sinema', pal: 'malam', olah: 'sinema', font: ['syne', 'jost'],
     layers(d) {
       const H = tinggi(d), S = d.rasio === '916';
       return [
@@ -288,7 +288,7 @@ export const TEMA: Record<string, Tema> = {
 
   // ---------- cetak lawas ----------
   tiket: {
-    pal: 'botol', olah: 'tinta', font: ['condensed', 'barlow', 'mono'],
+    kredit: 'label', pal: 'botol', olah: 'tinta', font: ['condensed', 'barlow', 'mono'],
     layers(d) {
       const t = tk(d), P = miring(t.cx, t.cy, t.r), a = -t.h / 2, y1 = a + 120 + t.foto;
       return [
@@ -352,7 +352,6 @@ export const TEMA: Record<string, Tema> = {
       garis(x, 60, 196 + m, 1020, 196 + m, 5, c); garis(x, 60, 246 + m, 1020, 246 + m, 2, c);
       teks(x, i.edisi, 'standard', 28, 60, 231 + m, c); teks(x, `No. ${TAHUN}`, 'standard', 28, 540, 231 + m, c, 'center'); teks(x, i.harga, 'standard', 28, 1020, 231 + m, c, 'right');
       garis(x, 706, y0, 706, H - 92, 2, c); garis(x, 60, H - 84, 1020, H - 84, 2, c);
-      teks(x, `Halaman 1`, 'standard', 24, 1020, H - 45, c, 'right', 0.8);
       teks(x, d.momen === 'lebaran' ? 'Suasana pagi ini, jauh lebih ramai dari biasanya.' : 'Suasana menjelang magrib, jalan mulai lengang.', 'standard', 24, 60, y0 + hf + 32, c, 'left', 0.8);
       let Y = y0; const sisa = (H - 100 - y0) / 3;
       i.berita.forEach(([j, b], k) => {
@@ -367,7 +366,7 @@ export const TEMA: Record<string, Tema> = {
   },
 
   polaroid: {
-    pal: 'sirup', olah: 'pudar', font: ['beanie'],
+    kredit: 'label', pal: 'sirup', olah: 'pudar', font: ['beanie'],
     layers(d) {
       const S = d.rasio === '916', o = S ? 150 : 0, k = S ? 1.12 : 1;
       return [
@@ -416,13 +415,13 @@ export const TEMA: Record<string, Tema> = {
       x.globalCompositeOperation = 'source-over';
       const y = S ? 1450 : 1056; teks(x, 'Dari', 'barlow', 26, 740, y + 6, p.ink, 'left', 0.75); teks(x, 'Untuk', 'barlow', 26, 740, y + 102, p.ink, 'left', 0.75);
       teks(x, `${d.momen === 'lebaran' ? 'Syawal' : 'Ramadhan'} ${TAHUN} H`, 'condensed', 40, 60, H - 34, p.ink);
-      for (let k = 0; k < 2; k++) { x.fillStyle = [p.ink, p.spot][k]; x.beginPath(); x.arc(980 + k * 34, H - 46, 13, 0, 7); x.fill(); }
+      for (let k = 0; k < 2; k++) { x.fillStyle = [p.ink, p.spot][k]; x.beginPath(); x.arc(1009 + k * 34, H - 62, 13, 0, 7); x.fill(); }
       serat(x, W, H, 0.1);
     },
   },
 
   struk: {
-    pal: 'pandan', olah: 'koran', font: ['mono'],
+    kredit: 'label', pal: 'pandan', olah: 'koran', font: ['mono'],
     layers(d) {
       const t = st(d), P = miring(t.cx, t.cy, t.r), a = -t.h / 2, y = a + 250 + t.foto;
       return [

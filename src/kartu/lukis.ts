@@ -1,11 +1,12 @@
 // Satu pelukis untuk layar, gambar kecil, dan PNG. Yang terlihat di editor persis yang terunduh.
+import { PENERBIT } from './config';
 import { adegan } from './adegan';
 import { gerakPada, kataDari, type Kata, type Rencana } from './gerak';
 import { campur, ilustrasi, kanvas, olahFoto, type Ctx } from './gambar';
 import { isiTeks, PALET, tinggi, W, type Doc, type Layer } from './model';
 import { STIKER, ukuranStiker } from './stiker';
 import { bayang, bentukPotong, TEMA, tanpaBayang } from './tema';
-import { muatHuruf, tata, tulis, type Tata } from './teks';
+import { fontCss, muatHuruf, tata, tulis, type Tata } from './teks';
 
 export interface Gerak { angkat: number; miring: number; dx: number; dy: number; k: number; /** keburaman 0–1 */ a?: number }
 export type Foto = (HTMLCanvasElement | null)[];
@@ -121,10 +122,15 @@ export function lukis(x: Ctx, d: Doc, skala: number, o: Opsi) {
     x.restore();
   }
   if (!atas) lapisAtas();
+  // alamat laman, kecil di pojok kanan bawah
+  x.save(); x.setTransform(skala, 0, 0, skala, 0, 0); x.font = fontCss('barlow', 20); x.textAlign = 'right'; x.textBaseline = 'alphabetic'; const alamat = PENERBIT.url.replace(/^https?:\/\//, ''), kr = T.kredit ?? 'gelap';
+  if (kr === 'label') { const w = x.measureText(alamat).width; x.fillStyle = 'rgba(255,255,255,.88)'; x.beginPath(); x.roundRect(W - 34 - w, H - 38, w + 20, 28, 8); x.fill(); }
+  x.globalAlpha = kr === 'label' ? 0.85 : 0.72; x.fillStyle = kr === 'terang' ? '#ffffff' : p.ink; if (kr === 'terang') bayang(x, 6, 1, 0.5);
+  x.fillText(alamat, W - 24, H - 17); x.restore();
 }
 
 export const hurufDipakai = (d: Doc) => {
-  const h = new Set(TEMA[d.tpl].font);
+  const h = new Set(TEMA[d.tpl].font); h.add('barlow');
   for (const l of d.layers) { if (l.font) h.add(l.font); if (l.k === 's') { h.add('condensed'); if (['taqabbal', 'idmubarak', 'ramadhanmubarak'].includes(l.stiker!)) h.add('ruqaa'); } }
   return [...h];
 };

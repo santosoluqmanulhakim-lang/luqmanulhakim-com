@@ -10,6 +10,10 @@ const waAkses = `https://wa.me/${WA}?text=${encodeURIComponent("Assalamu'alaikum
 
 const faq = [
   {
+    t: 'Apakah cocok untuk SDIT, PKBM Islam, dan sekolah sunnah?',
+    j: 'Cocok. Perangkat ajar ini disusun untuk sekolah Islam yang memakai buku Anak Islam Belajar, baik SDIT, SD Islam, PKBM Islam, maupun sekolah sunnah. Integrasi nilai Islam di dalamnya mengikuti buku, bersumber dari Al-Qur\'an dan hadits shahih.',
+  },
+  {
     t: 'Apakah berkasnya bisa diedit?',
     j: 'Bisa. Semua berkas berformat Word (.docx) dan Excel (.xlsx) tanpa kunci. Nama sekolah, nama guru, tahun pelajaran, dan jumlah pekan efektif dapat disesuaikan. Di Excel, JP dan pekan dihitung ulang otomatis.',
   },
@@ -30,11 +34,21 @@ const faq = [
     j: 'Folder disimpan di Google Drive, jadi email itu perlu terhubung ke akun Google. Email non-Gmail tetap bisa dibuatkan akun Google tanpa membuat Gmail baru. Jika ada kendala, hubungi admin melalui WhatsApp.',
   },
 ];
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({
+    '@type': 'Question',
+    name: f.t,
+    acceptedAnswer: { '@type': 'Answer', text: f.j },
+  })),
+};
 ---
 
 <Layout
-  title="Perangkat Ajar Guru SD Islam: Prota, Prosem, ATP, RPP — Penerbit Luqmanulhakim"
-  description="Contoh gratis RPP, prota, prosem, dan ATP Kurikulum Merdeka untuk SD Islam, selaras buku Anak Islam Belajar. Pembeli buku mendapat folder perangkat ajar lengkap di Google Drive."
+  title="Perangkat Ajar Sekolah Islam dan SDIT: Prota, Prosem, ATP, RPP"
+  description="Perangkat ajar untuk sekolah Islam, SDIT, dan PKBM Islam: contoh gratis RPP, prota, prosem, dan ATP Kurikulum Merdeka, selaras buku Anak Islam Belajar dari Penerbit Luqmanulhakim."
 >
   <BreadcrumbJsonLd
     items={[
@@ -42,14 +56,15 @@ const faq = [
       { name: 'Perangkat Ajar', url: new URL('/perangkat-ajar/', Astro.site).toString() },
     ]}
   />
+  <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
   <Header />
   <main class="pa">
     <!-- HERO -->
     <section class="pa-hero">
       <div class="pa-hero-inner">
         <div class="pa-hero-copy">
-          <p class="pa-eyebrow">Untuk Guru SD Islam · Kurikulum Merdeka</p>
-          <h1>Perangkat ajar yang <em>seirama</em> dengan buku di tangan murid</h1>
+          <p class="pa-eyebrow">Untuk Guru SDIT, SD Islam, dan PKBM Islam · Kurikulum Merdeka</p>
+          <h1>Perangkat ajar sekolah Islam yang <em>seirama</em> dengan buku di tangan murid</h1>
           <p class="pa-lead">
             Prota, prosem, ATP, dan RPP disusun per bab dari buku <strong>Anak Islam Belajar</strong>.
             Unduh contohnya gratis, lalu dapatkan folder lengkap satu tahun ajaran setelah membeli buku.
