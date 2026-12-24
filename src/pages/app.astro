@@ -175,7 +175,7 @@ const apps = [
               <span class="gratis-tag">{app.gratis ?? 'GRATIS untuk Sekolah'}</span>
             </div>
             {app.pasang && (
-              <a href={app.pasang} target="_blank" rel="noopener" class="link-pasang">🏫 Pasang di web sekolah Anda, gratis →</a>
+              <a href={app.pasang} target="_blank" rel="noopener" class="link-pasang">🏫 Pasang di web sekolah · Gratis →</a>
             )}
           </div>
 
@@ -199,7 +199,7 @@ const apps = [
 </Layout>
 
 <style>
-  .link-pasang { display: inline-block; margin-top: 0.9rem; color: var(--hijau); font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .link-pasang { display: inline-block; white-space: nowrap; margin-top: 0.9rem; color: var(--hijau); font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
   /* Hero */
   .hero-strip {
     background: linear-gradient(160deg, #061f10 0%, #0d4a2a 60%, #155c35 100%);

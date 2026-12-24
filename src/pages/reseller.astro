@@ -7,17 +7,17 @@ import { waReseller } from '../data/kontak';
 ---
 
 <Layout 
-  title="Gabung Agen & Reseller — Penerbit Luqmanulhakim"
-  description="Program agen dan reseller buku seri Anak Islam Belajar. InsyaAllah pendaftaran resmi dibuka awal 2027, tanyakan lewat WhatsApp."
+  title="Mitra Pemasaran — Penerbit Luqmanulhakim"
+  description="Program mitra pemasaran buku seri Anak Islam Belajar, berlaku mulai 1 Januari 2027. Daftar lewat WhatsApp."
 >
   <Header />
   <main>
   <BackToHome />
     <div class="hero-strip">
       <div class="hero-inner">
-        <div class="badge">Segera Hadir</div>
-        <h1>Bergabung sebagai<br/>Agen & Reseller</h1>
-        <p class="hero-sub">Bersama kami membangun jaringan distribusi buku pendidikan Islam di seluruh Indonesia</p>
+        <div class="badge">Mulai 1 Januari 2027</div>
+        <h1>Bergabung sebagai<br/>Mitra Pemasaran</h1>
+        <p class="hero-sub">Ambil kesempatan, kenalkan bukunya ke sekolah, dan dapatkan komisinya</p>
       </div>
     </div>
 
@@ -27,35 +27,48 @@ import { waReseller } from '../data/kontak';
       <div class="notice-card">
         <div class="notice-icon">📅</div>
         <div class="notice-body">
-          <div class="notice-title">InsyaAllah Pendaftaran Dibuka Awal 2027</div>
+          <div class="notice-title">InsyaAllah Berlaku Mulai 1 Januari 2027</div>
           <div class="notice-text">
-            Sistem pendaftaran agen dan reseller sedang kami siapkan dengan sebaik-baiknya.
-            InsyaAllah akan dibuka pada awal tahun 2027. Bila berminat, kirim pesan WhatsApp
-            ke admin dan sebutkan wilayah Anda.
+            Program ini baru dimulai, jadi masih banyak sekolah yang belum didampingi siapa pun.
+            Jadilah yang pertama mengenalkan buku kami di daerah Anda. Untuk mendaftar,
+            kirim pesan WhatsApp ke admin dengan nama, domisili, dan sekolah yang ingin Anda
+            dampingi, jika sudah ada.
           </div>
-          <a href={waReseller} target="_blank" rel="noopener noreferrer" class="btn-wa">Hubungi admin lewat WhatsApp</a>
+          <a href={waReseller} target="_blank" rel="noopener noreferrer" class="btn-wa">Daftar lewat WhatsApp</a>
         </div>
       </div>
 
-      <!-- Info keagenan -->
+      <!-- Info kemitraan -->
       <div class="info-grid">
         <div class="info-card">
+          <div class="info-icon">🤝</div>
+          <div class="info-title">Tugas Mitra</div>
+          <div class="info-desc">Mengenalkan buku ke sekolah, membantu pengisian pesanan, dan melayani sekolah sampai buku diterima.</div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">🔗</div>
+          <div class="info-title">Siapa Saja Bisa</div>
+          <div class="info-desc">Cukup membagikan status atau tautan pemesanan, atau mendampingi sekolah tertentu secara langsung.</div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">🏫</div>
+          <div class="info-title">Mendampingi Sekolah</div>
+          <div class="info-desc">Sekolah yang Anda daftarkan dan kami setujui tetap Anda pegang selama Anda aktif menindaklanjutinya.</div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">💳</div>
+          <div class="info-title">Pembayaran ke Penerbit</div>
+          <div class="info-desc">Sekolah membayar langsung ke rekening resmi penerbit. Mitra tidak menerima pembayaran dari sekolah.</div>
+        </div>
+        <div class="info-card">
           <div class="info-icon">📦</div>
-          <div class="info-title">Peran Agen</div>
-          <div class="info-desc">Agen bertugas sebagai customer service di wilayah masing-masing. Pembayaran tetap langsung ke rekening pusat.</div>
+          <div class="info-title">Tanpa Stok</div>
+          <div class="info-desc">Pengepakan dan pengiriman dilakukan penerbit langsung ke sekolah.</div>
         </div>
         <div class="info-card">
-          <div class="info-icon">🗺️</div>
-          <div class="info-title">Satu Agen per Wilayah</div>
-          <div class="info-desc">Setiap wilayah akan memiliki satu agen resmi yang bertanggung jawab atas area tersebut.</div>
-        </div>
-        <div class="info-card">
-          <div class="info-icon">📞</div>
-          <div class="info-title">Ada Pertanyaan?</div>
-          <div class="info-desc">
-            Hubungi kami via WhatsApp untuk informasi lebih lanjut seputar program keagenan.
-            <a href={waReseller} target="_blank" rel="noopener noreferrer" class="wa-link">Chat WhatsApp →</a>
-          </div>
+          <div class="info-icon">💰</div>
+          <div class="info-title">Komisi Mitra</div>
+          <div class="info-desc">Komisi dihitung dari pembayaran buku oleh sekolah. Rinciannya kami jelaskan saat pendaftaran.</div>
         </div>
       </div>
 
@@ -154,16 +167,6 @@ import { waReseller } from '../data/kontak';
   .info-icon { font-size: 24px; margin-bottom: 0.5rem; }
   .info-title { font-size: 13px; font-weight: 700; color: var(--text-utama); margin-bottom: 0.4rem; }
   .info-desc { font-size: 13px; color: var(--text-sekunder); line-height: 1.6; }
-  .wa-link {
-    display: inline-block;
-    margin-top: 0.5rem;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--hijau);
-    text-decoration: none;
-    border-bottom: 1px solid var(--hijau);
-  }
-
   @media (max-width: 480px) {
     .notice-card { flex-direction: column; gap: 0.5rem; }
   }
