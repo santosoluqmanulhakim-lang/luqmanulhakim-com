@@ -1,0 +1,497 @@
+---
+// Laman pratinjau "Daftar Isi Buku" (versi web dari PDF Daftar Isi).
+// Isinya diambil dari src/data/katalog.ts, sumber yang sama dengan laman /buku/...,
+// jadi cukup ubah katalog.ts bila daftar isi buku berubah.
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Bagikan from '../components/Bagikan.astro';
+import BackToHome from '../components/BackToHome.astro';
+import BreadcrumbJsonLd from '../components/BreadcrumbJsonLd.astro';
+import {
+  kelasSD,
+  ipasKelasDesc,
+  matematikaKelasDesc,
+  bahasaIndonesiaKelasDesc,
+  getBookSeoPath,
+} from '../data/katalog';
+
+// Berkas PDF yang sama dengan kartu lama di laman Download Materi Pendukung.
+const PDF_DAFTAR_ISI = 'https://drive.google.com/file/d/1JaWL0fC5en6AJwWJTJuKgcTazBk0XeNd/view?usp=drive_link';
+
+interface Bagian {
+  judul: string;
+  butir: string[];
+}
+
+interface BukuDaftarIsi {
+  id: string;
+  mapel: 'IPAS' | 'Matematika' | 'Bahasa Indonesia';
+  judul: string;
+  semester: Bagian[];
+  bacaan?: string;
+  karakter: string[];
+  tautan: { label: string; url: string }[];
+}
+
+function urai(teks: string): { semester: Bagian[]; bacaan?: string; karakter: string[] } {
+  const semester: Bagian[] = [];
+  const karakter: string[] = [];
+  let bacaan: string | undefined;
+  let tempat: 'semester' | 'bacaan' | 'karakter' | '' = '';
+
+  for (const baris of teks.split(/\r?\n/).map((b) => b.trim())) {
+    if (!baris || baris === 'Daftar Isi Buku') continue;
+    if (/^Semester [12]$/.test(baris)) {
+      semester.push({ judul: baris, butir: [] });
+      tempat = 'semester';
+    } else if (baris.startsWith('Bacaan dalam Buku')) {
+      tempat = 'bacaan';
+    } else if (baris === 'Karakter yang Ditanamkan') {
+      tempat = 'karakter';
+    } else if (baris.startsWith('- ')) {
+      if (tempat === 'semester') semester[semester.length - 1].butir.push(baris.slice(2));
+      if (tempat === 'karakter') karakter.push(baris.slice(2));
+    } else if (tempat === 'bacaan') {
+      // Bagian D (daftar judul bacaan) belum ada di web, jadi rujukannya dilepas.
+      bacaan = baris.replace(/\s*Daftar judulnya ada di Bagian D\.?/, '').trim();
+    }
+  }
+  return { semester, bacaan, karakter };
+}
+
+const daftarKelas = kelasSD.map((kelas) => {
+  const buku: BukuDaftarIsi[] = [];
+
+  const ipas = ipasKelasDesc[kelas];
+  if (ipas) {
+    const isi = urai(ipas);
+    buku.push({
+      id: `ipas-kelas-${kelas}`,
+      mapel: 'IPAS',
+      judul: `IPAS Kelas ${kelas}`,
+      semester: isi.semester.map((s) => ({
+        ...s,
+        judul: s.judul === 'Semester 1' ? 'Semester 1 · Buku A' : 'Semester 2 · Buku B',
+      })),
+      karakter: isi.karakter,
+      tautan: [
+        { label: `Buku ${kelas}A`, url: getBookSeoPath('ipas', kelas, 1) },
+        { label: `Buku ${kelas}B`, url: getBookSeoPath('ipas', kelas, 2) },
+      ],
+    });
+  }
+
+  const mtk = matematikaKelasDesc[kelas];
+  if (mtk) {
+    buku.push({
+      id: `matematika-kelas-${kelas}`,
+      mapel: 'Matematika',
+      judul: `Matematika Kelas ${kelas}`,
+      ...urai(mtk),
+      tautan: [{ label: 'Lihat buku', url: getBookSeoPath('mtk', kelas) }],
+    });
+  }
+
+  const bi = bahasaIndonesiaKelasDesc[kelas];
+  if (bi) {
+    buku.push({
+      id: `bahasa-indonesia-kelas-${kelas}`,
+      mapel: 'Bahasa Indonesia',
+      judul: `Bahasa Indonesia Kelas ${kelas}`,
+      ...urai(bi),
+      tautan: [{ label: 'Lihat buku', url: getBookSeoPath('bind', kelas) }],
+    });
+  }
+
+  return { kelas, buku };
+});
+
+// Butir Matematika kelas atas berbentuk "Topik: subtopik; subtopik". Topiknya ditebalkan.
+function pecahButir(butir: string): { topik?: string; sisa: string } {
+  const i = butir.indexOf(': ');
+  if (i > 0 && i < 80) return { topik: butir.slice(0, i), sisa: butir.slice(i + 2) };
+  return { sisa: butir };
+}
+
+const judulLaman = 'Daftar Isi Buku Kurikulum Merdeka SD Islam Kelas 1–6 | IPAS, Matematika, Bahasa Indonesia';
+const deskripsi =
+  'Daftar isi lengkap buku IPAS, Matematika, dan Bahasa Indonesia Kurikulum Merdeka CP 2025 untuk SDIT, SD Islam, dan PKBM Islam kelas 1–6: materi per semester dan karakter yang ditanamkan setiap bab.';
+
+const semuaBuku = daftarKelas.flatMap((k) => k.buku);
+const skema = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Daftar Isi Buku Kurikulum Merdeka SD Islam Kelas 1–6',
+  description: deskripsi,
+  url: new URL('/daftar-isi-buku/', Astro.site).toString(),
+  inLanguage: 'id',
+  publisher: { '@type': 'Organization', name: 'Penerbit Luqmanulhakim', url: 'https://luqmanulhakim.com' },
+  mainEntity: {
+    '@type': 'ItemList',
+    numberOfItems: semuaBuku.length,
+    itemListElement: semuaBuku.map((b, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: `Anak Islam Belajar ${b.judul}`,
+      url: new URL(b.tautan[0].url, Astro.site).toString(),
+    })),
+  },
+}).replace(/</g, '\\u003c');
+---
+
+<Layout title={judulLaman} description={deskripsi}>
+  <BreadcrumbJsonLd
+    items={[
+      { name: 'Beranda', url: new URL('/', Astro.site).toString() },
+      { name: 'Download Materi Pendukung', url: new URL('/download-materi-pendukung/', Astro.site).toString() },
+      { name: 'Daftar Isi Buku', url: new URL('/daftar-isi-buku/', Astro.site).toString() },
+    ]}
+  />
+  <script type="application/ld+json" set:html={skema} />
+  <Header />
+  <main>
+    <BackToHome />
+    <section class="di-hero">
+      <p class="di-eyebrow">Seri Anak Islam Belajar · Kurikulum Merdeka CP 2025</p>
+      <h1>Daftar Isi Buku Kelas 1–6</h1>
+      <p>
+        Materi setiap semester dan karakter yang ditanamkan di setiap bab, untuk buku IPAS, Matematika, dan
+        Bahasa Indonesia. Disusun bagi SDIT, SD Islam, MI, dan PKBM Islam.
+      </p>
+      <div class="di-aksi">
+        <a class="di-btn di-btn-emas" href={PDF_DAFTAR_ISI} target="_blank" rel="noopener noreferrer">Unduh PDF ↗</a>
+        <a class="di-btn di-btn-garis" href="/buku-kumer/">Lihat sampul dan sampel</a>
+      </div>
+      <p class="di-catatan-pdf">PDF berukuran sekitar 18 MB. Isinya sama dengan laman ini.</p>
+    </section>
+
+    <nav class="di-lompat" aria-label="Pilih kelas">
+      {daftarKelas.map(({ kelas }) => (
+        <a href={`#kelas-${kelas}`}>Kelas {kelas}</a>
+      ))}
+    </nav>
+
+    <div class="di-wrap protected-content">
+      {daftarKelas.map(({ kelas, buku }) => (
+        <section id={`kelas-${kelas}`} class="di-kelas" aria-labelledby={`judul-kelas-${kelas}`}>
+          <h2 id={`judul-kelas-${kelas}`}>Daftar Isi Buku Kelas {kelas}</h2>
+          {kelas < 3 && (
+            <p class="di-info">Buku IPAS tersedia mulai kelas 3. Kelas {kelas} memakai buku Matematika dan Bahasa Indonesia.</p>
+          )}
+          <div class="di-grid">
+            {buku.map((b) => (
+              <article id={b.id} class={`di-buku di-${b.mapel === 'IPAS' ? 'ipas' : b.mapel === 'Matematika' ? 'mtk' : 'bind'}`}>
+                <header class="di-buku-kepala">
+                  <span class="di-mapel">{b.mapel}</span>
+                  <h3>{b.judul}</h3>
+                </header>
+                {b.semester.map((s) => (
+                  <div class="di-semester">
+                    <h4>{s.judul}</h4>
+                    <ol>
+                      {s.butir.map((butir) => {
+                        const { topik, sisa } = pecahButir(butir);
+                        if (!topik) return <li>{sisa}</li>;
+                        const sub = sisa.replace(/\.$/, '').split('; ');
+                        return (
+                          <li>
+                            <strong>{topik}</strong>
+                            <ul class="di-sub">{sub.map((x) => <li>{x}</li>)}</ul>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  </div>
+                ))}
+                {b.bacaan && (
+                  <div class="di-semester">
+                    <h4>Bacaan dalam buku</h4>
+                    <p class="di-bacaan">{b.bacaan}</p>
+                  </div>
+                )}
+                {b.karakter.length > 0 && (
+                  <details class="di-karakter">
+                    <summary>Karakter yang ditanamkan</summary>
+                    <ul>
+                      {b.karakter.map((k) => {
+                        const [bab, ...isi] = k.split(': ');
+                        return isi.length ? <li><strong>{bab}:</strong> {isi.join(': ')}</li> : <li>{k}</li>;
+                      })}
+                    </ul>
+                  </details>
+                )}
+                <div class="di-tautan">
+                  {b.tautan.map((t) => (
+                    <a href={t.url}>{t.label} <span aria-hidden="true">→</span></a>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
+
+      <section class="di-penutup">
+        <h2>Ingin memakai buku ini di sekolah?</h2>
+        <p>Lihat sampel halaman setiap buku, minta penawaran harga, atau langsung pesan.</p>
+        <div class="di-aksi di-aksi-tengah">
+          <a class="di-btn di-btn-hijau" href="/sampel/">Galeri sampel</a>
+          <a class="di-btn di-btn-garis-hijau" href="/penawaran/">Minta penawaran</a>
+          <a class="di-btn di-btn-garis-hijau" href="https://pesan.luqmanulhakim.com" target="_blank" rel="noopener noreferrer">Pemesanan buku ↗</a>
+        </div>
+        <p class="di-hak">Daftar isi ini milik Penerbit Luqmanulhakim. Dilarang memperbanyak atau menyalin isinya tanpa izin.</p>
+      </section>
+    </div>
+    <Bagikan varian="laman" label="Bagikan daftar isi ini" judul="Daftar Isi Buku Kurikulum Merdeka SD Islam Kelas 1–6" ajakan="Materi per semester buku IPAS, Matematika, dan Bahasa Indonesia untuk SDIT, SD Islam, dan PKBM Islam." />
+  </main>
+  <Footer />
+</Layout>
+
+<script>
+  import { preventCopyFromProtectedContent } from '../scripts/protect-copy';
+  preventCopyFromProtectedContent();
+
+  // Lapisan tambahan khusus laman ini: klik kanan, potong, dan seret teks di area daftar isi dimatikan.
+  const area = document.querySelector('.protected-content');
+  for (const jenis of ['contextmenu', 'cut', 'dragstart'] as const) {
+    area?.addEventListener(jenis, (e) => e.preventDefault());
+  }
+</script>
+
+<style>
+  /* Teks daftar isi tidak bisa diblok, termasuk tekan lama di HP. Google tetap membacanya. */
+  .protected-content {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  @media print {
+    .protected-content { display: none; }
+  }
+  .di-hero {
+    padding: 3.25rem 1.5rem 2.5rem;
+    background: radial-gradient(ellipse at 80% 10%, #c9a84c 0%, #728b40 20%, #155c35 52%, #0d4a2a 100%);
+    color: #fff;
+    text-align: center;
+  }
+  .di-eyebrow {
+    margin-bottom: 0.75rem;
+    color: #e8d18c;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .di-hero h1 {
+    margin-bottom: 0.75rem;
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    line-height: 1.2;
+  }
+  .di-hero > p {
+    max-width: 640px;
+    margin: 0 auto;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .di-aksi {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 1.4rem;
+  }
+  .di-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.6rem 1.1rem;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .di-btn:hover { transform: translateY(-2px); }
+  .di-btn-emas { background: var(--emas); color: var(--hijau); }
+  .di-btn-garis { border: 1px solid rgba(255, 255, 255, 0.6); color: #fff; }
+  .di-btn-hijau { background: var(--hijau); color: #fff; }
+  .di-btn-garis-hijau { border: 1px solid var(--hijau); color: var(--hijau); background: #fff; }
+  .di-hero .di-catatan-pdf {
+    margin-top: 0.75rem;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 12px;
+  }
+
+  .di-lompat {
+    position: sticky;
+    top: 56px;
+    z-index: 5;
+    display: flex;
+    gap: 0.4rem;
+    justify-content: center;
+    padding: 0.6rem 1rem;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--batas);
+    background: rgba(249, 251, 249, 0.96);
+    backdrop-filter: blur(6px);
+  }
+  .di-lompat a {
+    flex: none;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--batas);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--hijau);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .di-lompat a:hover { border-color: var(--emas); }
+
+  .di-wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 1rem 1.5rem 3.5rem;
+  }
+  .di-kelas {
+    padding-top: 2rem;
+    scroll-margin-top: 7rem;
+  }
+  .di-kelas h2 {
+    margin-bottom: 1rem;
+    color: var(--hijau);
+    font-size: clamp(1.25rem, 3vw, 1.6rem);
+  }
+  .di-info {
+    margin: -0.4rem 0 1rem;
+    color: var(--text-sekunder);
+    font-size: 13px;
+  }
+  .di-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 0.9rem;
+    align-items: start;
+  }
+  .di-buku {
+    padding: 1.1rem 1.1rem 1rem;
+    border: 1px solid var(--batas);
+    border-top: 4px solid var(--hijau);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(13, 74, 42, 0.06);
+    scroll-margin-top: 7rem;
+  }
+  .di-mtk { border-top-color: var(--emas); }
+  .di-bind { border-top-color: #2f7d8c; }
+  .di-buku-kepala { margin-bottom: 0.6rem; }
+  .di-mapel {
+    display: inline-block;
+    margin-bottom: 0.3rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 5px;
+    background: var(--hijau-muda);
+    color: var(--hijau);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .di-buku h3 {
+    color: var(--text-utama);
+    font-size: 17px;
+    line-height: 1.35;
+  }
+  .di-semester { margin-top: 0.8rem; }
+  .di-semester h4 {
+    margin-bottom: 0.35rem;
+    color: var(--hijau-mid);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+  .di-semester ol,
+  .di-karakter ul {
+    padding-left: 1.2rem;
+    color: var(--text-utama);
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  .di-semester li + li,
+  .di-karakter li + li { margin-top: 0.35rem; }
+  .di-semester li::marker { color: var(--emas); font-weight: 700; }
+  .di-semester strong { color: var(--hijau); }
+  .di-sub {
+    margin-top: 0.2rem;
+    padding-left: 1rem;
+    list-style: circle;
+    color: var(--text-sekunder);
+  }
+  .di-sub li + li { margin-top: 0.1rem; }
+  .di-sub li::marker { color: var(--text-sekunder); font-weight: 400; }
+  .di-bacaan {
+    color: var(--text-sekunder);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .di-karakter {
+    margin-top: 0.9rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: 10px;
+    background: var(--emas-muda);
+  }
+  .di-karakter summary {
+    cursor: pointer;
+    color: var(--hijau);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .di-karakter ul { margin-top: 0.5rem; }
+  .di-tautan {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.9rem;
+  }
+  .di-tautan a {
+    padding: 0.4rem 0.7rem;
+    border-radius: 7px;
+    background: var(--hijau-muda);
+    color: var(--hijau);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .di-tautan a:hover { background: #d7ebdf; }
+
+  .di-penutup {
+    margin-top: 3rem;
+    padding: 1.75rem 1.25rem;
+    border: 1px solid var(--batas);
+    border-radius: 16px;
+    background: #fff;
+    text-align: center;
+  }
+  .di-penutup h2 {
+    margin-bottom: 0.4rem;
+    color: var(--hijau);
+    font-size: 1.2rem;
+  }
+  .di-penutup > p {
+    color: var(--text-sekunder);
+    font-size: 13px;
+  }
+  .di-aksi-tengah { margin-top: 1rem; }
+  .di-penutup .di-hak {
+    margin-top: 1.25rem;
+    font-size: 11px;
+  }
+
+  @media (max-width: 480px) {
+    .di-hero { padding: 2.5rem 1.1rem 2rem; }
+    .di-lompat { justify-content: flex-start; }
+    .di-wrap { padding: 0.5rem 1rem 2.5rem; }
+    .di-grid { grid-template-columns: 1fr; }
+  }
+</style>

@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Bagikan from '../components/Bagikan.astro';
 import BreadcrumbJsonLd from '../components/BreadcrumbJsonLd.astro';
 import { seoBookPages, getBookSeoPath } from '../data/katalog';
 
@@ -136,6 +137,7 @@ const totalSampel = buku.reduce((s, b) => s + b.sampel.length, 0);
         <a class="gs-btn gs-btn-terang" href="https://pesan.luqmanulhakim.com" target="_blank" rel="noopener">Pre-order buku</a>
       </div>
     </section>
+    <Bagikan varian="laman" label="Bagikan galeri ini" judul="Galeri Sampel Buku Anak Islam Belajar" ajakan="Contoh halaman buku IPAS, Matematika, dan Bahasa Indonesia untuk SD Islam." />
   </main>
 
   <dialog class="gs-lightbox" aria-labelledby="gs-lb-judul">

@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Bagikan from '../components/Bagikan.astro';
 import BreadcrumbJsonLd from '../components/BreadcrumbJsonLd.astro';
 import KatalogActions from '../components/KatalogActions.astro';
 import { getBookSeoPath, seoBookPages } from '../data/katalog';
@@ -115,6 +116,7 @@ const collectionSchemaJson = JSON.stringify(collectionSchema).replace(/</g, '\\u
         </section>
       ))}
     </div>
+    <Bagikan varian="laman" label="Bagikan laman ini" judul="Buku Kurikulum Merdeka untuk Sekolah Islam" ajakan="IPAS, Matematika, dan Bahasa Indonesia kelas 1–6, sesuai CP 2025." />
   </main>
   <Footer />
   <script type="application/ld+json" set:html={collectionSchemaJson} />

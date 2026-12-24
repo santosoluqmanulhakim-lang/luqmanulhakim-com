@@ -4,6 +4,7 @@
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Bagikan from '../components/Bagikan.astro';
 import BreadcrumbJsonLd from '../components/BreadcrumbJsonLd.astro';
 
 const DIR = '/lembar-kegiatan-ramadhan';
@@ -160,6 +161,7 @@ const ldDokumen = {
         <a class="lr-btn lr-btn-polos" href="/buku-kumer/">Buku untuk sekolah Islam</a>
       </div>
     </section>
+    <Bagikan varian="laman" label="Bagikan ke wali murid dan guru" judul="Lembar Kegiatan Ramadhan SD Kelas 1–6" ajakan="Pantauan ibadah 30 hari, gratis dan siap cetak A4." />
   </main>
 
   <dialog id="lr-lightbox" class="lr-lightbox" aria-labelledby="lr-lb-judul">

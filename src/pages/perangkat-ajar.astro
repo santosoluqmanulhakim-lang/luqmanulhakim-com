@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Bagikan from '../components/Bagikan.astro';
 import BreadcrumbJsonLd from '../components/BreadcrumbJsonLd.astro';
 import { contohPerangkat, namaMapel, namaJenis, pratinjau, FOLDER_CONTOH } from '../data/perangkat-ajar';
 
@@ -201,6 +202,7 @@ const faqJsonLd = {
         </details>
       ))}
     </section>
+    <Bagikan varian="laman" label="Bagikan ke sesama guru" judul="Perangkat Ajar Sekolah Islam dan SDIT" ajakan="Contoh gratis RPP, prota, prosem, dan ATP Kurikulum Merdeka." />
   </main>
 
   <dialog id="pa-lightbox" class="pa-lightbox" aria-labelledby="pa-lb-judul">

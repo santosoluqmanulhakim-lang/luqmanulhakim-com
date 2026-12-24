@@ -20,6 +20,7 @@ export const lamanCari: LamanCari[] = [
   { judul: 'Pemesanan Buku', ringkas: 'Formulir pemesanan dan pre-order tahun pelajaran 2027/2028.', url: 'https://pesan.luqmanulhakim.com', jenis: 'Laman', kunci: 'pesan beli order preorder pre-order harga' },
   { judul: 'Dapatkan Penawaran', ringkas: 'Minta penawaran buku untuk sekolah, dikirim ke email.', url: '/penawaran/', jenis: 'Laman', kunci: 'harga surat penawaran sekolah' },
   { judul: 'Perangkat Ajar Guru', ringkas: 'Contoh gratis RPP, prota, prosem, dan ATP Kurikulum Merdeka.', url: '/perangkat-ajar/', jenis: 'Unduhan', kunci: 'modul ajar promes administrasi guru alur tujuan pembelajaran program tahunan semester download' },
+  { judul: 'Daftar Isi Buku', ringkas: 'Materi per semester buku IPAS, Matematika, dan Bahasa Indonesia kelas 1–6.', url: '/daftar-isi-buku/', jenis: 'Laman', kunci: 'daftar isi materi bab kurikulum merdeka kumer sdit sd islam pdf' },
   { judul: 'Materi Pendukung', ringkas: 'Referensi dan materi pendukung pembelajaran untuk guru.', url: '/download-materi-pendukung/', jenis: 'Unduhan', kunci: 'download unduh referensi' },
   { judul: 'Lembar Kegiatan Ramadhan', ringkas: 'Pantauan ibadah 30 hari untuk Kelas 1–6, gratis dan siap cetak A4.', url: '/lembar-kegiatan-ramadhan/', jenis: 'Unduhan', kunci: 'puasa buku ramadhan worksheet mutabaah jurnal pdf download' },
   { judul: 'Kartu Ucapan Ramadhan & Idul Fitri', ringkas: 'Buat kartu ucapan sendiri, lalu bagikan.', url: '/kartu-ucapan/', jenis: 'Aplikasi', kunci: 'lebaran ied eid selamat hari raya' },

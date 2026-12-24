@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
+import Bagikan from '../../components/Bagikan.astro';
 import BreadcrumbJsonLd from '../../components/BreadcrumbJsonLd.astro';
 import { seoBookPages, type BookSeoPage } from '../../data/katalog';
 
@@ -168,6 +169,8 @@ for (const line of page.outline.split(/\r?\n/)) {
             </dialog>
           </section>
         )}
+
+        <Bagikan label="Bagikan buku ini" judul={page.title} ajakan="Daftar isi dan sampel buku untuk sekolah Islam, sesuai Kurikulum Merdeka CP 2025." />
 
         <a class="back-link" href="/buku-kumer/">Kembali ke galeri buku Kumer</a>
       </article>

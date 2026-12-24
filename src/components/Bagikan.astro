@@ -1,45 +1,67 @@
 ---
-// Tombol bagikan: WhatsApp (tautan biasa) dan salin tautan untuk tempat lain.
+// Tombol bagikan: WhatsApp dan salin tautan (untuk tempat lain).
+// varian "artikel": di dalam isi tulisan (rata kiri, garis atas).
+// varian "laman": blok mandiri di ujung laman (rata tengah, berbingkai).
 interface Props {
   judul: string;
+  /** Kalimat singkat di pesan WhatsApp/Telegram, di bawah judul. */
+  ajakan?: string;
+  label?: string;
+  varian?: 'artikel' | 'laman';
 }
-const { judul } = Astro.props;
+const { judul, ajakan, label = 'Bagikan tulisan ini', varian = 'artikel' } = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site).href;
-const wa = `https://wa.me/?text=${encodeURIComponent(`*${judul}*\n\n${url}`)}`;
+const teks = ajakan ? `*${judul}*\n${ajakan}` : `*${judul}*`;
+const q = encodeURIComponent;
+const wa = `https://wa.me/?text=${q(`${teks}\n\n${url}`)}`;
 ---
-<section class="bagikan" aria-label="Bagikan tulisan ini">
-  <p>Bagikan tulisan ini</p>
-  <div class="tombol">
-    <a class="wa" href={wa} target="_blank" rel="noopener noreferrer">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.500a8 8 0 0 1-11.800 7L4 20l1.500-4.200A8 8 0 1 1 20 11.500Z" /></svg>
-      WhatsApp
-    </a>
-    <button class="salin" type="button" data-url={url}>
-      <svg viewBox="0 0 24 24" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1" /></svg>
-      Salin tautan
-    </button>
+<section class={`bagikan bagikan-${varian}`} aria-label={label}>
+  <div class="isi">
+    <p class="judul-bagikan">{label}</p>
+    <div class="tombol">
+      <a class="wa" href={wa} target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.2A8 8 0 1 1 20 11.5Z" /></svg>
+        WhatsApp
+      </a>
+      <button class="lain salin" type="button" data-url={url}>
+        <svg viewBox="0 0 24 24" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1" /></svg>
+        Salin tautan
+      </button>
+    </div>
+    <p class="kabar" role="status"></p>
   </div>
-  <p class="kabar" role="status"></p>
 </section>
 
 <script>
-  const tombol = document.querySelector<HTMLButtonElement>('.bagikan .salin');
-  const kabar = document.querySelector<HTMLElement>('.bagikan .kabar');
+  // Berlaku untuk semua blok bagikan di laman.
+  for (const blok of document.querySelectorAll<HTMLElement>('.bagikan')) {
+    const kabar = blok.querySelector<HTMLElement>('.kabar');
+    const salin = blok.querySelector<HTMLButtonElement>('.salin');
 
-  tombol?.addEventListener('click', async () => {
-    const url = tombol.dataset.url ?? location.href;
-    try {
-      await navigator.clipboard.writeText(url);
-      kabar!.textContent = 'Tautan sudah disalin.';
-    } catch {
-      kabar!.textContent = `Salin tautan ini: ${url}`;
-    }
-  });
+    salin?.addEventListener('click', async () => {
+      const url = salin.dataset.url ?? location.href;
+      try {
+        await navigator.clipboard.writeText(url);
+        if (kabar) kabar.textContent = 'Tautan sudah disalin.';
+      } catch {
+        if (kabar) kabar.textContent = `Salin tautan ini: ${url}`;
+      }
+    });
+  }
 </script>
 
 <style>
-  .bagikan { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--batas); }
-  .bagikan > p:first-child { margin-bottom: 0.7rem; font-size: 14px; font-weight: 600; }
+  .bagikan-artikel { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--batas); }
+  .bagikan-laman { max-width: 960px; margin: 0 auto; padding: 0 1.5rem 3rem; }
+  .bagikan-laman .isi {
+    padding: 1.25rem 1rem;
+    border: 1px solid var(--batas);
+    border-radius: 14px;
+    background: var(--putih);
+    text-align: center;
+  }
+  .bagikan-laman .tombol { justify-content: center; }
+  .judul-bagikan { margin-bottom: 0.7rem; color: var(--text-utama); font-size: 14px; font-weight: 600; }
   .tombol { display: flex; flex-wrap: wrap; gap: 0.6rem; }
   .tombol > * {
     display: inline-flex;
@@ -56,9 +78,14 @@ const wa = `https://wa.me/?text=${encodeURIComponent(`*${judul}*\n\n${url}`)}`;
   }
   .wa { background: var(--hijau); color: #fff; }
   .wa:hover { background: var(--hijau-mid); }
-  .salin { background: var(--putih); color: var(--hijau); }
-  .salin:hover { background: var(--hijau-muda); }
+  .lain { background: var(--putih); color: var(--hijau); }
+  .lain:hover { background: var(--hijau-muda); }
   .tombol > :focus-visible { outline: 2px solid var(--emas); outline-offset: 2px; }
   svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
   .kabar { min-height: 1.6em; margin-top: 0.6rem; color: var(--text-sekunder); font-size: 13px; overflow-wrap: anywhere; }
+  @media (max-width: 480px) {
+    .bagikan-laman { padding: 0 1rem 2.5rem; }
+    .tombol { display: grid; grid-template-columns: 1fr 1fr; }
+    .tombol > * { justify-content: center; padding: 0 0.6rem; }
+  }
 </style>
