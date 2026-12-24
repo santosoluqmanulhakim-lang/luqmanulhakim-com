@@ -31,7 +31,7 @@ export const lamanCari: LamanCari[] = [
   { judul: 'Kompres & Perkecil Gambar', ringkas: 'Perkecil foto, ubah ke WebP, atau kompres PNG tetap transparan.', url: '/tools/kompres-gambar/', jenis: 'Aplikasi', kunci: 'kompres foto perkecil ukuran gambar png jpg jpeg webp tinypng resize' },
   { judul: 'Semua Aplikasi', ringkas: 'Aplikasi pendukung buku untuk sekolah Islam, termasuk PPDB/SPMB online.', url: '/app/', jenis: 'Laman', kunci: 'ppdb spmb pendaftaran murid baru' },
   { judul: 'Berita & Info', ringkas: 'Kabar dan informasi terbaru untuk sekolah dan keluarga.', url: '/berita/', jenis: 'Laman', kunci: 'artikel pengumuman' },
-  { judul: 'Mitra Pemasaran', ringkas: 'Program mitra pemasaran buku dan cara mendaftar.', url: '/reseller/', jenis: 'Laman', kunci: 'agen reseller distributor gabung mitra' },
+  { judul: 'Mitra Pemasaran', ringkas: 'Program mitra pemasaran buku dan cara mendaftar.', url: '/mitra/', jenis: 'Laman', kunci: 'agen reseller distributor gabung mitra' },
   { judul: 'Tentang Kami', ringkas: 'Mengenal Penerbit Luqmanulhakim.', url: '/tentang', jenis: 'Laman', kunci: 'profil penerbit' },
   { judul: 'Kontak', ringkas: 'WhatsApp, email, dan rekening pembayaran.', url: '/#kontak', jenis: 'Laman', kunci: 'alamat telepon wa nomor hubungi rekening transfer' },
   { judul: 'Kritik & Saran', ringkas: 'Sampaikan masukan untuk perbaikan buku.', url: '/masukan/', jenis: 'Laman', kunci: 'masukan ralat salah cetak koreksi' },

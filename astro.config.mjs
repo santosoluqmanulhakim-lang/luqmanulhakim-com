@@ -19,6 +19,7 @@ export default defineConfig({
   site: 'https://luqmanulhakim.com',
   integrations: [
     sitemap({
+      filter: (page) => !page.endsWith('/reseller/'), // alamat lama, dialihkan ke /mitra/
       serialize(item) {
         const tanggal = tanggalBerita(item.url);
         return tanggal ? { ...item, lastmod: tanggal } : item;
