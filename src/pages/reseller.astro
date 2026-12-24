@@ -3,12 +3,12 @@ import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import BackToHome from '../components/BackToHome.astro';
-import { waReseller } from '../data/kontak';
+import { MITRA_URL, waReseller } from '../data/kontak';
 ---
 
 <Layout 
   title="Mitra Pemasaran — Penerbit Luqmanulhakim"
-  description="Program mitra pemasaran buku seri Anak Islam Belajar, berlaku mulai 1 Januari 2027. Daftar lewat WhatsApp."
+  description="Program mitra pemasaran buku seri Anak Islam Belajar, berlaku mulai 1 Januari 2027. Daftar dengan akun Google."
 >
   <Header />
   <main>
@@ -30,11 +30,13 @@ import { waReseller } from '../data/kontak';
           <div class="notice-title">InsyaAllah Berlaku Mulai 1 Januari 2027</div>
           <div class="notice-text">
             Program ini baru dimulai, jadi masih banyak sekolah yang belum didampingi siapa pun.
-            Jadilah yang pertama mengenalkan buku kami di daerah Anda. Untuk mendaftar,
-            kirim pesan WhatsApp ke admin dengan nama, domisili, dan sekolah yang ingin Anda
-            dampingi, jika sudah ada.
+            Jadilah yang pertama mengenalkan buku kami di daerah Anda. Daftar
+            dengan akun Google, dan setelah disetujui Anda mendapat tautan pemesanan sendiri.
           </div>
-          <a href={waReseller} target="_blank" rel="noopener noreferrer" class="btn-wa">Daftar lewat WhatsApp</a>
+          <div class="aksi">
+            <a href={MITRA_URL} class="btn-wa">Daftar jadi mitra</a>
+            <a href={waReseller} target="_blank" rel="noopener noreferrer" class="btn-tanya">Tanya lewat WhatsApp</a>
+          </div>
         </div>
       </div>
 
@@ -68,7 +70,7 @@ import { waReseller } from '../data/kontak';
         <div class="info-card">
           <div class="info-icon">💰</div>
           <div class="info-title">Komisi Mitra</div>
-          <div class="info-desc">Komisi dihitung dari pembayaran buku oleh sekolah. Rinciannya kami jelaskan saat pendaftaran.</div>
+          <div class="info-desc">Komisi dari setiap pembayaran buku oleh sekolah, ditambah bonus jika mencapai target. Rinciannya ada di halaman pendaftaran.</div>
         </div>
       </div>
 
@@ -150,6 +152,8 @@ import { waReseller } from '../data/kontak';
     font-size: 14px;
     font-weight: 600;
   }
+  .aksi { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; }
+  .btn-tanya { display: inline-flex; align-items: center; min-height: 44px; margin-top: 1rem; font-size: 14px; font-weight: 600; color: var(--hijau); }
   .btn-wa:hover { background: var(--hijau-mid); }
 
   /* Info grid */
