@@ -2,6 +2,7 @@
 // src/pages/tools/pdf-editor.astro
 import Layout from '../../layouts/Layout.astro';
 import BreadcrumbJsonLd from '../../components/BreadcrumbJsonLd.astro';
+import TautanGuru from '../../components/TautanGuru.astro';
 
 const title = "PDF Editor — Sisipkan & Hapus Halaman";
 const description = "Edit halaman PDF langsung di browser. Sisipkan halaman kosong atau dari PDF lain, hapus halaman yang tidak perlu. Teks, font, dan vektor tetap utuh — hasil bisa diedit di CorelDRAW & Illustrator.";
@@ -34,7 +35,7 @@ const description = "Edit halaman PDF langsung di browser. Sisipkan halaman koso
       <nav class="nav-links">
         <a href="/katalog">Katalog</a>
         <a href="/tools" class="nav-active">Tools</a>
-        <a href="/kontak">Kontak</a>
+        <a href="/#kontak">Kontak</a>
       </nav>
     </div>
   </header>
@@ -255,6 +256,8 @@ const description = "Edit halaman PDF langsung di browser. Sisipkan halaman koso
   </section>
 
   <!-- FOOTER -->
+  <div style="padding-top:2rem"><TautanGuru lebar="1100px" /></div>
+
   <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-brand">
@@ -268,9 +271,9 @@ const description = "Edit halaman PDF langsung di browser. Sisipkan halaman koso
         <a href="/katalog">Katalog Buku</a>
         <a href="/tools">Tools</a>
         <a href="/tentang">Tentang</a>
-        <a href="/kontak">Kontak</a>
+        <a href="/#kontak">Kontak</a>
       </div>
-      <div class="footer-copy">© 2025 Penerbit Luqmanulhakim · luqmanulhakim.com</div>
+      <div class="footer-copy">© {new Date().getFullYear()} Penerbit Luqmanulhakim · luqmanulhakim.com</div>
     </div>
   </footer>
 

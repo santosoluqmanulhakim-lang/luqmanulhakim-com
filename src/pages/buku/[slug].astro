@@ -129,6 +129,9 @@ for (const line of page.outline.split(/\r?\n/)) {
               </ul>
             </section>
           ))}
+          <a class="outline-all" href={`/daftar-isi-buku/#${page.code === 'ipas' ? `ipas-kelas-${page.grade}` : page.slug}`}>
+            Bandingkan dengan daftar isi buku lain kelas {page.grade} <span aria-hidden="true">→</span>
+          </a>
         </section>
 
         {samplePages.length > 0 && (
@@ -260,6 +263,17 @@ for (const line of page.outline.split(/\r?\n/)) {
     color: var(--text-utama);
     font-size: 1.5rem;
   }
+  .outline-all {
+    display: inline-flex;
+    margin-top: 1.5rem;
+    padding: 0.5rem 0.85rem;
+    border-radius: 8px;
+    background: var(--hijau-muda);
+    color: var(--hijau);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .outline-all:hover { background: #d7ebdf; }
   .outline-section + .outline-section {
     margin-top: 1.5rem;
   }

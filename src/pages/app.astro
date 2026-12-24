@@ -11,9 +11,10 @@ const apps = [
     nama: 'Latihan TKA',
     tagline: 'Persiapan Tes Kemampuan Akademik secara online',
     desc: 'Platform latihan Tes Kemampuan Akademik untuk membantu siswa berlatih soal, mengukur pemahaman, dan mempersiapkan diri sebelum tes.',
-    fitur: ['Latihan soal TKA', 'Persiapan belajar mandiri', 'Hasil dan pembahasan', 'Akses via browser, tanpa install'],
+    fitur: ['Latihan soal TKA', 'Persiapan belajar mandiri', 'Hasil dan pembahasan', 'Bisa dipasang di web sekolah, gratis'],
     status: 'live',
     url: 'https://tka.luqmanulhakim.com',
+    pasang: 'https://tka.luqmanulhakim.com/pasang/',
     warna: 'hijau',
     screenshot: '/screenshots/tka.png',
   },
@@ -35,9 +36,10 @@ const apps = [
     nama: 'Ayo Berlatih',
     tagline: 'Latihan soal SD per bab, sejalan dengan buku',
     desc: 'Latihan soal Matematika dan Bahasa Indonesia Kelas 1–6, serta IPAS Kelas 3–6, disusun per bab mengikuti buku Anak Islam Belajar. Setiap soal dilengkapi petunjuk dan pembahasan, dan bisa dikerjakan di rumah bersama orang tua.',
-    fitur: ['Latihan per bab, Kelas 1–6', 'Petunjuk dan pembahasan setiap soal', 'Gratis, tanpa daftar akun', 'Akses via browser, tanpa install'],
+    fitur: ['Latihan per bab, Kelas 1–6', 'Petunjuk dan pembahasan setiap soal', 'Gratis, tanpa daftar akun', 'Bisa dipasang di web sekolah, gratis'],
     status: 'live',
     url: 'https://latihan.luqmanulhakim.com',
+    pasang: 'https://latihan.luqmanulhakim.com/pasang/',
     warna: 'hijau',
     screenshot: '/screenshots/latihan.webp',
   },
@@ -172,6 +174,9 @@ const apps = [
               )}
               <span class="gratis-tag">{app.gratis ?? 'GRATIS untuk Sekolah'}</span>
             </div>
+            {app.pasang && (
+              <a href={app.pasang} target="_blank" rel="noopener" class="link-pasang">🏫 Pasang di web sekolah Anda, gratis →</a>
+            )}
           </div>
 
         </div>
@@ -194,6 +199,7 @@ const apps = [
 </Layout>
 
 <style>
+  .link-pasang { display: inline-block; margin-top: 0.9rem; color: var(--hijau); font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
   /* Hero */
   .hero-strip {
     background: linear-gradient(160deg, #061f10 0%, #0d4a2a 60%, #155c35 100%);

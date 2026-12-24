@@ -66,7 +66,7 @@ const collectionSchemaJson = JSON.stringify(collectionSchema).replace(/</g, '\\u
         <h1>Galeri Buku Kurikulum Merdeka</h1>
         <p>
           Buku IPAS, Matematika, dan Bahasa Indonesia. Kurikulum Merdeka CP 2025 BSKAP. Klik cover untuk melihat
-          daftar isi dan sampel halaman buku.
+          daftar isi dan sampel halaman buku, atau baca <a class="inline-link" href="/daftar-isi-buku/">daftar isi semua buku kelas 1–6</a> dalam satu laman.
         </p>
         <KatalogActions variant="center" />
       </header>
@@ -75,6 +75,7 @@ const collectionSchemaJson = JSON.stringify(collectionSchema).replace(/</g, '\\u
         {groups.map((group) => (
           <a href={`#subject-${group.code}`}>{group.title}</a>
         ))}
+        <a href="/daftar-isi-buku/">Daftar Isi Semua Buku</a>
         <a href="/download-materi-pendukung">Materi Pendukung</a>
       </nav>
 
@@ -123,6 +124,7 @@ const collectionSchemaJson = JSON.stringify(collectionSchema).replace(/</g, '\\u
 </Layout>
 
 <style>
+  .inline-link { color: var(--hijau); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
   .book-gallery {
     min-height: 60vh;
     padding: 1.25rem 1rem 4rem;

@@ -2,8 +2,9 @@
 // src/pages/tools/pdf-toolkit.astro
 import Layout from '../../layouts/Layout.astro';
 import BreadcrumbJsonLd from '../../components/BreadcrumbJsonLd.astro';
-const title = "PowerPDF Toolkit — 9 Tools PDF dalam Satu Halaman";
-const description = "Split, join, sisipkan, rotate, kompres, watermark, PDF ke gambar, gambar ke PDF, dan kompres gambar. Semua berjalan di browser tanpa upload ke server.";
+import TautanGuru from '../../components/TautanGuru.astro';
+const title = "PowerPDF Toolkit — Pisah, Gabung, Kompres PDF dalam Satu Halaman";
+const description = "Split, join, sisipkan, rotate, kompres, watermark, PDF ke gambar, dan gambar ke PDF. Semua berjalan di browser tanpa upload ke server.";
 ---
 <Layout title={title} description={description}>
 <BreadcrumbJsonLd
@@ -27,7 +28,7 @@ const description = "Split, join, sisipkan, rotate, kompres, watermark, PDF ke g
     <nav class="lq-links">
       <a href="/katalog">Katalog</a>
       <a href="/tools" class="lq-active">Tools</a>
-      <a href="/kontak">Kontak</a>
+      <a href="/#kontak">Kontak</a>
     </nav>
   </div>
 </header>
@@ -54,7 +55,7 @@ const description = "Split, join, sisipkan, rotate, kompres, watermark, PDF ke g
   <div class="sidebar-section">Gambar</div>
   <div class="nav-item" data-panel="pdf2img"><span class="nav-ico">🖼</span><span>PDF → Gambar</span></div>
   <div class="nav-item" data-panel="img2pdf"><span class="nav-ico">📄</span><span>Gambar → PDF</span></div>
-  <div class="nav-item" data-panel="cimg"><span class="nav-ico">⚡</span><span>Kompres Gambar</span></div>
+  <a class="nav-item-luar" href="/tools/kompres-gambar/"><span class="nav-ico">⚡</span><span>Kompres Gambar ↗</span></a>
   <div class="sidebar-footer">
     <div class="badge-secure">🔒 100% Lokal</div><br>
     Tidak ada upload<br>ke server
@@ -652,54 +653,6 @@ const description = "Split, join, sisipkan, rotate, kompres, watermark, PDF ke g
 </div>
 
 <!-- ══════════════ COMPRESS IMAGE ══════════════ -->
-<div class="panel" id="panel-cimg">
-  <div class="pnl-hdr">
-    <div class="pnl-eyebrow">⚡ Kompres Gambar</div>
-    <div class="pnl-title">Kompres Gambar</div>
-    <div class="pnl-sub">Perkecil ukuran gambar JPEG, PNG, atau WebP langsung di browser.</div>
-  </div>
-  <div class="card">
-    <div class="card-title">Upload Gambar (bisa multiple)</div>
-    <div class="dz" id="dz-cimg"><input type="file" id="fi-cimg" accept="image/*" multiple><span class="dz-ico">⚡</span><div class="dz-t">Drop Gambar di sini</div><p class="dz-s">PNG, JPEG, WebP · <b>bisa multiple</b></p></div>
-    <div id="fl-cimg" style="margin-top:10px"></div>
-  </div>
-  <div class="errbox" id="err-cimg"></div>
-  <div class="card" id="settings-cimg" style="display:none">
-    <div class="card-title">Opsi Kompresi</div>
-    <div class="config-row">
-      <label>Format Output</label>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <label style="font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px"><input type="radio" name="cimg-fmt" value="same" checked> Sama seperti input</label>
-        <label style="font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px"><input type="radio" name="cimg-fmt" value="jpeg"> JPEG</label>
-        <label style="font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px"><input type="radio" name="cimg-fmt" value="webp"> WebP</label>
-      </div>
-    </div>
-    <div class="sl-row">
-      <div class="sl-lbl">Kualitas <span class="sl-val" id="cimg-qval">80%</span></div>
-      <input type="range" id="cimg-q" min="10" max="100" value="80">
-    </div>
-    <div class="sl-row">
-      <div class="sl-lbl">Lebar Maks (0=bebas) <span class="sl-val" id="cimg-wval">bebas</span></div>
-      <input type="range" id="cimg-w" min="0" max="4000" step="100" value="0">
-    </div>
-    <div class="sl-row">
-      <div class="sl-lbl">Tinggi Maks (0=bebas) <span class="sl-val" id="cimg-hval">bebas</span></div>
-      <input type="range" id="cimg-h" min="0" max="4000" step="100" value="0">
-    </div>
-  </div>
-  <button class="btn btn-primary" id="btn-cimg" style="display:none" disabled>⚡ Kompres Gambar</button>
-  <div class="prog" id="prog-cimg">
-    <div class="prog-hdr"><span class="prog-lbl" id="cimg-plbl">Memproses...</span><span class="prog-pct" id="cimg-ppct">0%</span></div>
-    <div class="prog-bar"><div class="prog-fill" id="cimg-pfill"></div></div>
-    <div class="prog-info" id="cimg-pinfo"></div>
-  </div>
-  <div class="result" id="res-cimg">
-    <div class="res-top"><div class="res-badge">⚡</div><div><div class="res-title">Kompresi Selesai</div><div class="res-sub" id="cimg-rsub">—</div></div></div>
-    <div class="img-grid" id="cimg-grid"></div>
-    <button class="btn btn-green" id="cimg-dlall">⬇ Download Semua (ZIP)</button>
-    <div class="btn-row" style="margin-top:8px"><button class="btn btn-ghost" id="cimg-reset">↩ Kompres Lagi</button></div>
-  </div>
-</div>
 
 </main>
 
@@ -716,11 +669,13 @@ const description = "Split, join, sisipkan, rotate, kompres, watermark, PDF ke g
     <div class="mobile-nav-item" data-panel="watermark"><span class="mobile-nav-ico">💧</span>Watermark</div>
     <div class="mobile-nav-item" data-panel="pdf2img"><span class="mobile-nav-ico">🖼</span>PDF→Img</div>
     <div class="mobile-nav-item" data-panel="img2pdf"><span class="mobile-nav-ico">📄</span>Img→PDF</div>
-    <div class="mobile-nav-item" data-panel="cimg"><span class="mobile-nav-ico">⚡</span>Kompres Img</div>
+    <a class="mobile-nav-luar" href="/tools/kompres-gambar/"><span class="mobile-nav-ico">⚡</span>Kompres Img</a>
   </div>
 </nav>
 
 </div>
+
+<div class="tk-tautan"><TautanGuru lebar="1100px" /></div>
 
 <!-- MODAL -->
 <div class="modal-bg" id="modal">
@@ -738,6 +693,9 @@ const description = "Split, join, sisipkan, rotate, kompres, watermark, PDF ke g
 </Layout>
 
 <style>
+/* Ajakan guru di bawah toolkit; ruang bawah agar tidak tertutup menu HP */
+.tk-tautan{padding:2rem 0 1rem;background:#f9fbf9}
+@media(max-width:768px){.tk-tautan{padding-bottom:5rem}}
 /* Luqmanulhakim topbar */
 .lq-nav{background:#0d4a2a;border-bottom:3px solid #c9a84c;position:sticky;top:0;z-index:200}
 .lq-nav-inner{max-width:1100px;margin:0 auto;padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between}
@@ -821,8 +779,8 @@ const description = "Split, join, sisipkan, rotate, kompres, watermark, PDF ke g
 .logo-text span{color:var(--acc2)}
 .logo-sub{font-size:10px;color:var(--ink3);letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
 .sidebar-section{padding:16px 12px 4px;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink4)}
-.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;cursor:pointer;transition:all .18s;margin:0 8px 2px;color:var(--ink2);font-size:13px;font-weight:500;border:1px solid transparent}
-.nav-item:hover{background:var(--bg3);color:var(--ink)}
+.nav-item,.nav-item-luar{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;cursor:pointer;transition:all .18s;margin:0 8px 2px;color:var(--ink2);font-size:13px;font-weight:500;border:1px solid transparent}
+.nav-item:hover,.nav-item-luar:hover{background:var(--bg3);color:var(--ink)}
 .nav-item.active{background:var(--acc-s);border-color:var(--acc-b);color:var(--acc2)}
 .nav-ico{font-size:15px;flex-shrink:0;width:20px;text-align:center}
 .sidebar-footer{margin-top:auto;padding:16px;border-top:1px solid var(--border);font-size:10px;color:var(--ink4);line-height:1.7;text-align:center}
@@ -1099,7 +1057,7 @@ footer{text-align:center;padding:24px 0 0;font-size:10px;color:var(--ink4);line-
   min-width:max-content;
   padding:0 4px;
 }
-.mobile-nav-item{
+.mobile-nav-item,.mobile-nav-luar{
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -1119,7 +1077,7 @@ footer{text-align:center;padding:24px 0 0;font-size:10px;color:var(--ink4);line-
   font-family:'Inter',sans-serif;
 }
 .mobile-nav-item.active{color:var(--acc2);border-top-color:var(--acc)}
-.mobile-nav-item:hover{color:var(--ink);background:var(--bg3)}
+.mobile-nav-item:hover,.mobile-nav-luar:hover{color:var(--ink);background:var(--bg3)}
 .mobile-nav-ico{font-size:18px;line-height:1}
 
 </style>
@@ -1812,42 +1770,5 @@ $('btn-i2p').onclick=async()=>{
 };
 $('i2p-prev').onclick=async()=>{if(!window._i2pBytes)return;openModal('Preview PDF dari Gambar');const pdfjs=await pdfjsLib.getDocument({data:new Uint8Array(window._i2pBytes)}).promise;startModal(pdfjs)};
 $('i2p-reset').onclick=()=>{i2pFiles=[];window._i2pBytes=null;$('fl-i2p').innerHTML='';$('settings-i2p').style.display='none';$('btn-i2p').style.display='none';$('notice-i2p').style.display='none';$('prog-i2p').classList.remove('show');$('res-i2p').classList.remove('show')};
-
-// ══════════════════════════════════════════════
-// COMPRESS IMAGE
-// ══════════════════════════════════════════════
-let cimgFiles=[],cimgResults=[];
-$('cimg-q').oninput=()=>$('cimg-qval').textContent=$('cimg-q').value+'%';
-$('cimg-w').oninput=()=>$('cimg-wval').textContent=$('cimg-w').value==0?'bebas':$('cimg-w').value;
-$('cimg-h').oninput=()=>$('cimg-hval').textContent=$('cimg-h').value==0?'bebas':$('cimg-h').value;
-setupDz('dz-cimg','fi-cimg',files=>{
-  hideErr('err-cimg');const valid=(Array.isArray(files)?files:[files]).filter(f=>f&&f.type.startsWith('image/'));
-  if(!valid.length){showErr('err-cimg','Pilih file gambar.');return}
-  cimgFiles=[...cimgFiles,...valid];cimgResults=[];
-  renderFileList('fl-cimg',cimgFiles,'img',i=>{cimgFiles.splice(i,1);renderFileList('fl-cimg',cimgFiles,'img',arguments.callee);if(!cimgFiles.length){$('settings-cimg').style.display='none';$('btn-cimg').style.display='none'}});
-  $('settings-cimg').style.display='';$('btn-cimg').style.display='flex';$('btn-cimg').disabled=false;$('res-cimg').classList.remove('show');
-},true);
-$('btn-cimg').onclick=async()=>{
-  if(!cimgFiles.length)return;$('btn-cimg').disabled=true;cimgResults=[];$('prog-cimg').classList.add('show');$('res-cimg').classList.remove('show');
-  const q=parseInt($('cimg-q').value)/100,fmtOpt=document.querySelector('input[name=cimg-fmt]:checked').value,maxW=parseInt($('cimg-w').value)||0,maxH=parseInt($('cimg-h').value)||0;
-  try{
-    for(let i=0;i<cimgFiles.length;i++){
-      setP('cimg-pfill','cimg-ppct','cimg-plbl',5+Math.round((i/cimgFiles.length)*90),`Kompres ${i+1}/${cimgFiles.length}`);$('cimg-pinfo').textContent=cimgFiles[i].name;await tick();
-      const imgUrl=await readFileAsDataURL(cimgFiles[i]);const img=await loadImage(imgUrl);
-      let w=img.naturalWidth,h=img.naturalHeight;if(maxW&&w>maxW){const r=maxW/w;w=maxW;h=Math.round(h*r)}if(maxH&&h>maxH){const r=maxH/h;h=maxH;w=Math.round(w*r)}
-      const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;canvas.getContext('2d').drawImage(img,0,0,w,h);
-      let outFmt=fmtOpt==='same'?cimgFiles[i].type:('image/'+fmtOpt);if(outFmt==='image/jpg')outFmt='image/jpeg';const ext=outFmt.split('/')[1].replace('jpeg','jpg');
-      const dataUrl=canvas.toDataURL(outFmt,q);const bytes=Uint8Array.from(atob(dataUrl.split(',')[1]),c=>c.charCodeAt(0));
-      cimgResults.push({name:cimgFiles[i].name.replace(/\.[^.]+$/,'.')+ext,orig:cimgFiles[i].size,bytes,dataUrl,mime:outFmt,ext});await tick();
-    }
-    setP('cimg-pfill','cimg-ppct','cimg-plbl',100,'Selesai!');await delay(300);
-    $('cimg-grid').innerHTML='';let totalOrig=0,totalNew=0;
-    for(const r of cimgResults){totalOrig+=r.orig;totalNew+=r.bytes.length;const div=document.createElement('div');div.className='img-out-item';const el=document.createElement('img');el.src=r.dataUrl;const pg=document.createElement('span');pg.className='img-out-pg';const saved=((r.orig-r.bytes.length)/r.orig*100).toFixed(0);pg.textContent=`-${saved}%`;const btn=document.createElement('button');btn.className='img-out-dl';btn.textContent='⬇';btn.onclick=()=>dlBlob(r.bytes,r.mime,r.name);div.append(el,pg,btn);$('cimg-grid').appendChild(div)}
-    const totalSaved=((totalOrig-totalNew)/totalOrig*100).toFixed(1);$('cimg-rsub').textContent=`${cimgFiles.length} gambar · ${fmtB(totalOrig)} → ${fmtB(totalNew)} · Hemat ${totalSaved}%`;
-    $('prog-cimg').classList.remove('show');$('res-cimg').classList.add('show');$('btn-cimg').disabled=false;
-  }catch(e){showErr('err-cimg','Gagal: '+e.message);$('prog-cimg').classList.remove('show');$('btn-cimg').disabled=false}
-};
-$('cimg-dlall').onclick=()=>{if(cimgResults.length)dlBlob(makeZip(cimgResults.map(r=>({name:r.name,data:r.bytes}))),'application/zip','compressed_images.zip')};
-$('cimg-reset').onclick=()=>{cimgFiles=[];cimgResults=[];$('fl-cimg').innerHTML='';$('settings-cimg').style.display='none';$('btn-cimg').style.display='none';$('prog-cimg').classList.remove('show');$('res-cimg').classList.remove('show')};
 
 </script>

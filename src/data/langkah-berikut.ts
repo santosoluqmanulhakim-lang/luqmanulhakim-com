@@ -16,7 +16,7 @@ export const langkah: Record<Topik, Langkah> = {
     tanya: 'Sedang menyiapkan materi semester ini?',
     tautan: [
       { teks: 'Lihat perangkat ajar', ket: 'Contoh gratis RPP, prota, prosem, dan ATP', href: '/perangkat-ajar/' },
-      { teks: 'Telusuri Buku Kurikulum Merdeka', ket: 'Daftar isi dan sampel setiap buku', href: '/buku-kumer/' },
+      { teks: 'Baca daftar isi buku', ket: 'IPAS, Matematika, dan Bahasa Indonesia kelas 1–6', href: '/daftar-isi-buku/' },
     ],
   },
   ujian: {

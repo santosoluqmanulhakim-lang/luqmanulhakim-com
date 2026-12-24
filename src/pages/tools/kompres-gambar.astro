@@ -1,0 +1,347 @@
+---
+// src/pages/tools/kompres-gambar.astro
+// Konverter & kompres gambar: JPG/PNG → WebP, atau kompres PNG (kuantisasi warna, tetap transparan).
+// Semua proses di browser. Pustaka PNG (public/tools/vendor/upng.js) dan JSZip baru dimuat saat dibutuhkan.
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import TautanGuru from '../../components/TautanGuru.astro';
+import BreadcrumbJsonLd from '../../components/BreadcrumbJsonLd.astro';
+
+const title = 'Kompres & Perkecil Gambar Gratis, Ubah ke WebP — Tanpa Upload';
+const description =
+  'Perkecil foto, ubah JPG dan PNG ke WebP, atau kompres PNG tetap transparan. Bisa banyak file sekaligus dan unduh dalam ZIP. Semua berjalan di browser, gambar tidak diunggah ke server.';
+---
+
+<Layout title={title} description={description}>
+  <BreadcrumbJsonLd
+    items={[
+      { name: 'Beranda', url: new URL('/', Astro.site).toString() },
+      { name: 'Alat Gratis', url: new URL('/tools/', Astro.site).toString() },
+      { name: 'Kompres Gambar', url: Astro.url.href },
+    ]}
+  />
+  <Header />
+  <main class="kg">
+    <nav class="kg-bc" aria-label="Breadcrumb">
+      <a href="/">Beranda</a><span aria-hidden="true">/</span><a href="/tools/">Alat Gratis</a><span aria-hidden="true">/</span><span aria-current="page">Kompres Gambar</span>
+    </nav>
+
+    <header class="kg-kepala">
+      <h1>Kompres &amp; Perkecil Gambar</h1>
+      <p>Gambar diproses di browser Anda dan tidak diunggah ke server mana pun.</p>
+    </header>
+
+    <div class="kg-drop" id="drop" tabindex="0" role="button" aria-label="Pilih gambar JPG atau PNG">
+      <strong>Seret gambar ke sini atau ketuk untuk memilih</strong>
+      <span>JPG dan PNG · bisa banyak file sekaligus</span>
+      <input type="file" id="file" accept="image/jpeg,image/png" multiple hidden />
+    </div>
+
+    <div class="kg-opsi">
+      <div>
+        <label for="mode">Hasil</label>
+        <select id="mode">
+          <option value="webp">Ubah ke WebP</option>
+          <option value="png">Kompres PNG (tetap PNG, transparan)</option>
+        </select>
+      </div>
+      <div id="qwrap">
+        <label for="quality">Kualitas</label>
+        <input type="range" id="quality" min="10" max="100" value="80" />
+        <span class="kg-q" id="qv">80</span>
+      </div>
+      <div id="cwrap" class="kg-sembunyi">
+        <label for="colors">Jumlah warna</label>
+        <select id="colors">
+          <option value="256" selected>256 (kualitas terbaik)</option>
+          <option value="128">128</option>
+          <option value="64">64</option>
+          <option value="32">32 (paling kecil)</option>
+        </select>
+      </div>
+      <div>
+        <label for="lebar">Lebar maks.</label>
+        <select id="lebar">
+          <option value="0" selected>Ukuran asli</option>
+          <option value="2000">2000 px</option>
+          <option value="1600">1600 px</option>
+          <option value="1280">1280 px (website)</option>
+          <option value="1080">1080 px (WhatsApp, Instagram)</option>
+          <option value="800">800 px</option>
+        </select>
+      </div>
+      <div class="kg-aksi">
+        <button type="button" id="zip" disabled>Unduh semua (ZIP)</button>
+        <button type="button" id="clear" disabled>Hapus semua</button>
+      </div>
+    </div>
+
+    <div class="kg-daftar" id="list" aria-live="polite"></div>
+
+    <p class="kg-catatan" id="note"></p>
+
+    <section class="kg-info">
+      <h2>Kapan memakai yang mana?</h2>
+      <ul>
+        <li><strong>Ubah ke WebP</strong> cocok untuk foto dan gambar di website. Ukurannya biasanya jauh lebih kecil dari JPG atau PNG, dan transparansi PNG tetap terjaga.</li>
+        <li><strong>Kompres PNG</strong> cocok bila berkas harus tetap PNG, misalnya logo, ikon, atau ilustrasi yang dipakai di aplikasi desain.</li>
+        <li><strong>Lebar maks.</strong> memperkecil foto dari HP yang biasanya berukuran besar. Untuk dikirim lewat WhatsApp atau dipasang di website sekolah, 1080–1280 px sudah cukup tajam.</li>
+      </ul>
+      <p>Untuk kompres PDF atau mengubah gambar menjadi PDF, gunakan <a href="/tools/pdf-toolkit">PowerPDF Toolkit</a>.</p>
+    </section>
+  </main>
+  <TautanGuru />
+  <Footer />
+</Layout>
+
+<script is:inline>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var drop = $('drop'), fileIn = $('file'), list = $('list'), q = $('quality'), qv = $('qv'),
+      mode = $('mode'), colors = $('colors'), qwrap = $('qwrap'), cwrap = $('cwrap'),
+      zipBtn = $('zip'), clearBtn = $('clear'), note = $('note'), lebar = $('lebar');
+  var items = [], chain = Promise.resolve();
+
+  var NOTES = {
+    webp: 'Transparansi PNG tetap terjaga. Kualitas 75–85 biasanya menghasilkan ukuran jauh lebih kecil tanpa perbedaan yang terlihat jelas.',
+    png: 'Caranya sama dengan TinyPNG: jumlah warna dikurangi menjadi palet maksimal 256 warna, sementara transparansi tetap utuh. Untuk logo, ikon, dan ilustrasi hasilnya hampir tidak terbedakan; untuk foto dengan gradasi halus, periksa hasilnya dulu. Bila hasilnya tidak lebih kecil, berkas asli yang dipakai.'
+  };
+
+  // Muat skrip pihak ketiga hanya saat diperlukan, sekali saja.
+  var muat = {};
+  function muatSkrip(src, cek) {
+    if (cek()) return Promise.resolve();
+    if (!muat[src]) {
+      muat[src] = new Promise(function (ok, gagal) {
+        var s = document.createElement('script');
+        s.src = src; s.async = true;
+        s.onload = function () { cek() ? ok() : gagal(new Error('Pustaka gagal dimuat')); };
+        s.onerror = function () { delete muat[src]; gagal(new Error('Pustaka gagal dimuat. Periksa koneksi internet.')); };
+        document.head.appendChild(s);
+      });
+    }
+    return muat[src];
+  }
+  var muatUPNG = function () { return muatSkrip('/tools/vendor/upng.js', function () { return typeof window.UPNG !== 'undefined'; }); };
+  var muatZip = function () { return muatSkrip('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js', function () { return typeof window.JSZip !== 'undefined'; }); };
+
+  function fmt(b) { if (b < 1024) return b + ' B'; if (b < 1048576) return (b / 1024).toFixed(1) + ' KB'; return (b / 1048576).toFixed(2) + ' MB'; }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function outName(n, m) { var b = n.replace(/\.[^.]+$/, ''); return m === 'png' ? b + '-min.png' : b + '.webp'; }
+
+  // maxW > 0: perkecil (tidak pernah memperbesar) dengan perbandingan sisi tetap.
+  function draw(file, maxW) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var w = img.naturalWidth, h = img.naturalHeight;
+        if (maxW && w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+        var c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        var ctx = c.getContext('2d');
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        resolve({ c: c, ctx: ctx });
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Gagal membaca gambar')); };
+      img.src = url;
+    });
+  }
+
+  async function encode(file, m) {
+    if (m === 'png') {
+      if (file.type !== 'image/png') throw new Error('Kompres PNG hanya untuk berkas PNG. Untuk JPG, pilih "Ubah ke WebP".');
+      await muatUPNG();
+    }
+    var d = await draw(file, +lebar.value), w = d.c.width, h = d.c.height;
+    if (m === 'webp') {
+      return new Promise(function (res, rej) {
+        d.c.toBlob(function (b) {
+          if (!b || b.type !== 'image/webp') rej(new Error('Browser ini belum bisa membuat WebP. Coba Chrome, Edge, atau Firefox.'));
+          else res(b);
+        }, 'image/webp', (+q.value) / 100);
+      });
+    }
+    await new Promise(function (r) { setTimeout(r, 30); }); // beri kesempatan tampilan memperbarui status
+    var data = d.ctx.getImageData(0, 0, w, h).data;
+    var out = window.UPNG.encode([data.buffer], w, h, +colors.value);
+    return new Blob([out], { type: 'image/png' });
+  }
+
+  function render(it) {
+    var el = it.el;
+    if (!el) { el = it.el = document.createElement('div'); el.className = 'kg-item'; list.appendChild(el); }
+    var head = '<img alt="" src="' + it.thumb + '"><div class="kg-info-item"><div class="kg-nama">' + esc(it.file.name) + '</div>';
+    if (it.error) {
+      el.innerHTML = head + '<div class="kg-meta kg-gagal">' + esc(it.error) + '</div></div>';
+    } else if (!it.blob) {
+      el.innerHTML = head + '<div class="kg-meta">' + (it.busy ? 'Memproses…' : 'Menunggu giliran…') + '</div></div>';
+    } else {
+      var msg;
+      if (it.kept) msg = '<span class="kg-hemat">sudah optimal</span> · berkas asli dipakai';
+      else {
+        var d = Math.round((1 - it.blob.size / it.file.size) * 100);
+        msg = d >= 0 ? '<span class="kg-hemat">hemat ' + d + '%</span>' : '<span class="kg-gagal">lebih besar ' + (-d) + '%</span>';
+      }
+      el.innerHTML = head + '<div class="kg-meta">' + fmt(it.file.size) + ' → ' + fmt(it.blob.size) + ' · ' + msg + '</div></div>' +
+        '<a class="kg-unduh" download="' + esc(it.outName) + '" href="' + it.url + '">Unduh</a>';
+    }
+  }
+
+  async function run(it) {
+    it.mode = mode.value; it.outName = outName(it.file.name, it.mode);
+    it.busy = true; it.blob = null; it.error = null; it.kept = false; render(it); sync();
+    try {
+      var b = await encode(it.file, it.mode);
+      // Kompres PNG tanpa ubah ukuran: bila tidak lebih kecil, pakai berkas asli.
+      if (it.mode === 'png' && +lebar.value === 0 && b.size >= it.file.size) { b = it.file; it.kept = true; }
+      if (it.url) URL.revokeObjectURL(it.url);
+      it.blob = b; it.url = URL.createObjectURL(b);
+    } catch (e) { it.error = e.message || 'Gagal memproses'; }
+    it.busy = false; render(it); sync();
+  }
+
+  function enqueue(it) {
+    it.busy = false; it.blob = null; it.error = null; render(it);
+    chain = chain.then(function () { return run(it); });
+  }
+
+  function sync() {
+    zipBtn.disabled = !items.some(function (i) { return i.blob; });
+    clearBtn.disabled = !items.length;
+  }
+
+  function add(files) {
+    Array.prototype.forEach.call(files, function (f) {
+      if (!/^image\/(jpeg|png)$/.test(f.type)) return;
+      var it = { file: f, thumb: URL.createObjectURL(f) };
+      items.push(it); enqueue(it);
+    });
+  }
+
+  function applyMode() {
+    var m = mode.value;
+    qwrap.classList.toggle('kg-sembunyi', m !== 'webp');
+    cwrap.classList.toggle('kg-sembunyi', m !== 'png');
+    note.textContent = NOTES[m];
+  }
+
+  drop.addEventListener('click', function () { fileIn.click(); });
+  drop.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileIn.click(); } });
+  fileIn.addEventListener('change', function () { add(fileIn.files); fileIn.value = ''; });
+  ['dragenter', 'dragover'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add('kg-over'); }); });
+  ['dragleave', 'drop'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove('kg-over'); }); });
+  drop.addEventListener('drop', function (e) { add(e.dataTransfer.files); });
+
+  q.addEventListener('input', function () { qv.textContent = q.value; });
+  q.addEventListener('change', function () { items.forEach(enqueue); });
+  colors.addEventListener('change', function () { items.forEach(enqueue); });
+  lebar.addEventListener('change', function () { items.forEach(enqueue); });
+  mode.addEventListener('change', function () { applyMode(); items.forEach(enqueue); });
+
+  clearBtn.addEventListener('click', function () {
+    items.forEach(function (i) { URL.revokeObjectURL(i.thumb); if (i.url) URL.revokeObjectURL(i.url); });
+    items = []; list.innerHTML = ''; sync();
+  });
+
+  zipBtn.addEventListener('click', async function () {
+    var label = zipBtn.textContent;
+    zipBtn.disabled = true; zipBtn.textContent = 'Menyiapkan ZIP…';
+    try {
+      await muatZip();
+      var z = new window.JSZip(), used = {};
+      items.forEach(function (i) {
+        if (!i.blob) return;
+        var n = i.outName, ext = n.slice(n.lastIndexOf('.'));
+        if (used[n]) { used[n]++; n = n.slice(0, n.lastIndexOf('.')) + '-' + used[n] + ext; } else used[n] = 1;
+        z.file(n, i.blob);
+      });
+      var out = await z.generateAsync({ type: 'blob' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(out); a.download = 'gambar-hasil.zip';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    } catch (e) {
+      alert('ZIP belum bisa dibuat. Unduh berkas satu per satu.');
+    }
+    zipBtn.textContent = label; sync();
+  });
+
+  applyMode();
+})();
+</script>
+
+<style is:global>
+  /* Elemen daftar dibuat lewat JavaScript, jadi gayanya global dengan awalan kg-. */
+  .kg-item { display: flex; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--batas); border-radius: 12px; background: #fff; }
+  .kg-item img { flex: none; width: 56px; height: 56px; border-radius: 8px; object-fit: cover; background: repeating-conic-gradient(var(--batas) 0 25%, transparent 0 50%) 0 0 / 12px 12px; }
+  .kg-info-item { flex: 1; min-width: 0; }
+  .kg-nama { overflow: hidden; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+  .kg-meta { color: var(--text-sekunder); font-size: 13px; }
+  .kg-hemat { color: #15803d; font-weight: 700; }
+  .kg-gagal { color: #b91c1c; }
+  .kg-unduh { flex: none; padding: 0.45rem 0.9rem; border: 1px solid var(--hijau); border-radius: 8px; color: var(--hijau); font-size: 13px; font-weight: 700; }
+  .kg-unduh:hover { background: var(--hijau-muda); }
+</style>
+
+<style>
+  .kg { max-width: 760px; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+  .kg-bc { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; color: var(--text-sekunder); font-size: 12px; }
+  .kg-bc a { color: var(--hijau-mid); }
+  .kg-kepala h1 { margin-bottom: 0.3rem; color: var(--hijau); font-size: clamp(1.4rem, 4vw, 1.9rem); line-height: 1.25; }
+  .kg-kepala p { margin-bottom: 1.25rem; color: var(--text-sekunder); font-size: 14px; }
+  .kg-drop {
+    padding: 2.25rem 1rem;
+    border: 2px dashed var(--batas);
+    border-radius: 14px;
+    background: #fff;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .kg-drop:hover, .kg-drop:focus-visible, .kg-drop.kg-over { border-color: var(--hijau-mid); background: var(--hijau-muda); outline: none; }
+  .kg-drop strong { display: block; margin-bottom: 0.25rem; color: var(--text-utama); font-size: 15px; }
+  .kg-drop span { color: var(--text-sekunder); font-size: 13px; }
+  .kg-opsi {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem 1.25rem;
+    align-items: center;
+    margin: 1rem 0;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--batas);
+    border-radius: 12px;
+    background: #fff;
+  }
+  .kg-opsi label { margin-right: 0.4rem; color: var(--text-sekunder); font-size: 13px; }
+  .kg-opsi input[type=range] { width: 150px; vertical-align: middle; accent-color: var(--hijau); }
+  .kg-q { display: inline-block; min-width: 2.2em; font-weight: 700; }
+  .kg-sembunyi { display: none; }
+  .kg-opsi select, .kg-opsi button {
+    min-height: 40px;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--batas);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text-utama);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .kg-opsi button { border-color: var(--hijau); color: var(--hijau); font-weight: 700; }
+  .kg-opsi button:hover:not(:disabled) { background: var(--hijau-muda); }
+  .kg-opsi button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .kg-aksi { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-left: auto; }
+  .kg-daftar { display: grid; gap: 0.6rem; }
+  .kg-catatan { margin-top: 1rem; color: var(--text-sekunder); font-size: 13px; line-height: 1.6; }
+  .kg-info { margin-top: 2rem; padding: 1.1rem 1.2rem; border-radius: 12px; background: var(--hijau-muda); font-size: 13.5px; line-height: 1.65; }
+  .kg-info h2 { margin-bottom: 0.5rem; color: var(--hijau); font-size: 15px; }
+  .kg-info ul { margin: 0 0 0.6rem 1.1rem; }
+  .kg-info li + li { margin-top: 0.3rem; }
+  .kg-info a { color: var(--hijau); font-weight: 700; text-decoration: underline; }
+  @media (max-width: 480px) {
+    .kg-aksi { width: 100%; margin-left: 0; }
+    .kg-aksi button { flex: 1; }
+  }
+</style>

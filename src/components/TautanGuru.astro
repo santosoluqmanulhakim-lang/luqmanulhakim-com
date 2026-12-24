@@ -1,0 +1,54 @@
+---
+// Ajakan kecil di laman alat gratis: mengarahkan guru ke materi penerbit yang relevan.
+// Ringan (tanpa JavaScript), cukup diletakkan di ujung laman.
+interface Props {
+  /** Lebar maksimum isi, menyesuaikan laman tempatnya dipasang. */
+  lebar?: string;
+}
+const { lebar = '760px' } = Astro.props;
+
+const tautan = [
+  { ikon: '📋', judul: 'Perangkat ajar gratis', isi: 'Contoh RPP, prota, prosem, dan ATP Kurikulum Merdeka.', href: '/perangkat-ajar/' },
+  { ikon: '📚', judul: 'Daftar isi buku', isi: 'Materi IPAS, Matematika, dan Bahasa Indonesia kelas 1–6.', href: '/daftar-isi-buku/' },
+  { ikon: '✏️', judul: 'Latihan soal untuk murid', isi: 'Latihan per bab yang bisa dikerjakan di HP, tanpa login.', href: 'https://latihan.luqmanulhakim.com' },
+];
+---
+<aside class="tg" style={`--tg-lebar:${lebar}`} aria-labelledby="tg-judul">
+  <p id="tg-judul" class="tg-judul">Guru SD Islam? Ini juga bisa membantu</p>
+  <div class="tg-grid">
+    {tautan.map((t) => (
+      <a class="tg-kartu" href={t.href}>
+        <span class="tg-ikon" aria-hidden="true">{t.ikon}</span>
+        <span>
+          <strong>{t.judul} <span aria-hidden="true">→</span></strong>
+          <span class="tg-isi">{t.isi}</span>
+        </span>
+      </a>
+    ))}
+  </div>
+</aside>
+
+<style>
+  .tg { max-width: var(--tg-lebar); margin: 0 auto 3rem; padding: 0 1.5rem; }
+  @media (max-width: 480px) { .tg { padding: 0 1rem; } }
+  .tg-judul { margin-bottom: 0.7rem; color: var(--hijau, #0d4a2a); font-size: 14px; font-weight: 700; }
+  .tg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.6rem; }
+  .tg-kartu {
+    display: flex;
+    gap: 0.65rem;
+    align-items: flex-start;
+    padding: 0.8rem 0.9rem;
+    border: 1px solid var(--batas, #d4e6da);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--text-utama, #1a2a1e);
+    font-size: 13px;
+    line-height: 1.5;
+    text-decoration: none;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .tg-kartu:hover { border-color: var(--emas, #c9a84c); transform: translateY(-2px); }
+  .tg-ikon { flex: none; font-size: 20px; line-height: 1.2; }
+  .tg-kartu strong { display: block; color: var(--hijau, #0d4a2a); font-size: 13.5px; }
+  .tg-isi { display: block; margin-top: 0.15rem; color: var(--text-sekunder, #4a5e52); font-size: 12px; }
+</style>
